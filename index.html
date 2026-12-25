@@ -105,11 +105,19 @@ h1.title{
 #fusionBanner small{display:block;font-size:15px;color:#fff}
 #resultPanel{
   position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:92%;z-index:6;
+  max-height:94%;overflow-y:auto;
   background:rgba(255,248,234,.97);border:2.5px solid #B98F57;border-radius:20px;
   padding:14px;text-align:center;box-shadow:0 8px 28px rgba(58,42,24,.35);
 }
 #resultTitle{font-size:27px;font-weight:800;margin-bottom:2px}
-#resultSub{font-size:15.5px;color:#6B4A26;font-weight:700;margin-bottom:11px;white-space:pre-line}
+#resultSub{font-size:17px;color:#6B4A26;font-weight:800;margin-bottom:7px;white-space:pre-line}
+#resultDetail{display:flex;gap:8px;margin-bottom:11px;text-align:left}
+.result-col{flex:1;background:rgba(255,255,255,.55);border:1.5px solid #EAD9B8;border-radius:13px;padding:7px 9px;min-width:0}
+.result-col h3{font-size:15px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result-line{display:flex;justify-content:space-between;gap:6px;font-size:13.5px;font-weight:700;line-height:1.45}
+.result-line span:first-child{min-width:0}
+.result-line b{white-space:nowrap;color:#9E0C24}
+.result-total{border-top:1.5px solid #EAD9B8;margin-top:4px;padding-top:3px;font-size:15px}
 #resultPanel .row{display:flex;gap:9px}
 #resultPanel .btn{flex:1}
 #handRow{width:100%;display:flex;gap:9px;margin-top:8px}
@@ -158,6 +166,17 @@ input[type=text],input[type=tel]{
 .fuse-table .mats{white-space:nowrap}
 .fuse-table .pts{text-align:right;font-weight:800;font-size:17px;white-space:nowrap}
 .mini-gem{display:inline-block;vertical-align:-7px}
+@media (max-width:430px), (max-height:700px){
+  #resultPanel{bottom:2%;width:96%;padding:10px}
+  #resultTitle{font-size:23px}
+  #resultSub{font-size:15px;margin-bottom:5px}
+  #resultDetail{gap:6px;margin-bottom:8px}
+  .result-col{padding:5px 7px}
+  .result-col h3{font-size:13.5px}
+  .result-line{font-size:12.5px;line-height:1.35}
+  .result-total{font-size:14px}
+  #resultPanel .btn{padding:10px 8px;font-size:17px}
+}
 @media (max-width:430px){
   .pchip{padding:4px 7px;gap:5px}
   .rimdot{width:14px;height:14px}
@@ -318,6 +337,7 @@ input[type=text],input[type=tel]{
       <div id="resultPanel" class="hidden">
         <div id="resultTitle"></div>
         <div id="resultSub"></div>
+        <div id="resultDetail"></div>
         <div class="row">
           <button class="btn primary" id="btnRematch">もう一局</button>
           <button class="btn" id="btnResultHome">ホーム</button>
@@ -333,14 +353,19 @@ input[type=text],input[type=tel]{
 <div id="helpOverlay" class="hidden">
   <div id="helpSheet">
     <h2>📖 あそびかた</h2>
-    <div class="step"><span class="n">1</span><div>元素の宝石 <b>Cr・Fe・Ti</b> を各4個ずつ持ちます。交互に、空き穴へ1個置きます。</div></div>
+    <div class="step"><span class="n">1</span><div>原石 <b>Cr・Fe・Ti</b> は何個でも置けます。交互に、空き穴へ1個置きます。</div></div>
     <div class="step"><span class="n">2</span><div>自分の宝石で<b>小さい三角形</b>が完成したら配合！ 3個が吸い込まれて、今置いた宝石が色の決まった <b>Lv2</b> になります（他の2個は消えます）。三角形が複数できたら、光る候補から1つ選びます。</div></div>
-    <div class="step"><span class="n">3</span><div>Lv2を含む三角形ができたら、そのLv2が <b>Lv3スター（12点）</b> に。Lv2が2個の三角形は配合できません。</div></div>
-    <div class="step"><span class="n">4</span><div>両者の手持ちが尽きるか盤が埋まったら終了。置けない人はパス。盤上の点数の合計が高い方が勝ち。<b>同点は後手の勝ち</b>です。Lv1は1点。</div></div>
+    <div class="step"><span class="n">3</span><div>Lv2を含む三角形ができたら、そのLv2が <b>Lv3（12点）</b> に。Lv2が2個、またはLv3を含む三角形は配合できません。Lv3も元の種類で称号・同種接続に数えます。</div></div>
+    <div class="step"><span class="n">4</span><div><b>最後のひとマスまで埋まったら終了</b>。宝石の点＋下の加点で競います。<b>後手は+1点</b>、同点も後手の勝ち。Lv1は1点。対局中の点数は、今の盤面での見込みです。</div></div>
+    <h3>加点（最後の盤面で判定・金色で表示）</h3>
+    <div class="step"><span class="n">＋</span><div><b>中央の核 +4</b>：中央が自分のLv2以上。<br><b>同種接続 +4</b>：同じ種類のLv2以上が隣り合うペアごと。</div></div>
+    <div class="step"><span class="n">冠</span><div><b>ピジョン・ブラッド +6</b>：ルビーの周りに自分のCr原石2個以上。<br><b>コーンフラワーブルー +5</b>：ブルーサファイアの周りに自分のTi原石1個以上。<br><b>ルビー判定 +4</b>：ピンクサファイアの周りに自分のCr原石2個以上。</div></div>
+    <div class="step"><span class="n">★</span><div><b>スター発動 +6</b>：元の宝石がルビー／ブルーサファイアのLv3で、周りに自分の宝石3個以上。スタールビー／スターサファイアになります。</div></div>
+    <div class="step"><span class="n">幻</span><div><b>幻の大技 +6</b>：自分のLv2以上3個で連続3マスの直線、または小さい三角形を作るごと。加点は重なった分だけ全部積みます。</div></div>
     <h3>配合表（覚え方：同じ3つ=4点、2+1=5〜7点、全部ちがう=8点）</h3>
     <table class="fuse-table" id="fuseTable"></table>
     <h3>コツ</h3>
-    <div class="step"><div>中央の穴は8個の三角形に属する要所。相手の三角形の3つ目の角を先に塞ぐのも大事です。</div></div>
+    <div class="step"><div>中央は8個の三角形に属する要所。称号の周りの原石は、配合で消えると加点も消えます。相手の狙いを先に塞ぐのも大事です。</div></div>
     <button class="btn primary" id="helpClose" style="width:100%">とじる</button>
   </div>
 </div>
@@ -381,6 +406,11 @@ const L = (() => {
   for (let i = 0; i < 13; i++) for (let j = i+1; j < 13; j++) for (let k = j+1; k < 13; k++)
     if (adj[i].has(j) && adj[j].has(k) && adj[i].has(k)) TRIANGLES.push([i,j,k]);
   const TRIS_OF = HOLES.map((_, h) => TRIANGLES.filter(t => t.includes(h)));
+  /* 直線3マス16本（縦横・斜め。中央を通るものを含む） */
+  const LINES = [
+    [0,1,2],[0,3,6],[0,5,10],[1,3,5],[1,4,7],[1,6,11],[2,4,6],[2,7,12],
+    [3,6,9],[4,6,8],[5,6,7],[5,8,11],[6,8,10],[6,9,12],[7,9,11],[10,11,12],
+  ];
 
   const ELEMENTS = ['Cr','Fe','Ti'];
   /* 配合表: 材料マルチセット（ソート済みキー）→ 宝石 */
@@ -396,23 +426,63 @@ const L = (() => {
     'Fe,Fe,Ti': {kind:'green',       name:'グリーンサファイア',     pts:5, color:'#15976B'},
     'Cr,Fe,Ti': {kind:'colorchange', name:'カラーチェンジサファイア', pts:8, color:'#0E9594', color2:'#6D28D9'},
   };
-  const STAR = {kind:'star', name:'スター', pts:12};
+  const STAR = {kind:'star', name:'大結晶', pts:12};
   const EL_COLOR = {Cr:'#F48FB1', Fe:'#F6D365', Ti:'#8FD3F4'};
   const EL_NAME = {Cr:'クロム', Fe:'鉄', Ti:'チタン'};
 
   function newGame(first){
     return {
       board: Array(13).fill(null),           /* {owner,lv,el?|kind,name,pts,color} */
-      hands: [{Cr:4,Fe:4,Ti:4},{Cr:4,Fe:4,Ti:4}],
-      turn: first, first, over:false, winner:null, moves:0,
+      turn: first, first, over:false, winner:null, moves:0, ruleVersion:2,
     };
   }
   const clone = s => JSON.parse(JSON.stringify(s));
-  const handTotal = (s,p) => ELEMENTS.reduce((a,e) => a + s.hands[p][e], 0);
   const emptyHoles = s => s.board.map((g,i) => g ? -1 : i).filter(i => i >= 0);
-  function score(s,p){
-    return s.board.reduce((a,g) => a + (g && g.owner === p ? g.pts : 0), 0);
+  const baseScore = (s,p) =>
+    s.board.reduce((a,g) => a + (g && g.owner === p ? g.pts : 0), 0);
+  const gemKind = g => g && (g.lv === 3 ? (g.baseKind || null) : g.kind);
+  /* 最終盤面判定の加点。対局中は「今の盤面なら」の見込みとして同じ計算を使う。
+     items: {type,label,pts,holes}（表示・内訳・CPU評価で共通） */
+  function scoreDetail(s,p){
+    const items = [];
+    const base = baseScore(s,p);
+    const add = (type,label,pts,holes) => items.push({type,label,pts,holes:holes.slice()});
+    if (p !== s.first) add('second','後手ボーナス',1,[]);
+    const center = s.board[6];
+    if (center && center.owner === p && center.lv >= 2)
+      add('center','中央の核',4,[6]);
+    for (const [a,b] of EDGES) {
+      const ga = s.board[a], gb = s.board[b];
+      if (ga && gb && ga.owner === p && gb.owner === p &&
+          ga.lv >= 2 && gb.lv >= 2 && gemKind(ga) && gemKind(ga) === gemKind(gb))
+        add('pair','同種接続',4,[a,b]);
+    }
+    s.board.forEach((g,h) => {
+      if (!g || g.owner !== p || g.lv < 2) return;
+      const ownNb = [...adj[h]].filter(n => s.board[n] && s.board[n].owner === p);
+      const raw = el => ownNb.filter(n => s.board[n].lv === 1 && s.board[n].el === el).length;
+      const kind = gemKind(g);
+      if (kind === 'ruby' && raw('Cr') >= 2)
+        add('title','ピジョン・ブラッド',6,[h]);
+      else if (kind === 'blue' && raw('Ti') >= 1)
+        add('title','コーンフラワーブルー',5,[h]);
+      else if (kind === 'pink' && raw('Cr') >= 2)
+        add('title','ルビー判定',4,[h]);
+      if (g.lv === 3 && ownNb.length >= 3 && (kind === 'ruby' || kind === 'blue'))
+        add('star', kind === 'ruby' ? 'スタールビー' : 'スターサファイア',6,[h]);
+    });
+    const isOwnHi = h => {
+      const g = s.board[h];
+      return !!g && g.owner === p && g.lv >= 2;
+    };
+    for (const line of LINES)
+      if (line.every(isOwnHi)) add('line','幻の大技・直線',6,line);
+    for (const tri of TRIANGLES)
+      if (tri.every(isOwnHi)) add('triangle','幻の大技・三角',6,tri);
+    const bonus = items.reduce((a,i) => a + i.pts, 0);
+    return {base, bonus, total:base + bonus, items};
   }
+  function score(s,p){ return scoreDetail(s,p).total; }
   /* 置いた穴を含む、自分の宝石だけの三角形のうち配合できるもの。
      Lv2が2個以上、またはLv3を含む三角形は配合不可。 */
   function candidates(s, hole, p){
@@ -427,23 +497,26 @@ const L = (() => {
   /* 配置のみ（配合は未解決）。候補三角形を返す。 */
   function place(s, p, el, hole){
     if (s.over || (p !== 0 && p !== 1) || s.turn !== p) return null;
-    if (!ELEMENTS.includes(el) || s.hands[p][el] <= 0) return null;
+    if (!ELEMENTS.includes(el)) return null;   /* 原石は無制限 */
     if (!Number.isInteger(hole) || hole < 0 || hole > 12 || s.board[hole]) return null;
-    s.hands[p][el]--;
     s.board[hole] = {owner:p, lv:1, el, pts:1, color:EL_COLOR[el], name:el};
     s.moves++;
     return candidates(s, hole, p);
   }
   /* 選んだ三角形で配合を解決。結果情報を返す。 */
   function resolveFusion(s, p, hole, tri){
+    if (!Array.isArray(tri) || tri.length !== 3 || !tri.includes(hole)) return null;
     const gs = tri.map(h => s.board[h]);
+    if (gs.some(g => !g || g.owner !== p || g.lv === 3) ||
+        gs.filter(g => g.lv === 2).length > 1) return null;
     const lv2Idx = gs.findIndex(g => g.lv === 2);
     let survivor, info;
     if (lv2Idx >= 0) {
       survivor = tri[lv2Idx];
       const base = gs[lv2Idx];
-      s.board[survivor] = {owner:p, lv:3, kind:'star', name:'スター' + base.name.replace(/サファイア$/,''),
-        pts:STAR.pts, color:base.color, color2:base.color2 || null, baseKind:base.kind};
+      s.board[survivor] = {owner:p, lv:3, kind:'star', name:'大結晶',
+        pts:STAR.pts, color:base.color, color2:base.color2 || null,
+        baseKind:base.kind, baseName:base.name};
       info = {lv:3, name:s.board[survivor].name, pts:STAR.pts, survivor};
     } else {
       const key = gs.map(g => g.el).sort().join(',');
@@ -461,19 +534,15 @@ const L = (() => {
     info.removed.forEach(h => { s.board[h] = null; });
     return info;
   }
-  /* 手番交代・パス・終了判定。{over, pass} を返す（pass=パスした側 or null） */
+  /* 手番交代・終了判定。最後のひとマスまで埋まったら終了（配合で空けば続く）。 */
   function advance(s){
-    const done = () => {
+    if (emptyHoles(s).length === 0) {
       s.over = true;
       const a = score(s,0), b = score(s,1);
       s.winner = a === b ? 1 - s.first : (a > b ? 0 : 1);   /* 同点は後手勝ち */
       return {over:true, pass:null};
-    };
-    if (handTotal(s,0) === 0 && handTotal(s,1) === 0) return done();
-    if (emptyHoles(s).length === 0) return done();            /* 盤埋まり=両者パスで終了 */
-    const next = 1 - s.turn;
-    if (handTotal(s,next) === 0) return {over:false, pass:next};  /* 手持ちなしはパス（手番はそのまま） */
-    s.turn = next;
+    }
+    s.turn = 1 - s.turn;
     return {over:false, pass:null};
   }
   /* 1手まるごと（配置→候補からtri選択→交代）。tri=null は配合なし希望だが
@@ -491,6 +560,49 @@ const L = (() => {
   }
 
   /* ===== CPU ===== */
+  function bonusPotential(s, p){
+    /* 加点・称号への布石。evaluateで相手分を引くため、相手の狙いを塞ぐ手も評価される。
+       すでに付いている加点はscore側で数えるので、ここでは未達成の近さだけを見る。 */
+    let v = 0;
+    const center = s.board[6];
+    if (center && center.owner === p && center.lv === 1) v += 1.1;
+    s.board.forEach((g,h) => {
+      if (!g || g.owner !== p || g.lv < 2) return;
+      const nb = [...adj[h]];
+      const ownNb = nb.filter(n => s.board[n] && s.board[n].owner === p);
+      const emptyNb = nb.filter(n => !s.board[n]).length;
+      const raw = el => ownNb.filter(n => s.board[n].lv === 1 && s.board[n].el === el).length;
+      const kind = gemKind(g);
+      if (kind === 'ruby' && raw('Cr') < 2)
+        v += raw('Cr') === 1 ? (emptyNb ? 3.4 : 0.4) : (emptyNb >= 2 ? 1.0 : 0);
+      else if (kind === 'blue' && raw('Ti') === 0 && emptyNb) v += 2.2;
+      else if (kind === 'pink' && raw('Cr') < 2)
+        v += raw('Cr') === 1 ? (emptyNb ? 2.6 : 0.3) : (emptyNb >= 2 ? 0.7 : 0);
+      if (g.lv === 3 && (kind === 'ruby' || kind === 'blue') && ownNb.length < 3)
+        v += ownNb.length === 2 ? (emptyNb ? 3.2 : 0.3) : ownNb.length * 0.7;
+      /* 同種接続の芽: 隣に自分の原石/空きがあるLv2以上 */
+      const hasPair = nb.some(n => {
+        const o = s.board[n];
+        return o && o.owner === p && o.lv >= 2 && gemKind(o) === kind;
+      });
+      if (!hasPair) {
+        if (ownNb.some(n => s.board[n].lv === 1)) v += 0.45;
+        else if (emptyNb) v += 0.18;
+      }
+    });
+    /* 幻の大技の芽（直線・三角とも。重なりは上限で抑える） */
+    let formation = 0;
+    for (const shape of [...LINES, ...TRIANGLES]) {
+      const gs = shape.map(h => s.board[h]);
+      const hi = gs.filter(g => g && g.owner === p && g.lv >= 2).length;
+      const own = gs.filter(g => g && g.owner === p).length;
+      const empty = gs.filter(g => !g).length;
+      if (hi === 2 && empty === 1) formation += 2.5;
+      else if (hi === 2 && own === 3) formation += 1.3;
+      else if (hi === 1 && own >= 2 && empty >= 1) formation += 0.22;
+    }
+    return v + Math.min(6, formation);
+  }
   function potential(s, p){
     /* 三角形の布石評価: 自分2+空き1（配合リーチ）/ 自分1+空き2 / 相手リーチ阻止 */
     let v = 0;
@@ -506,16 +618,15 @@ const L = (() => {
       } else if (mine.length === 0 && opp.length === 2 && empty === 1) v -= 0.9;
     }
     if (s.board[6] && s.board[6].owner === p) v += 0.5;   /* 中央 */
-    return v;
+    return v + bonusPotential(s,p);
   }
   function evaluate(s, p){
-    return (score(s,p) - score(s,1-p)) * 10 + potential(s,p) - potential(s,1-p)
-      + (handTotal(s,p) - handTotal(s,1-p)) * 0.05;
+    /* scoreは加点見込み＋後手+1込み。終局時は実際の最終点そのもの。 */
+    return (score(s,p) - score(s,1-p)) * 10 + potential(s,p) - potential(s,1-p);
   }
   function allMoves(s, p){
     const out = [];
     for (const el of ELEMENTS) {
-      if (s.hands[p][el] <= 0) continue;
       for (const hole of emptyHoles(s)) {
         const c = clone(s);
         const cands = place(c, p, el, hole);
@@ -557,8 +668,6 @@ const L = (() => {
       if (level === 2 && !after.over && after.turn !== p) {
         /* 強: 相手の最善応手まで読む */
         v = -bestReplyValue(after, 1 - p) + evaluate(after, p) * 0.15;
-      } else if (level === 2 && !after.over && after.turn === p) {
-        v = bestReplyValue(after, p) * 0.9;
       } else {
         v = evaluate(after, p);
         if (after.over) v += after.winner === p ? 500 : -500;
@@ -571,9 +680,9 @@ const L = (() => {
     return scored[0].m;
   }
 
-  return {HOLES, EDGES, TRIANGLES, TRIS_OF, ELEMENTS, FUSION, STAR, EL_COLOR, EL_NAME,
-    newGame, clone, handTotal, emptyHoles, score, candidates, place, resolveFusion,
-    advance, applyMove, evaluate, allMoves, cpuMove};
+  return {HOLES, EDGES, TRIANGLES, TRIS_OF, LINES, ELEMENTS, FUSION, STAR, EL_COLOR, EL_NAME,
+    newGame, clone, emptyHoles, baseScore, scoreDetail, score, candidates, place, resolveFusion,
+    advance, applyMove, bonusPotential, evaluate, allMoves, cpuMove};
 })();
 /*LOGIC_END*/
 
@@ -705,9 +814,29 @@ function boardBaseSVG(){
   }
   return s;
 }
-/* view: {board, glowTris:[], candTris:[], hintHoles:bool, hidden:Set, popHole} */
+function bonusBadge(x,y,pts){
+  return '<g style="pointer-events:none"><circle cx="' + x + '" cy="' + y + '" r="13.5" ' +
+    'fill="#3A2A18" stroke="#FFC93C" stroke-width="2.2"/>' +
+    '<text x="' + x + '" y="' + (y+4.5) + '" text-anchor="middle" font-size="12.5" ' +
+    'font-weight="800" fill="#FFE9B8">+' + pts + '</text></g>';
+}
+/* view: {board, glowTris:[], candTris:[], bonusItems:[], hintHoles:bool, hidden:Set, popHole} */
 function renderBoard(svgEl, view){
   let s = boardBaseSVG();
+  /* 加点の形（同種接続・幻の大技）は宝石の下に金の線で */
+  for (const item of (view.bonusItems || [])) {
+    if (item.type === 'pair' || item.type === 'line') {
+      const pts = item.holes.map(h => HOLE_XY[h].join(',')).join(' ');
+      s += '<polyline points="' + pts + '" fill="none" stroke="#FFC93C" stroke-width="8" ' +
+           'stroke-linecap="round" stroke-linejoin="round" opacity=".82" ' +
+           'style="filter:drop-shadow(0 0 5px rgba(255,180,0,.9))"/>';
+    } else if (item.type === 'triangle') {
+      const pts = item.holes.map(h => HOLE_XY[h].join(',')).join(' ');
+      s += '<polygon points="' + pts + '" fill="rgba(255,201,60,.14)" stroke="#FFC93C" ' +
+           'stroke-width="6" stroke-linejoin="round" opacity=".9" ' +
+           'style="filter:drop-shadow(0 0 5px rgba(255,180,0,.9))"/>';
+    }
+  }
   for (const tri of (view.glowTris || [])) {
     const pts = tri.map(h => HOLE_XY[h].join(',')).join(' ');
     s += '<polygon points="' + pts + '" fill="rgba(255,201,60,.20)" stroke="#FFC93C" stroke-width="5" ' +
@@ -724,6 +853,51 @@ function renderBoard(svgEl, view){
     const cls = view.popHole === h ? ' class="gem-pop"' : '';
     s += '<g' + cls + ' data-hole="' + h + '">' + gemSVG(g, HOLE_XY[h][0], HOLE_XY[h][1], 29) + '</g>';
   });
+  /* 加点バッジ（宝石の上。単独加点は左上、形の加点は真ん中。
+     同じ宝石に重なる単独加点は合計して1つのバッジにする） */
+  const singleBonus = new Map();
+  for (const item of (view.bonusItems || []))
+    if (item.holes.length === 1)
+      singleBonus.set(item.holes[0], (singleBonus.get(item.holes[0]) || 0) + item.pts);
+  const singleBadgeXY = [];
+  for (const [hole, pts] of singleBonus) {
+    const [x,y] = HOLE_XY[hole];
+    singleBadgeXY.push([x - 27, y - 27]);
+    s += '<circle cx="' + x + '" cy="' + y + '" r="36" fill="none" stroke="#FFC93C" ' +
+         'stroke-width="3.5" opacity=".95" style="pointer-events:none;filter:drop-shadow(0 0 5px rgba(255,180,0,.95))"/>';
+    s += bonusBadge(x - 27, y - 27, pts);
+  }
+  /* 形バッジは単独バッジ・宝石中心と重ならない候補位置を選ぶ */
+  const shapeBadgeXY = [];
+  for (const item of (view.bonusItems || [])) {
+    if (item.holes.length > 1) {
+      const cx = item.holes.reduce((a,h) => a + HOLE_XY[h][0], 0) / item.holes.length;
+      const cy = item.holes.reduce((a,h) => a + HOLE_XY[h][1], 0) / item.holes.length;
+      const [ax,ay] = HOLE_XY[item.holes[0]];
+      const [bx,by] = HOLE_XY[item.holes[item.holes.length - 1]];
+      let dx = bx - ax, dy = by - ay;
+      const len = Math.hypot(dx,dy) || 1; dx /= len; dy /= len;
+      const cands = [[cx,cy]];
+      for (const d of [20,30,38]) {
+        cands.push([cx - dy*d, cy + dx*d], [cx + dy*d, cy - dx*d]);
+      }
+      if (item.type === 'triangle')
+        for (const h of item.holes)
+          cands.push([cx + (cx-HOLE_XY[h][0])*0.45, cy + (cy-HOLE_XY[h][1])*0.45]);
+      let best = cands[0], bestScore = -Infinity;
+      for (const [x,y] of cands) {
+        if (x < 20 || x > 380 || y < 20 || y > 380) continue;
+        let score = Math.hypot(x-cx, y-cy) * -0.35;
+        for (const [ox,oy] of [...singleBadgeXY, ...shapeBadgeXY])
+          score += Math.min(34, Math.hypot(x-ox, y-oy)) * 2.2;
+        for (const [hx,hy] of HOLE_XY)
+          score += Math.min(30, Math.hypot(x-hx, y-hy)) * 0.55;
+        if (score > bestScore) { bestScore = score; best = [x,y]; }
+      }
+      shapeBadgeXY.push(best);
+      s += bonusBadge(best[0], best[1], item.pts);
+    }
+  }
   s += '<g id="animLayer"></g>';
   /* 配合候補バッジ（三角形の重心・大きなタップ標的） */
   (view.candTris || []).forEach((tri,i) => {
@@ -1164,18 +1338,28 @@ function handPlayer(){
   return state ? state.turn : 0;
 }
 function msg(t){ $('msg').textContent = t; }
+/* 表示中の盤面での加点見込み（両者分。後手+1は盤に印なし） */
+function bonusItemsFor(board){
+  const tmp = {board, first: state ? state.first : 0};
+  return [0,1].flatMap(p =>
+    L.scoreDetail(tmp,p).items.filter(i => i.holes.length));
+}
 
 function render(){
   if (!state) return;
   for (const p of [0,1]) {
+    const d = L.scoreDetail(state, p);
     $('name' + p).textContent = names[p];
-    $('pts' + p).textContent = L.score(state, p);
-    $('hand' + p).textContent = '手持ち' + L.handTotal(state, p);
+    $('pts' + p).textContent = d.total;
+    const boardBonus = d.bonus - (p === state.first ? 0 : 1);
+    $('hand' + p).textContent =
+      boardBonus ? '加点+' + boardBonus : (p === state.first ? '先手' : '後手+1');
     $('chip' + p).classList.toggle('turn', !state.over && state.turn === p);
   }
   const board = pendingChoice ? pendingChoice.displayBoard : state.board;
   renderBoard($('board'), {
     board,
+    bonusItems: bonusItemsFor(board),
     glowTris: pendingChoice ? pendingChoice.cands : (glowTri ? [glowTri] : []),
     candTris: pendingChoice ? pendingChoice.cands : [],
     hintHoles: isHumanTurn() && !busy && !pendingChoice,
@@ -1185,14 +1369,12 @@ function render(){
 function renderHand(){
   const p = handPlayer();
   const row = $('handRow');
-  if (!state.hands[p][selEl]) selEl = L.ELEMENTS.find(e => state.hands[p][e] > 0) || 'Cr';
   row.innerHTML = L.ELEMENTS.map(el => {
-    const n = state.hands[p][el];
     const gem = {owner:p, lv:1, el, pts:1, color:L.EL_COLOR[el]};
     return '<button class="handbtn' + (selEl === el ? ' sel' : '') + '" data-el="' + el + '"' +
-      (n === 0 || !isHumanTurn() || busy || pendingChoice ? ' disabled' : '') + '>' +
+      (!isHumanTurn() || busy || pendingChoice ? ' disabled' : '') + '>' +
       '<svg viewBox="0 0 60 60">' + gemSVG(gem, 30, 30, 21) + '</svg>' +
-      '<span class="hcnt">×' + n + '</span><span class="hname">' + el + ' ' + L.EL_NAME[el] + '</span></button>';
+      '<span class="hcnt">∞</span><span class="hname">' + el + ' ' + L.EL_NAME[el] + '</span></button>';
   }).join('');
   row.querySelectorAll('.handbtn').forEach(b => b.onclick = () => {
     if (selEl !== b.dataset.el) { selEl = b.dataset.el; AudioSys.se('select', selEl); }
@@ -1215,6 +1397,7 @@ async function animateMove(pre, player, el, hole, fusion, gen){
   const placedBoard = pre.board.slice();
   placedBoard[hole] = {owner:player, lv:1, el, pts:1, color:L.EL_COLOR[el]};
   renderBoard($('board'), {board: placedBoard, popHole: hole,
+    bonusItems: bonusItemsFor(placedBoard),
     glowTris: fusion ? [fusion.tri] : []});
   AudioSys.se('place', el, player);
   if (!fusion) { await sleep(340); return; }
@@ -1224,7 +1407,8 @@ async function animateMove(pre, player, el, hole, fusion, gen){
   AudioSys.se('fusion', fusion.pts);
   if (fusion.pts >= 8) AudioSys.duck(fusion.pts);
   const hidden = new Set(fusion.removed);
-  renderBoard($('board'), {board: placedBoard, hidden, glowTris:[fusion.tri]});
+  renderBoard($('board'), {board: placedBoard, hidden, glowTris:[fusion.tri],
+    bonusItems: bonusItemsFor(placedBoard)});
   const layer = $('board').querySelector('#animLayer');
   const [tx, ty] = HOLE_XY[fusion.survivor];
   const ghosts = fusion.removed.map((h,i) => {
@@ -1252,7 +1436,8 @@ async function animateMove(pre, player, el, hole, fusion, gen){
   if (gen !== matchGen) return;
   /* 色が決まる瞬間 */
   glowTri = fusion.tri;
-  renderBoard($('board'), {board: state.board, glowTris:[fusion.tri], popHole: fusion.survivor});
+  renderBoard($('board'), {board: state.board, glowTris:[fusion.tri], popHole: fusion.survivor,
+    bonusItems: bonusItemsFor(state.board)});
   const banner = $('fusionBanner');
   banner.innerHTML = fusion.name + '<small>' + fusion.pts + '点！</small>';
   banner.classList.add('show');
@@ -1287,9 +1472,7 @@ async function doMoveInner(player, el, hole, tri, gen){
 function afterMove(res){
   render();
   if (state.over) { endMatch(); return; }
-  if (res && res.pass !== null && res.pass !== undefined)
-    msg(names[res.pass] + 'は手持ちなしでパス');
-  else msg(turnMsg());
+  msg(turnMsg());
   if (mode === 'cpu' && state.turn === cpuPlayer) scheduleCpu();
 }
 async function scheduleCpu(){
@@ -1303,7 +1486,8 @@ async function scheduleCpu(){
 }
 function endMatch(){
   AudioSys.stopAll();   /* 終了でBGM停止（蘇らない） */
-  const a = L.score(state,0), b = L.score(state,1);
+  const details = [L.scoreDetail(state,0), L.scoreDetail(state,1)];
+  const a = details[0].total, b = details[1].total;
   const w = state.winner;
   const tie = a === b;
   let title;
@@ -1318,6 +1502,23 @@ function endMatch(){
   $('resultSub').textContent =
     names[0] + ' ' + a + '点　対　' + names[1] + ' ' + b + '点' +
     (tie ? '\n同点は後手の勝ち' : '');
+  $('resultDetail').innerHTML = details.map((d,p) => {
+    const grouped = new Map();
+    for (const item of d.items) {
+      const cur = grouped.get(item.label) || {pts:0, count:0, second:item.type === 'second'};
+      cur.pts += item.pts; cur.count++;
+      grouped.set(item.label, cur);
+    }
+    const lines = [...grouped.entries()]
+      .sort((x,y) => Number(x[1].second) - Number(y[1].second))
+      .map(([label,g]) =>
+        '<div class="result-line"><span>' + label +
+        (g.count > 1 ? ' ×' + g.count : '') + '</span><b>+' + g.pts + '</b></div>')
+      .join('');
+    return '<div class="result-col"><h3>' + names[p] + '</h3>' +
+      '<div class="result-line"><span>宝石</span><b>' + d.base + '</b></div>' + lines +
+      '<div class="result-line result-total"><span>合計</span><b>' + d.total + '点</b></div></div>';
+  }).join('');
   $('btnRematch').textContent = 'もう一局';
   $('resultPanel').classList.remove('hidden');
   msg('対局終了');
@@ -1342,7 +1543,6 @@ function humanPlace(hole){
   if (!isHumanTurn() || busy || pendingChoice) return;
   const p = state.turn;
   if (state.board[hole]) { AudioSys.se('error'); toast('そこにはもう宝石があるよ'); return; }
-  if (!state.hands[p][selEl]) { AudioSys.se('error'); return; }
   const sim = L.clone(state);
   const cands = L.place(sim, p, selEl, hole);
   if (!cands) { AudioSys.se('error'); return; }
@@ -1356,12 +1556,28 @@ function humanPlace(hole){
   }
   commitHuman(selEl, hole, cands[0] || null);
 }
+let intentTimer = null;
 function commitHuman(el, hole, tri){
   pendingChoice = null;
   if (mode === 'online' && NET && !NET.authority) {
+    if (!NET.ws || NET.ws.readyState !== 1) {
+      toast('つながり直しています…少し待ってね');
+      render();
+      return;
+    }
     busy = true; render();
-    netSend({type:'intent', el, hole, tri, round: NET.round});
+    const gen = matchGen, round = NET.round;
+    netSend({type:'intent', el, hole, tri, round, ruleVersion: RULE_VERSION});
     msg('相手に送っています…');
+    clearTimeout(intentTimer);
+    intentTimer = setTimeout(() => {
+      if (gen !== matchGen || !NET || NET.round !== round || !busy) return;
+      if (state && !state.over && state.turn === NET.myIndex) {
+        busy = false;
+        toast('届かなかったみたい。もう一度置いてね');
+        render(); msg(turnMsg());
+      }
+    }, 8000);
     return;
   }
   doMove(state.turn, el, hole, tri);
@@ -1409,7 +1625,7 @@ $('board').addEventListener('pointerdown', e => {
    手はホストが検証して状態を配信する。15分無操作で部屋失効。 */
 const SB_URL = 'https://dyclzavipuynrpaqaxje.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
-const RULE_VERSION = 1;
+const RULE_VERSION = 2;
 let NET = null;
 let inviteParams = null;
 try {
@@ -1596,12 +1812,13 @@ function opponentLeft(net){
     '相手が退出しました。\nこの部屋で新しい相手を待てるよ（コード ' + net.code + '）';
 }
 function netSend(m){
-  if (!NET || !NET.ws || NET.ws.readyState !== 1) return;
+  if (!NET || !NET.ws || NET.ws.readyState !== 1) return false;
   m.from = NET.instanceId;
   NET.lastActivity = Date.now();
   NET.ws.send(JSON.stringify({topic: NET.topic, event:'broadcast',
     payload:{type:'broadcast', event:'msg', payload: m},
     ref: String(++NET.ref), join_ref: NET.joinRef}));
+  return true;
 }
 function startOnlineGame(first){
   const net = NET; if (!net) return;
@@ -1625,10 +1842,21 @@ function netBroadcastState(event){
   netSend({type:'state', round: net.round, seq: ++net.seq,
     state, event, ruleVersion: RULE_VERSION});
 }
+function validNetState(s){
+  return !!s && s.ruleVersion === RULE_VERSION &&
+    Array.isArray(s.board) && s.board.length === 13 &&
+    s.board.every(g => g === null || (!!g &&
+      (g.owner === 0 || g.owner === 1) &&
+      (g.lv === 1 || g.lv === 2 || g.lv === 3) &&
+      Number.isFinite(g.pts) && typeof g.color === 'string')) &&
+    (s.turn === 0 || s.turn === 1) && (s.first === 0 || s.first === 1) &&
+    typeof s.over === 'boolean' && Number.isFinite(s.moves);
+}
 let netStateChain = Promise.resolve();
 function onNetState(net, m){
   if (m.seq <= net.lastSeq) return;
   net.lastSeq = m.seq;
+  clearTimeout(intentTimer);
   const gen = matchGen;
   const run = async () => {
     if (gen !== matchGen) return;
@@ -1654,8 +1882,9 @@ function onNetMessage(net, m){
       break;
     }
     case 'start': {
-      if (net.authority) return;
+      if (net.authority || m.ruleVersion !== RULE_VERSION) return;
       net.round = m.round;
+      net.first = m.first === 1 ? 1 : 0;
       net.oppName = cleanName(m.hostName) || net.oppName;
       net.started = true;
       net.rematch = [false,false];
@@ -1666,7 +1895,8 @@ function onNetMessage(net, m){
       break;
     }
     case 'intent': {
-      if (!net.authority || !net.started || m.round !== net.round) return;
+      if (!net.authority || !net.started || m.round !== net.round ||
+          m.ruleVersion !== RULE_VERSION) return;
       if (!state || state.over || state.turn !== 1 - net.myIndex) return;
       /* ホストが検証して適用・配信 */
       const p = state.turn;
@@ -1679,12 +1909,14 @@ function onNetMessage(net, m){
       break;
     }
     case 'state': {
-      if (net.authority || m.round !== net.round) return;
+      if (net.authority || m.round !== net.round ||
+          m.ruleVersion !== RULE_VERSION || !validNetState(m.state)) return;
       onNetState(net, m);
       break;
     }
     case 'rematch': {
-      if (m.round !== net.round || net.rematch[1 - net.myIndex]) return;
+      if (m.round !== net.round || m.ruleVersion !== RULE_VERSION ||
+          net.rematch[1 - net.myIndex]) return;
       net.rematch[1 - net.myIndex] = true;
       if (net.rematch[net.myIndex] && net.authority)
         startOnlineGame(1 - net.first);   /* 再戦は先後交代 */
@@ -1827,7 +2059,7 @@ $('btnRematch').onclick = () => {
   if (mode === 'online' && NET) {
     if (NET.rematch[NET.myIndex]) return;
     NET.rematch[NET.myIndex] = true;
-    netSend({type:'rematch', round: NET.round});
+    netSend({type:'rematch', round: NET.round, ruleVersion: RULE_VERSION});
     if (NET.rematch[1 - NET.myIndex] && NET.authority)
       startOnlineGame(1 - NET.first);
     else $('btnRematch').textContent = '相手の返事待ち…';
@@ -1861,6 +2093,7 @@ document.addEventListener('touchmove', e => {
   if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
   if (e.target.closest && (e.target.closest('#helpSheet') ||
       e.target.closest('#menu') || e.target.closest('#online') ||
+      e.target.closest('#resultPanel') ||
       e.target.closest('input'))) return;
   e.preventDefault();
 }, {passive:false});
@@ -1898,7 +2131,7 @@ document.addEventListener('contextmenu', e => {
     miniGemSVG({owner:0, lv:2, kind:'blue', pts:7, color:'#1D4FB8'}, 26) +
     miniGemSVG(lv1(0,'Cr'), 26) + miniGemSVG(lv1(0,'Fe'), 26) +
     '</td><td>' + miniGemSVG({owner:0, lv:3, kind:'star', pts:12, color:'#1D4FB8'}, 30) +
-    ' スター（Lv3）</td><td class="pts">12点</td></tr>';
+    ' 大結晶（Lv3）</td><td class="pts">12点</td></tr>';
   $('fuseTable').innerHTML = rows;
 })();
 
