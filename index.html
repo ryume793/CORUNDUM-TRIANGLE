@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#DEC49E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>コランダム・トライアングル</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  background:linear-gradient(180deg,#EFDCB8 0%,#DEC49E 55%,#D3B586 100%);
+  color:#3A2A18;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.screen{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 14px;min-height:0;touch-action:none}
+#menu,#online{touch-action:pan-y}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{
+  background:#FFF8EA;color:#3A2A18;border:2px solid #B98F57;border-radius:16px;
+  font-size:19px;font-weight:700;padding:13px 18px;box-shadow:0 3px 0 #B98F57;
+  transition:transform .06s;
+}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #B98F57}
+.btn.primary{background:linear-gradient(180deg,#C8102E,#9E0C24);color:#FFF8EA;border-color:#7A0A1D;box-shadow:0 3px 0 #7A0A1D}
+.btn.primary:active{box-shadow:0 1px 0 #7A0A1D}
+.btn.small{font-size:15px;padding:9px 14px;border-radius:13px}
+.btn:disabled{opacity:.45}
+.seg{display:flex;gap:6px}
+.seg button{
+  background:#FFF8EA;border:2px solid #B98F57;border-radius:12px;color:#3A2A18;
+  font-size:16px;font-weight:700;padding:8px 14px;
+}
+.seg button.on{background:#3A2A18;color:#FFE9B8;border-color:#3A2A18}
+/* ===== ゲート ===== */
+#gate{justify-content:center;gap:2px;text-align:center;cursor:pointer}
+.en-title{letter-spacing:.42em;font-size:12.5px;font-weight:700;color:#8A6A3B;margin-left:.42em}
+.ornament{display:flex;gap:10px;align-items:center;margin:6px 0 2px}
+h1.title{
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  font-size:clamp(38px,11vw,50px);line-height:1.16;margin:2px 0;font-weight:800;color:#402E16;
+}
+.tagline{font-size:14.5px;color:#6B4A26;margin:4px 0 8px;font-weight:600}
+#gateBoard{width:min(72vw,300px);aspect-ratio:1}
+.tap-prompt{font-size:19px;font-weight:800;color:#9E0C24;margin-top:10px;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.97)}}
+.count-line{font-size:13px;color:#8A6A3B;margin-top:6px}
+/* ===== メニュー ===== */
+#menu{overflow-y:auto}
+.menu-title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(21px,6.9vw,27px);white-space:nowrap;font-weight:800;margin:6px 0 0;text-align:center;line-height:1.25}
+.menu-sub{font-size:13px;color:#6B4A26;margin:2px 0 10px;font-weight:600;text-align:center}
+.card{
+  width:100%;background:rgba(255,248,234,.75);border:2px solid #C7A26B;border-radius:18px;
+  padding:12px 14px;margin-bottom:10px;
+}
+.card h2{font-size:17px;margin:0 0 9px}
+.card .row{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.card .row:last-child{margin-bottom:0}
+.card .lbl{font-size:14px;font-weight:700;color:#6B4A26;min-width:52px}
+.card .btn{flex:1;white-space:nowrap;font-size:18px;padding:13px 8px}
+.teaser{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px;font-weight:800;color:#6B4A26;font-size:15px}
+.footer{margin-top:auto;padding:10px 0 4px;text-align:center;font-size:12.5px;color:#8A6A3B;line-height:1.9}
+.footer a{color:#8A6A3B}
+.copybtn{background:#FFF8EA;border:1.5px solid #B98F57;border-radius:8px;font-size:11.5px;padding:2px 8px;color:#3A2A18;font-weight:700}
+.soundrow{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}
+.soundrow button{background:rgba(255,248,234,.85);border:2px solid #B98F57;border-radius:999px;font-size:14px;font-weight:700;padding:6px 14px;color:#3A2A18}
+.soundrow button.off{opacity:.5}
+/* ===== 対局 ===== */
+#game{padding:8px 10px}
+.topbar{width:100%;display:flex;align-items:center;gap:8px}
+.topbar .sp{flex:1}
+.iconbtn{background:rgba(255,248,234,.9);border:2px solid #B98F57;border-radius:12px;font-size:15px;font-weight:700;padding:6px 11px;color:#3A2A18}
+.iconbtn.off{opacity:.5}
+.scorebar{width:100%;display:flex;gap:8px;margin:7px 0 2px}
+.pchip{
+  flex:1;background:rgba(255,248,234,.8);border:2.5px solid #C7A26B;border-radius:15px;
+  padding:5px 10px;display:flex;align-items:center;gap:8px;min-width:0;
+}
+.pchip.turn{border-color:#C8102E;box-shadow:0 0 0 2px rgba(200,16,46,.25),0 0 14px rgba(255,201,60,.55)}
+.rimdot{width:17px;height:17px;border-radius:50%;flex:none}
+.rimdot.w{background:#FAF8F3;border:2.5px solid #3A2A18}
+.rimdot.b{background:#18161C;border:2.5px solid #FAF8F3;box-shadow:0 0 0 1.5px #3A2A18}
+.pname{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppts{margin-left:auto;font-weight:800;font-size:21px;white-space:nowrap}
+.ppts small{font-size:12px;color:#8A6A3B}
+.phand{font-size:12px;color:#8A6A3B;font-weight:700;white-space:nowrap}
+#msg{min-height:30px;font-size:clamp(15px,4.8vw,18.5px);font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center;padding:2px 4px}
+#boardWrap{position:relative;width:min(96vw,calc(100dvh - 290px),440px);min-width:260px;aspect-ratio:1;margin:auto}
+#board{width:100%;height:100%;display:block;touch-action:none}
+#fusionBanner{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.8);opacity:0;
+  background:rgba(58,42,24,.92);color:#FFE9B8;border:2px solid #FFC93C;border-radius:18px;
+  padding:10px 14px;font-size:min(26px,6.4vw);font-weight:800;white-space:nowrap;max-width:97%;pointer-events:none;
+  transition:opacity .18s,transform .18s;z-index:5;text-align:center;
+}
+#fusionBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#fusionBanner small{display:block;font-size:15px;color:#fff}
+#resultPanel{
+  position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:92%;z-index:6;
+  background:rgba(255,248,234,.97);border:2.5px solid #B98F57;border-radius:20px;
+  padding:14px;text-align:center;box-shadow:0 8px 28px rgba(58,42,24,.35);
+}
+#resultTitle{font-size:27px;font-weight:800;margin-bottom:2px}
+#resultSub{font-size:15.5px;color:#6B4A26;font-weight:700;margin-bottom:11px;white-space:pre-line}
+#resultPanel .row{display:flex;gap:9px}
+#resultPanel .btn{flex:1}
+#handRow{width:100%;display:flex;gap:9px;margin-top:8px}
+.handbtn{
+  flex:1;background:rgba(255,248,234,.85);border:2.5px solid #C7A26B;border-radius:17px;
+  padding:5px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:0;
+  transition:transform .08s,border-color .08s;
+}
+.handbtn svg{width:46px;height:46px}
+.handbtn .hcnt{font-size:16px;font-weight:800}
+.handbtn .hname{font-size:12px;font-weight:700;color:#6B4A26}
+.handbtn.sel{border-color:#C8102E;transform:translateY(-5px);box-shadow:0 5px 14px rgba(200,16,46,.3)}
+.handbtn:disabled{opacity:.38}
+#handHint{font-size:13.5px;color:#6B4A26;font-weight:700;text-align:center;min-height:19px;margin-top:5px}
+.gem-pop{transform-box:fill-box;transform-origin:center;animation:pop .28s ease-out}
+@keyframes pop{0%{transform:scale(1.45)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+.cand-badge{cursor:pointer}
+.cand-pulse{animation:candpulse .8s ease-in-out infinite}
+@keyframes candpulse{0%,100%{opacity:.95}50%{opacity:.45}}
+/* ===== オンライン ===== */
+#online{overflow-y:auto}
+input[type=text],input[type=tel]{
+  font-family:inherit;font-size:18px;font-weight:700;color:#3A2A18;background:#FFFDF6;
+  border:2px solid #B98F57;border-radius:13px;padding:10px 13px;width:100%;outline:none;
+}
+.code3{font-size:52px;font-weight:800;letter-spacing:.18em;text-align:center;color:#9E0C24;margin:2px 0}
+.status{white-space:pre-line;text-align:center;font-size:16.5px;font-weight:700;line-height:1.55;margin:6px 0}
+/* ===== あそびかたシート ===== */
+#helpOverlay{
+  position:fixed;inset:0;background:rgba(58,42,24,.55);z-index:20;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+#helpSheet{
+  background:#FFF8EA;width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;
+  border-radius:24px 24px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));
+}
+#helpSheet h2{font-size:22px;margin:0 0 10px;text-align:center}
+#helpSheet .step{display:flex;gap:11px;align-items:flex-start;margin-bottom:13px;font-size:16px;line-height:1.55;font-weight:600}
+#helpSheet .step .n{
+  flex:none;width:29px;height:29px;border-radius:50%;background:#C8102E;color:#fff;
+  font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:1px;
+}
+#helpSheet h3{font-size:17px;margin:16px 0 8px}
+.fuse-table{width:100%;border-collapse:collapse;font-size:15px;font-weight:600}
+.fuse-table td{padding:4.5px 4px;border-bottom:1px solid #EAD9B8;vertical-align:middle}
+.fuse-table .mats{white-space:nowrap}
+.fuse-table .pts{text-align:right;font-weight:800;font-size:17px;white-space:nowrap}
+.mini-gem{display:inline-block;vertical-align:-7px}
+@media (max-width:430px){
+  .pchip{padding:4px 7px;gap:5px}
+  .rimdot{width:14px;height:14px}
+  .pname{font-size:14px}
+  .phand{font-size:11px}
+  .ppts{font-size:18px}
+}
+@media (max-height:500px){
+  #gateBoard{width:min(34dvh,300px)}
+  h1.title{font-size:clamp(26px,9dvh,40px)}
+  .tagline{margin:2px 0 4px}
+  .tap-prompt{margin-top:4px}
+  #game{padding:4px 10px}
+  .iconbtn{padding:3px 10px;font-size:14px}
+  .scorebar{margin:4px 0 0}
+  .pchip{padding:2px 10px}
+  .ppts{font-size:18px}
+  #msg{min-height:23px}
+  #boardWrap{width:min(96vw,calc(100dvh - 188px),440px);min-width:0}
+  #handRow{margin-top:5px}
+  .handbtn{padding:2px 2px 1px}
+  .handbtn svg{width:28px;height:28px}
+  .handbtn .hcnt{font-size:13px}
+  .handbtn .hname{font-size:11px}
+  #handHint{min-height:16px;margin-top:2px;font-size:12px}
+}
+#toast{
+  position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:rgba(58,42,24,.94);color:#FFF8EA;font-size:15px;font-weight:700;
+  padding:10px 18px;border-radius:999px;z-index:40;opacity:0;pointer-events:none;
+  transition:opacity .2s;max-width:92vw;text-align:center;
+}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<audio id="bgmTitle" loop preload="auto" playsinline hidden>
+  <source src="bgm-title-loop.ogg" type="audio/ogg">
+  <source src="bgm-title-loop.mp3" type="audio/mpeg">
+</audio>
+<audio id="bgmGame" loop preload="auto" playsinline hidden>
+  <source src="bgm-game-loop.ogg" type="audio/ogg">
+  <source src="bgm-game-loop.mp3" type="audio/mpeg">
+</audio>
+<div id="app">
+
+  <!-- ゲート -->
+  <section id="gate" class="screen">
+    <div class="en-title">CORUNDUM TRIANGLE</div>
+    <div class="ornament" id="ornament"></div>
+    <h1 class="title">コランダム<br>トライアングル</h1>
+    <div class="tagline">三角形に元素をそろえて、色を育てる</div>
+    <svg id="gateBoard" viewBox="0 0 400 400" aria-hidden="true"></svg>
+    <div class="tap-prompt">タップしてはじめる</div>
+    <div class="count-line" id="gateCount"></div>
+  </section>
+
+  <!-- メニュー -->
+  <section id="menu" class="screen hidden">
+    <div class="en-title">CORUNDUM TRIANGLE</div>
+    <div class="menu-title">コランダム・トライアングル</div>
+    <div class="menu-sub">三角形に元素をそろえて、色を育てる</div>
+    <div class="teaser" id="teaser"></div>
+    <div class="soundrow">
+      <button id="bgmBtnMenu">♪ BGM ON</button>
+      <button id="seBtnMenu">♪ SE ON</button>
+    </div>
+    <div class="card">
+      <h2>🤖 CPUと対戦</h2>
+      <div class="row"><span class="lbl">つよさ</span>
+        <div class="seg" id="cpuLevelSeg">
+          <button data-v="0">弱</button><button data-v="1" class="on">中</button><button data-v="2">強</button>
+        </div>
+      </div>
+      <div class="row"><span class="lbl">あなたの縁</span>
+        <div class="seg" id="cpuColorSeg">
+          <button data-v="0" class="on">○ 白縁・先手</button><button data-v="1">● 黒縁・後手</button>
+        </div>
+      </div>
+      <div class="row"><button class="btn primary" id="btnCpu">CPUとはじめる</button></div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <button class="btn" id="btn2p">👥 ふたりで</button>
+        <button class="btn" id="btnOnline">🌐 オンライン</button>
+      </div>
+      <div class="row"><button class="btn" id="btnHelp">📖 あそびかた・配合表</button></div>
+    </div>
+    <div class="footer">
+      <span id="menuCount">👥 遊んだ人数 —</span>　・　<a href="mailto:november11@muse.ai?subject=%E3%82%B3%E3%83%A9%E3%83%B3%E3%83%80%E3%83%A0%E3%83%BB%E3%83%88%E3%83%A9%E3%82%A4%E3%82%A2%E3%83%B3%E3%82%B0%E3%83%AB">✉️ お問い合わせ</a><br>
+      made with <a href="https://muse.ai" target="_blank" rel="noopener">Muse</a>
+      招待コード <b>QAKRNR</b><button class="copybtn" id="inviteCopy">コピー</button><br>招待は48時間以内に登録してね<br>
+      © ryuichi umeda
+    </div>
+  </section>
+
+  <!-- オンライン -->
+  <section id="online" class="screen hidden">
+    <div class="menu-title">オンライン対戦</div>
+    <div class="menu-sub" id="onlineSub">3桁の部屋コードで対戦</div>
+    <div class="card">
+      <div class="row"><span class="lbl">なまえ</span>
+        <input type="text" id="onlineName" maxlength="8" placeholder="なまえ（8文字まで）" style="flex:1">
+      </div>
+    </div>
+    <div id="onlineCreateBox" style="width:100%">
+      <div class="card">
+        <div class="row"><button class="btn primary" id="btnCreate">部屋をつくる（白縁・先手）</button></div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <input type="tel" id="joinCode" maxlength="3" inputmode="numeric" placeholder="3桁コード" style="flex:1;text-align:center;letter-spacing:.3em">
+          <button class="btn" id="btnJoin" style="flex:1">部屋に入る</button>
+        </div>
+      </div>
+    </div>
+    <div id="onlineWaitBox" class="hidden" style="width:100%">
+      <div class="card">
+        <div class="code3" id="roomCodeShow">---</div>
+        <div class="status" id="onlineStatus"></div>
+        <div class="row">
+          <button class="btn primary" id="btnShareInvite">📤 招待を送る</button>
+          <button class="btn" id="btnCopyInvite">リンクをコピー</button>
+        </div>
+        <div class="row"><button class="btn primary hidden" id="btnStartOnline">▶ はじめる</button></div>
+        <div class="row"><button class="btn small" id="btnLeaveRoom">部屋を出る</button></div>
+      </div>
+    </div>
+    <button class="btn small" id="btnOnlineBack">← もどる</button>
+    <div class="footer">made with <a href="https://muse.ai" target="_blank" rel="noopener">Muse</a>　© ryuichi umeda</div>
+  </section>
+
+  <!-- 対局 -->
+  <section id="game" class="screen hidden">
+    <div class="topbar">
+      <button class="iconbtn" id="btnHome">← ホーム</button>
+      <div class="sp"></div>
+      <button class="iconbtn" id="btnHelpGame">📖</button>
+      <button class="iconbtn" id="bgmBtnGame">♪BGM</button>
+      <button class="iconbtn" id="seBtnGame">♪SE</button>
+    </div>
+    <div class="scorebar">
+      <div class="pchip" id="chip0">
+        <span class="rimdot w"></span><span class="pname" id="name0">白</span>
+        <span class="phand" id="hand0"></span>
+        <span class="ppts"><span id="pts0">0</span><small>点</small></span>
+      </div>
+      <div class="pchip" id="chip1">
+        <span class="rimdot b"></span><span class="pname" id="name1">黒</span>
+        <span class="phand" id="hand1"></span>
+        <span class="ppts"><span id="pts1">0</span><small>点</small></span>
+      </div>
+    </div>
+    <div id="msg"></div>
+    <div id="boardWrap">
+      <svg id="board" viewBox="0 0 400 400"></svg>
+      <div id="fusionBanner"></div>
+      <div id="resultPanel" class="hidden">
+        <div id="resultTitle"></div>
+        <div id="resultSub"></div>
+        <div class="row">
+          <button class="btn primary" id="btnRematch">もう一局</button>
+          <button class="btn" id="btnResultHome">ホーム</button>
+        </div>
+      </div>
+    </div>
+    <div id="handRow"></div>
+    <div id="handHint"></div>
+  </section>
+</div>
+
+<!-- あそびかた -->
+<div id="helpOverlay" class="hidden">
+  <div id="helpSheet">
+    <h2>📖 あそびかた</h2>
+    <div class="step"><span class="n">1</span><div>元素の宝石 <b>Cr・Fe・Ti</b> を各4個ずつ持ちます。交互に、空き穴へ1個置きます。</div></div>
+    <div class="step"><span class="n">2</span><div>自分の宝石で<b>小さい三角形</b>が完成したら配合！ 3個が吸い込まれて、今置いた宝石が色の決まった <b>Lv2</b> になります（他の2個は消えます）。三角形が複数できたら、光る候補から1つ選びます。</div></div>
+    <div class="step"><span class="n">3</span><div>Lv2を含む三角形ができたら、そのLv2が <b>Lv3スター（12点）</b> に。Lv2が2個の三角形は配合できません。</div></div>
+    <div class="step"><span class="n">4</span><div>両者の手持ちが尽きるか盤が埋まったら終了。置けない人はパス。盤上の点数の合計が高い方が勝ち。<b>同点は後手の勝ち</b>です。Lv1は1点。</div></div>
+    <h3>配合表（覚え方：同じ3つ=4点、2+1=5〜7点、全部ちがう=8点）</h3>
+    <table class="fuse-table" id="fuseTable"></table>
+    <h3>コツ</h3>
+    <div class="step"><div>中央の穴は8個の三角形に属する要所。相手の三角形の3つ目の角を先に塞ぐのも大事です。</div></div>
+    <button class="btn primary" id="helpClose" style="width:100%">とじる</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+};
+
+/*LOGIC_START*/
+/* ===== ルール核（B案「配合トライアングル」） =====
+   盤13穴 3-2-3-2-3 / 接続28本 / 小三角形16個
+   穴番号:  0 1 2 / 3 4 / 5 6 7 / 8 9 / 10 11 12   (中央=6) */
+const L = (() => {
+  const HOLES = [
+    [0,0],[2,0],[4,0],
+    [1,1],[3,1],
+    [0,2],[2,2],[4,2],
+    [1,3],[3,3],
+    [0,4],[2,4],[4,4],
+  ];
+  const EDGES = [
+    /* 外側3x3 横・縦 12本 */
+    [0,1],[1,2],[5,6],[6,7],[10,11],[11,12],
+    [0,5],[5,10],[1,6],[6,11],[2,7],[7,12],
+    /* 内側4穴の斜め 16本 */
+    [3,0],[3,1],[3,5],[3,6],
+    [4,1],[4,2],[4,6],[4,7],
+    [8,5],[8,6],[8,10],[8,11],
+    [9,6],[9,7],[9,11],[9,12],
+  ];
+  const adj = HOLES.map(() => new Set());
+  EDGES.forEach(([a,b]) => { adj[a].add(b); adj[b].add(a); });
+  const TRIANGLES = [];
+  for (let i = 0; i < 13; i++) for (let j = i+1; j < 13; j++) for (let k = j+1; k < 13; k++)
+    if (adj[i].has(j) && adj[j].has(k) && adj[i].has(k)) TRIANGLES.push([i,j,k]);
+  const TRIS_OF = HOLES.map((_, h) => TRIANGLES.filter(t => t.includes(h)));
+
+  const ELEMENTS = ['Cr','Fe','Ti'];
+  /* 配合表: 材料マルチセット（ソート済みキー）→ 宝石 */
+  const FUSION = {
+    'Cr,Cr,Cr': {kind:'ruby',        name:'ルビー',                 pts:4, color:'#C8102E'},
+    'Fe,Fe,Fe': {kind:'golden',      name:'ゴールデンサファイア',   pts:4, color:'#E79A12'},
+    'Ti,Ti,Ti': {kind:'white',       name:'ホワイトサファイア',     pts:4, color:'#E9F0F6'},
+    'Cr,Cr,Fe': {kind:'padparadscha',name:'パパラチア',             pts:7, color:'#FF7E5F'},
+    'Fe,Ti,Ti': {kind:'blue',        name:'ブルーサファイア',       pts:7, color:'#1D4FB8'},
+    'Cr,Ti,Ti': {kind:'purple',      name:'パープルサファイア',     pts:6, color:'#7B2CBF'},
+    'Cr,Cr,Ti': {kind:'pink',        name:'ピンクサファイア',       pts:5, color:'#E84393'},
+    'Cr,Fe,Fe': {kind:'orange',      name:'オレンジサファイア',     pts:5, color:'#F97316'},
+    'Fe,Fe,Ti': {kind:'green',       name:'グリーンサファイア',     pts:5, color:'#15976B'},
+    'Cr,Fe,Ti': {kind:'colorchange', name:'カラーチェンジサファイア', pts:8, color:'#0E9594', color2:'#6D28D9'},
+  };
+  const STAR = {kind:'star', name:'スター', pts:12};
+  const EL_COLOR = {Cr:'#F48FB1', Fe:'#F6D365', Ti:'#8FD3F4'};
+  const EL_NAME = {Cr:'クロム', Fe:'鉄', Ti:'チタン'};
+
+  function newGame(first){
+    return {
+      board: Array(13).fill(null),           /* {owner,lv,el?|kind,name,pts,color} */
+      hands: [{Cr:4,Fe:4,Ti:4},{Cr:4,Fe:4,Ti:4}],
+      turn: first, first, over:false, winner:null, moves:0,
+    };
+  }
+  const clone = s => JSON.parse(JSON.stringify(s));
+  const handTotal = (s,p) => ELEMENTS.reduce((a,e) => a + s.hands[p][e], 0);
+  const emptyHoles = s => s.board.map((g,i) => g ? -1 : i).filter(i => i >= 0);
+  function score(s,p){
+    return s.board.reduce((a,g) => a + (g && g.owner === p ? g.pts : 0), 0);
+  }
+  /* 置いた穴を含む、自分の宝石だけの三角形のうち配合できるもの。
+     Lv2が2個以上、またはLv3を含む三角形は配合不可。 */
+  function candidates(s, hole, p){
+    return TRIS_OF[hole].filter(t => {
+      const gs = t.map(h => s.board[h]);
+      if (gs.some(g => !g || g.owner !== p)) return false;
+      const lv2 = gs.filter(g => g.lv === 2).length;
+      const lv3 = gs.filter(g => g.lv === 3).length;
+      return lv3 === 0 && lv2 <= 1;
+    });
+  }
+  /* 配置のみ（配合は未解決）。候補三角形を返す。 */
+  function place(s, p, el, hole){
+    if (s.over || (p !== 0 && p !== 1) || s.turn !== p) return null;
+    if (!ELEMENTS.includes(el) || s.hands[p][el] <= 0) return null;
+    if (!Number.isInteger(hole) || hole < 0 || hole > 12 || s.board[hole]) return null;
+    s.hands[p][el]--;
+    s.board[hole] = {owner:p, lv:1, el, pts:1, color:EL_COLOR[el], name:el};
+    s.moves++;
+    return candidates(s, hole, p);
+  }
+  /* 選んだ三角形で配合を解決。結果情報を返す。 */
+  function resolveFusion(s, p, hole, tri){
+    const gs = tri.map(h => s.board[h]);
+    const lv2Idx = gs.findIndex(g => g.lv === 2);
+    let survivor, info;
+    if (lv2Idx >= 0) {
+      survivor = tri[lv2Idx];
+      const base = gs[lv2Idx];
+      s.board[survivor] = {owner:p, lv:3, kind:'star', name:'スター' + base.name.replace(/サファイア$/,''),
+        pts:STAR.pts, color:base.color, color2:base.color2 || null, baseKind:base.kind};
+      info = {lv:3, name:s.board[survivor].name, pts:STAR.pts, survivor};
+    } else {
+      const key = gs.map(g => g.el).sort().join(',');
+      const f = FUSION[key];
+      survivor = hole;   /* 今置いた宝石がLv2になる */
+      s.board[survivor] = {owner:p, lv:2, kind:f.kind, name:f.name, pts:f.pts,
+        color:f.color, color2:f.color2 || null};
+      info = {lv:2, name:f.name, pts:f.pts, survivor, kind:f.kind};
+    }
+    info.removed = tri.filter(h => h !== survivor);
+    info.tri = tri.slice();
+    info.removedGems = info.removed.map(h => s.board[h]);
+    info.placed = hole;
+    info.player = p;
+    info.removed.forEach(h => { s.board[h] = null; });
+    return info;
+  }
+  /* 手番交代・パス・終了判定。{over, pass} を返す（pass=パスした側 or null） */
+  function advance(s){
+    const done = () => {
+      s.over = true;
+      const a = score(s,0), b = score(s,1);
+      s.winner = a === b ? 1 - s.first : (a > b ? 0 : 1);   /* 同点は後手勝ち */
+      return {over:true, pass:null};
+    };
+    if (handTotal(s,0) === 0 && handTotal(s,1) === 0) return done();
+    if (emptyHoles(s).length === 0) return done();            /* 盤埋まり=両者パスで終了 */
+    const next = 1 - s.turn;
+    if (handTotal(s,next) === 0) return {over:false, pass:next};  /* 手持ちなしはパス（手番はそのまま） */
+    s.turn = next;
+    return {over:false, pass:null};
+  }
+  /* 1手まるごと（配置→候補からtri選択→交代）。tri=null は配合なし希望だが
+     候補がある場合は必ず配合するルールなので tri 必須。 */
+  function applyMove(s, p, el, hole, tri){
+    const cands = place(s, p, el, hole);
+    if (cands === null) return null;
+    let fusion = null;
+    if (cands.length) {
+      const chosen = Array.isArray(tri) && cands.some(t => t.join() === tri.join()) ? tri : cands[0];
+      fusion = resolveFusion(s, p, hole, chosen);
+    }
+    const adv = advance(s);
+    return {fusion, over:adv.over, pass:adv.pass, candidates:cands};
+  }
+
+  /* ===== CPU ===== */
+  function potential(s, p){
+    /* 三角形の布石評価: 自分2+空き1（配合リーチ）/ 自分1+空き2 / 相手リーチ阻止 */
+    let v = 0;
+    for (const t of TRIANGLES) {
+      const gs = t.map(h => s.board[h]);
+      const mine = gs.filter(g => g && g.owner === p);
+      const opp = gs.filter(g => g && g.owner !== p);
+      const empty = gs.filter(g => !g).length;
+      if (opp.length === 0) {
+        if (mine.length === 2 && empty === 1 &&
+            mine.filter(g => g.lv >= 2).length <= 1) v += 1.6;
+        else if (mine.length === 1 && empty === 2) v += 0.22;
+      } else if (mine.length === 0 && opp.length === 2 && empty === 1) v -= 0.9;
+    }
+    if (s.board[6] && s.board[6].owner === p) v += 0.5;   /* 中央 */
+    return v;
+  }
+  function evaluate(s, p){
+    return (score(s,p) - score(s,1-p)) * 10 + potential(s,p) - potential(s,1-p)
+      + (handTotal(s,p) - handTotal(s,1-p)) * 0.05;
+  }
+  function allMoves(s, p){
+    const out = [];
+    for (const el of ELEMENTS) {
+      if (s.hands[p][el] <= 0) continue;
+      for (const hole of emptyHoles(s)) {
+        const c = clone(s);
+        const cands = place(c, p, el, hole);
+        if (!cands) continue;
+        if (!cands.length) out.push({el, hole, tri:null});
+        else for (const tri of cands) out.push({el, hole, tri});
+      }
+    }
+    return out;
+  }
+  function simMove(s, p, m){
+    const c = clone(s);
+    applyMove(c, p, m.el, m.hole, m.tri);
+    return c;
+  }
+  function bestReplyValue(s, p){
+    /* p の手番で最善手を打った後の p 視点評価 */
+    if (s.over) return evaluate(s, p) + (s.winner === p ? 500 : -500);
+    let best = -Infinity;
+    for (const m of allMoves(s, p)) {
+      const v = evaluate(simMove(s, p, m), p);
+      if (v > best) best = v;
+    }
+    return best === -Infinity ? evaluate(s, p) : best;
+  }
+  function cpuMove(s, p, level, rng){
+    rng = rng || Math.random;
+    const moves = allMoves(s, p);
+    if (!moves.length) return null;
+    if (level === 0) {
+      /* 弱: ほぼランダム。配合できる手があれば半分は取る */
+      const fus = moves.filter(m => m.tri);
+      if (fus.length && rng() < 0.55) return fus[Math.floor(rng() * fus.length)];
+      return moves[Math.floor(rng() * moves.length)];
+    }
+    const scored = moves.map(m => {
+      const after = simMove(s, p, m);
+      let v;
+      if (level === 2 && !after.over && after.turn !== p) {
+        /* 強: 相手の最善応手まで読む */
+        v = -bestReplyValue(after, 1 - p) + evaluate(after, p) * 0.15;
+      } else if (level === 2 && !after.over && after.turn === p) {
+        v = bestReplyValue(after, p) * 0.9;
+      } else {
+        v = evaluate(after, p);
+        if (after.over) v += after.winner === p ? 500 : -500;
+      }
+      /* 同点手のばらつき（中は大きめ） */
+      v += rng() * (level === 1 ? 2.4 : 1.4);
+      return {m, v};
+    });
+    scored.sort((a,b) => b.v - a.v);
+    return scored[0].m;
+  }
+
+  return {HOLES, EDGES, TRIANGLES, TRIS_OF, ELEMENTS, FUSION, STAR, EL_COLOR, EL_NAME,
+    newGame, clone, handTotal, emptyHoles, score, candidates, place, resolveFusion,
+    advance, applyMove, evaluate, allMoves, cpuMove};
+})();
+/*LOGIC_END*/
+
+/* ===== 宝石描画（design-spec A案: ファセット多角形・色+形・白縁/黒縁） ===== */
+function shade(hex, f){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if (f >= 1) { r += (255-r)*(f-1); g += (255-g)*(f-1); b += (255-b)*(f-1); }
+  else { r *= f; g *= f; b *= f; }
+  const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,'0');
+  return '#' + c(r) + c(g) + c(b);
+}
+function polyPts(cx, cy, r, n, rot){
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = rot + i * 2 * Math.PI / n;
+    pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
+  }
+  return pts.join(' ');
+}
+let gemUid = 0;
+/* gem: {owner,lv,el|kind,color,color2,pts} を中心(cx,cy)半径rで描くSVG文字列 */
+function gemSVG(gem, cx, cy, r, opts){
+  opts = opts || {};
+  const uid = ++gemUid;
+  const rim = gem.owner === 0 ? '#FAF8F3' : '#18161C';
+  const rimOpp = gem.owner === 0 ? '#18161C' : '#FAF8F3';
+  let s = '';
+  /* 影 */
+  s += '<ellipse cx="' + cx + '" cy="' + (cy + r*0.92) + '" rx="' + r*0.82 + '" ry="' + r*0.2 +
+       '" fill="rgba(58,42,24,.28)"/>';
+  /* 縁（持ち主）＋反対色の細縁取り */
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + r*0.13) + '" fill="none" stroke="' + rimOpp +
+       '" stroke-width="' + Math.max(1.1, r*0.045) + '" opacity=".75"/>';
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + r*0.07) + '" fill="' + rim + '"/>';
+  if (gem.lv === 3) {
+    /* カボション＋6条星条 */
+    s += '<defs><radialGradient id="gg' + uid + '" cx="38%" cy="32%" r="80%">' +
+      '<stop offset="0%" stop-color="' + shade(gem.color, 1.55) + '"/>' +
+      '<stop offset="55%" stop-color="' + gem.color + '"/>' +
+      '<stop offset="100%" stop-color="' + shade(gem.color, 0.55) + '"/></radialGradient></defs>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gg' + uid + ')"/>';
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI/2 + i * Math.PI/3;
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r*0.94*Math.cos(a)).toFixed(1) +
+           '" y2="' + (cy + r*0.94*Math.sin(a)).toFixed(1) +
+           '" stroke="#FFFFFF" stroke-width="' + Math.max(1.6, r*0.075) +
+           '" stroke-linecap="round" opacity=".92" style="filter:drop-shadow(0 0 3px #fff)"/>';
+    }
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r*0.16 + '" fill="#FFFFFF" opacity=".95"/>';
+  } else {
+    const n = gem.lv === 1 ? 8 : 16;
+    const tableR = r * (gem.lv === 1 ? 0.56 : 0.44);
+    const rot = -Math.PI/2;
+    const outer = [], table = [];
+    for (let i = 0; i < n; i++) {
+      const a = rot + i * 2*Math.PI/n;
+      outer.push([cx + r*Math.cos(a), cy + r*Math.sin(a)]);
+      const a2 = rot + (i + 0.5) * 2*Math.PI/n;
+      table.push([cx + tableR*Math.cos(a2), cy + tableR*Math.sin(a2)]);
+    }
+    const base = gem.color, base2 = gem.color2;
+    /* ファセット面: 光源は左上 */
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const midA = rot + (i + 0.5) * 2*Math.PI/n;
+      const light = 0.82 + 0.42 * Math.max(0, Math.cos(midA + Math.PI*0.75));
+      const col = base2 && i % 2 ? shade(base2, light) : shade(base, light);
+      const pts = [outer[i], outer[j], table[i]].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      s += '<polygon points="' + pts + '" fill="' + col + '" stroke="' + shade(base, 0.6) +
+           '" stroke-width=".6" stroke-opacity=".45"/>';
+      const pts2 = [outer[j], table[j], table[i]].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      const col2 = base2 && i % 2 ? shade(base, light*0.8) : shade(base2 || base, light*0.8);
+      s += '<polygon points="' + pts2 + '" fill="' + col2 + '" stroke="' + shade(base, 0.6) +
+           '" stroke-width=".6" stroke-opacity=".45"/>';
+    }
+    s += '<polygon points="' + polyPts(cx, cy, tableR, n, rot + Math.PI/n) + '" fill="' +
+         shade(base2 || base, 1.28) + '" stroke="' + shade(base, 0.65) + '" stroke-width=".7" stroke-opacity=".5"/>';
+    /* きらめき4芒星ひとつ */
+    const sx = cx - r*0.42, sy = cy - r*0.46, sr = r*0.3;
+    s += '<polygon points="' + sx + ',' + (sy-sr) + ' ' + (sx+sr*0.24) + ',' + (sy-sr*0.24) + ' ' +
+         (sx+sr) + ',' + sy + ' ' + (sx+sr*0.24) + ',' + (sy+sr*0.24) + ' ' + sx + ',' + (sy+sr) + ' ' +
+         (sx-sr*0.24) + ',' + (sy+sr*0.24) + ' ' + (sx-sr) + ',' + sy + ' ' + (sx-sr*0.24) + ',' + (sy-sr*0.24) +
+         '" fill="#FFFFFF" opacity=".88"/>';
+  }
+  /* 縁下の点マーカー（色に頼らない持ち主判別） */
+  s += '<circle cx="' + cx + '" cy="' + (cy + r + r*0.07) + '" r="' + Math.max(2.2, r*0.1) +
+       '" fill="' + rimOpp + '" stroke="' + rim + '" stroke-width="1"/>';
+  if (opts.label !== false) {
+    if (gem.lv === 1) {
+      s += '<text x="' + cx + '" y="' + (cy + r*0.2) + '" text-anchor="middle" font-size="' + r*0.52 +
+           '" font-weight="800" fill="rgba(58,42,24,.72)" style="pointer-events:none">' + gem.el + '</text>';
+    } else {
+      const bx = cx + r*0.74, by = cy + r*0.74, br = Math.max(10, r*0.4);
+      s += '<circle cx="' + bx + '" cy="' + by + '" r="' + br + '" fill="#3A2A18" stroke="#FFC93C" stroke-width="1.8"/>' +
+           '<text x="' + bx + '" y="' + (by + br*0.38) + '" text-anchor="middle" font-size="' + br*1.05 +
+           '" font-weight="800" fill="#FFE9B8" style="pointer-events:none">' + gem.pts + '</text>';
+    }
+  }
+  return s;
+}
+function miniGemSVG(gem, size){
+  return '<svg class="mini-gem" width="' + size + '" height="' + size + '" viewBox="0 0 60 60">' +
+    gemSVG(gem, 30, 30, 21) + '</svg>';
+}
+
+/* ===== 盤描画 ===== */
+const HOLE_XY = L.HOLES.map(([x,y]) => [60 + x*70, 60 + y*70]);
+function boardBaseSVG(){
+  let s = '<defs><linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="#E6CCa2"/><stop offset="100%" stop-color="#D8B985"/></linearGradient></defs>';
+  s += '<rect x="6" y="6" width="388" height="388" rx="30" fill="url(#wood)" stroke="#B98F57" stroke-width="3"/>';
+  /* 木目 */
+  for (let i = 0; i < 7; i++) {
+    const y = 45 + i*52;
+    s += '<path d="M14 ' + y + ' C 120 ' + (y-9) + ', 270 ' + (y+9) + ', 386 ' + (y-4) +
+         '" fill="none" stroke="rgba(160,116,62,.20)" stroke-width="5"/>';
+  }
+  /* 接続線 */
+  for (const [a,b] of L.EDGES)
+    s += '<line x1="' + HOLE_XY[a][0] + '" y1="' + HOLE_XY[a][1] + '" x2="' + HOLE_XY[b][0] +
+         '" y2="' + HOLE_XY[b][1] + '" stroke="#6B4A26" stroke-width="3" opacity=".5" stroke-linecap="round"/>';
+  /* 穴（彫り込み: 内影＋下縁の光） */
+  for (const [x,y] of HOLE_XY) {
+    s += '<circle cx="' + x + '" cy="' + (y+2.5) + '" r="34" fill="rgba(255,244,214,.65)"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="34" fill="#C7A26B"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="34" fill="none" stroke="rgba(107,74,38,.55)" stroke-width="2"/>';
+    s += '<circle cx="' + x + '" cy="' + (y-3) + '" r="30" fill="none" stroke="rgba(90,60,28,.35)" stroke-width="5"/>';
+  }
+  return s;
+}
+/* view: {board, glowTris:[], candTris:[], hintHoles:bool, hidden:Set, popHole} */
+function renderBoard(svgEl, view){
+  let s = boardBaseSVG();
+  for (const tri of (view.glowTris || [])) {
+    const pts = tri.map(h => HOLE_XY[h].join(',')).join(' ');
+    s += '<polygon points="' + pts + '" fill="rgba(255,201,60,.20)" stroke="#FFC93C" stroke-width="5" ' +
+         'stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(255,180,0,.95))"/>';
+  }
+  if (view.hintHoles) {
+    view.board.forEach((g,h) => {
+      if (!g) s += '<circle cx="' + HOLE_XY[h][0] + '" cy="' + HOLE_XY[h][1] + '" r="13" fill="none" ' +
+        'stroke="rgba(255,248,234,.9)" stroke-width="3" stroke-dasharray="5 5" opacity=".85"/>';
+    });
+  }
+  view.board.forEach((g,h) => {
+    if (!g || (view.hidden && view.hidden.has(h))) return;
+    const cls = view.popHole === h ? ' class="gem-pop"' : '';
+    s += '<g' + cls + ' data-hole="' + h + '">' + gemSVG(g, HOLE_XY[h][0], HOLE_XY[h][1], 29) + '</g>';
+  });
+  s += '<g id="animLayer"></g>';
+  /* 配合候補バッジ（三角形の重心・大きなタップ標的） */
+  (view.candTris || []).forEach((tri,i) => {
+    const cx = tri.reduce((a,h) => a + HOLE_XY[h][0], 0) / 3;
+    const cy = tri.reduce((a,h) => a + HOLE_XY[h][1], 0) / 3;
+    s += '<g class="cand-badge" data-cand="' + i + '">' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="transparent"/>' +
+      '<circle class="cand-pulse" cx="' + cx + '" cy="' + cy + '" r="19" fill="#C8102E" stroke="#FFC93C" stroke-width="3"/>' +
+      '<text x="' + cx + '" y="' + (cy+7) + '" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" ' +
+      'style="pointer-events:none">' + (i+1) + '</text></g>';
+  });
+  svgEl.innerHTML = s;
+}
+</script>
+
+<script>
+/* ===== SE（music/se-reference.js をそのまま組み込み） ===== */
+// コランダム・トライアングル SE リファレンス実装（音楽担当 → 実装班へ）
+// 仕様の全文は se-spec.md。ここはそのまま組み込める WebAudio 実装。
+//
+// 使い方:
+//   const se = createCorundumSE(audioCtx);   // 最初のタップ後に生成/resume
+//   se.select('Cr'); se.place('Ti', 1);      // player: 0=左寄り / 1=右寄り
+//   se.fusion(7);                            // 4〜7点。8点/12点もこれで可
+//   se.fusion(8);  // カラーチェンジ（特別）
+//   se.fusion(12); // スター（特別）
+//   se.error(); se.win(); se.lose(); se.draw();
+//   se.setMuted(true);
+//
+// 音色方針: BGMと同じクリスタルベル（基音＋弱く短い倍音、低域フィルタ）。
+// 派手な山場（8点/12点）でも高音は小さく・立ち上がりは丸く、耳に刺さらない。
+
+const mf = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
+// 元素ごとの音程（Dメジャーの和音構成音。置くたびに色が耳でも分かる）
+// Cr（ピンク）= F#5 739.99Hz / Fe（黄）= A5 880.00Hz / Ti（水色）= D6 1174.66Hz
+const ELEMENT_MIDI = { Cr: 78, Fe: 81, Ti: 86 };
+
+function createCorundumSE(ctx, { masterVolume = 0.9 } = {}) {
+  const master = ctx.createGain();
+  master.gain.value = masterVolume;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -18;
+  comp.knee.value = 18;
+  comp.ratio.value = 4;
+  comp.attack.value = 0.003;
+  comp.release.value = 0.18;
+  master.connect(comp).connect(ctx.destination);
+
+  // 残響（生成IR: 低域寄りノイズ 1.8秒減衰）。ベル系だけ送る。
+  const verb = ctx.createConvolver();
+  {
+    const len = Math.floor(ctx.sampleRate * 1.8);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const noise = Math.random() * 2 - 1;
+        lp += 0.32 * (noise - lp); // 1次ローパスで暗い残響に
+        d[i] = lp * Math.pow(1 - i / len, 2.6) * 0.5;
+      }
+    }
+    verb.buffer = ir;
+  }
+  const verbGain = ctx.createGain();
+  verbGain.gain.value = 0.35;
+  verb.connect(verbGain).connect(master);
+
+  // ノイズバッファ（吸収のシュッという音用）
+  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  {
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  const lastAt = {}; // 連打スロットル用
+  function throttle(key, minGapSec) {
+    const now = ctx.currentTime;
+    if (lastAt[key] && now - lastAt[key] < minGapSec) return true;
+    lastAt[key] = now;
+    return false;
+  }
+
+  function out(node, pan, wet) {
+    let head = node;
+    if (ctx.createStereoPanner && pan) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, pan));
+      head.connect(p);
+      head = p;
+    }
+    head.connect(master);
+    if (wet > 0) {
+      const send = ctx.createGain();
+      send.gain.value = wet;
+      head.connect(send).connect(verb);
+    }
+  }
+
+  // クリスタルベル1音。partials: 2倍音=0.32倍/長さ0.55倍、2.99倍音=0.10倍/0.32倍
+  function bell(midi, { at = 0, dur = 0.9, vol = 0.16, pan = 0, wet = 0.5,
+                         attack = 0.008, glideTo = null } = {}) {
+    const t = ctx.currentTime + at;
+    const f = mf(midi);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 6500;
+    filter.Q.value = 0.5;
+    out(filter, pan, wet);
+    for (const [ratio, amp, dScale] of [[1, 1, 1], [2, 0.32, 0.55], [2.99, 0.10, 0.32]]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f * ratio, t);
+      if (glideTo) {
+        osc.frequency.exponentialRampToValueAtTime(mf(glideTo) * ratio, t + dur * 0.8);
+      }
+      const g = ctx.createGain();
+      const d = dur * dScale;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol * amp, t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      osc.connect(g).connect(filter);
+      osc.start(t);
+      osc.stop(t + d + 0.05);
+    }
+  }
+
+  // 柔らかい三角波トーン（エラー・低音の芯用）
+  function softTone(midi, { at = 0, dur = 0.25, vol = 0.12, pan = 0,
+                            type = 'triangle', cutoff = 900, glideTo = null } = {}) {
+    const t = ctx.currentTime + at;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(mf(midi), t);
+    if (glideTo) osc.frequency.exponentialRampToValueAtTime(mf(glideTo), t + dur);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = cutoff;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(filter).connect(g);
+    out(g, pan, 0);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+
+  // 置いた瞬間の小さな「コトッ」（木の盤に宝石が触れる感じ）
+  function thock(at = 0, vol = 0.10, pan = 0) {
+    const t = ctx.currentTime + at;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(190, t);
+    osc.frequency.exponentialRampToValueAtTime(115, t + 0.07);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 520;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    osc.connect(filter).connect(g);
+    out(g, pan, 0);
+    osc.start(t);
+    osc.stop(t + 0.15);
+  }
+
+  // 材料が吸い込まれるシュッ（帯域ノイズの上昇）
+  function absorbWhoosh(at = 0, vol = 0.045) {
+    const t = ctx.currentTime + at;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(600, t);
+    bp.frequency.exponentialRampToValueAtTime(2400, t + 0.32);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.10);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+    src.connect(bp).connect(g);
+    out(g, 0, 0.25);
+    src.start(t);
+    src.stop(t + 0.42);
+  }
+
+  // Dmaj9 の和音がふわっと開く（配合の着地・勝利）
+  function chordBloom(at = 0, vol = 0.075, dur = 1.6) {
+    [62, 66, 69, 76].forEach((m, i) => { // D4 F#4 A4 E5
+      bell(m, { at: at + i * 0.03, dur, vol, pan: -0.3 + i * 0.2,
+                attack: 0.05, wet: 0.7 });
+    });
+  }
+
+  const api = {
+    master,
+
+    setMuted(muted) {
+      master.gain.setTargetAtTime(muted ? 0 : masterVolume,
+                                  ctx.currentTime, 0.02);
+    },
+
+    // 手持ちの宝石を選んだとき。元素の音を短く小さく。
+    select(element) {
+      if (throttle('select', 0.04)) return;
+      bell(ELEMENT_MIDI[element] ?? 81,
+           { dur: 0.28, vol: 0.055, wet: 0.25, attack: 0.005 });
+    },
+
+    // 選択解除。1オクターブ下で短く。
+    deselect(element) {
+      if (throttle('select', 0.04)) return;
+      bell((ELEMENT_MIDI[element] ?? 81) - 12,
+           { dur: 0.22, vol: 0.045, wet: 0.2, attack: 0.005 });
+    },
+
+    // 配置。player 0=左寄り(-0.15) / 1=右寄り(+0.15) で手番が耳でも分かる。
+    place(element, player = 0) {
+      const pan = player === 1 ? 0.15 : -0.15;
+      thock(0, 0.10, pan);
+      bell(ELEMENT_MIDI[element] ?? 81,
+           { at: 0.01, dur: 0.55, vol: 0.13, pan, wet: 0.4 });
+    },
+
+    // 三角形が複数完成して選ばせる場面の合図（任意）。
+    prompt() {
+      if (throttle('prompt', 0.3)) return;
+      bell(88, { dur: 0.5, vol: 0.05, pan: -0.3 });          // E6
+      bell(93, { at: 0.12, dur: 0.6, vol: 0.05, pan: 0.3 }); // A6
+    },
+
+    // 置けない・選べない。ブザーにしない: 低い2音を柔らかく下げる。
+    error() {
+      if (throttle('error', 0.15)) return;
+      softTone(57, { dur: 0.16, vol: 0.11 });                 // A3 220Hz
+      softTone(55, { at: 0.11, dur: 0.22, vol: 0.10 });       // G3 196Hz
+    },
+
+    // 配合。points で音程と豪華さが上がる。8=カラーチェンジ、12=スター。
+    // アニメ同期目安: 吸収 0〜0.35s → 色が決まる瞬間 0.30s に上昇音開始。
+    fusion(points) {
+      absorbWhoosh(0, points >= 8 ? 0.06 : 0.045);
+      if (points >= 12) return api.star();
+      if (points === 8) return api.colorChange();
+      // 4点=3音、5点=4音、6点=5音、7点=6音（Dペンタトニック上昇）
+      const scale = [74, 78, 81, 83, 86, 88]; // D5 F#5 A5 B5 D6 E6
+      const count = Math.max(3, Math.min(6, points - 1));
+      const step = 0.085;
+      for (let i = 0; i < count; i++) {
+        bell(scale[i], { at: 0.30 + i * step, dur: 0.95,
+                         vol: 0.115 + i * 0.012,
+                         pan: -0.35 + (0.7 * i) / Math.max(1, count - 1) });
+      }
+      const land = 0.30 + count * step + 0.04;
+      chordBloom(land, 0.055 + (points - 4) * 0.012, 1.3);
+      if (points >= 7) bell(93, { at: land, dur: 1.4, vol: 0.035, pan: 0.4, attack: 0.06 });
+    },
+
+    // 8点カラーチェンジ: 3元素の音が滑って入れ替わり（色が変わる）、
+    // 虹のアルペジオが左右へ流れる。BGMダッキング推奨（se-spec.md参照）。
+    colorChange() {
+      // Cr F#5→A5 / Fe A5→D6 / Ti D6→F#6（0.45秒かけて滑る）
+      bell(78, { at: 0.28, dur: 0.62, vol: 0.11, pan: -0.4, glideTo: 81 });
+      bell(81, { at: 0.28, dur: 0.62, vol: 0.11, pan: 0, glideTo: 86 });
+      bell(86, { at: 0.28, dur: 0.62, vol: 0.10, pan: 0.4, glideTo: 90 });
+      const rainbow = [74, 78, 81, 83, 86, 88, 90]; // D5..F#6
+      rainbow.forEach((m, i) => {
+        bell(m, { at: 0.78 + i * 0.075, dur: 1.05, vol: 0.10 + i * 0.008,
+                  pan: -0.6 + i * 0.2 });
+      });
+      chordBloom(1.38, 0.085, 1.8);
+      bell(95, { at: 1.38, dur: 1.6, vol: 0.032, pan: -0.45, attack: 0.08 }); // B6
+      bell(93, { at: 1.52, dur: 1.6, vol: 0.032, pan: 0.45, attack: 0.08 });  // A6
+    },
+
+    // 12点スター: 低い鐘＋Dmaj9が開き、星屑が駆け上がる。最上位の山場。
+    star() {
+      softTone(50, { at: 0.28, dur: 1.9, vol: 0.16, type: 'sine', cutoff: 600 }); // D3
+      bell(62, { at: 0.28, dur: 2.2, vol: 0.13, wet: 0.8 });                       // D4
+      chordBloom(0.42, 0.095, 2.4);
+      const stars = [81, 83, 86, 88, 90, 93, 95, 98]; // A5 B5 D6 E6 F#6 A6 B6 D7
+      stars.forEach((m, i) => {
+        bell(m, { at: 0.55 + i * 0.09, dur: 1.5, vol: 0.055 - i * 0.003,
+                  pan: (i % 2 ? 1 : -1) * (0.25 + i * 0.05), attack: 0.03 });
+      });
+      bell(86, { at: 1.35, dur: 2.0, vol: 0.11, wet: 0.8 }); // D6 着地
+    },
+
+    // 勝利: 上昇アルペジオ＋Dmaj9。派手すぎず晴れやかに。
+    win() {
+      [74, 78, 81, 86, 90].forEach((m, i) => { // D5 F#5 A5 D6 F#6
+        bell(m, { at: i * 0.11, dur: 1.3, vol: 0.12, pan: -0.4 + i * 0.2 });
+      });
+      chordBloom(0.58, 0.09, 2.2);
+      softTone(50, { at: 0.58, dur: 1.8, vol: 0.13, type: 'sine', cutoff: 600 });
+    },
+
+    // 敗北: 下降する柔らかいベル。刺さる音・ブザー音は使わない。
+    lose() {
+      [71, 69, 66, 64].forEach((m, i) => { // B4 A4 F#4 E4
+        bell(m, { at: i * 0.22, dur: 1.1, vol: 0.10 - i * 0.012, pan: 0.2 - i * 0.1 });
+      });
+      bell(59, { at: 0.95, dur: 1.8, vol: 0.07, wet: 0.7, attack: 0.05 }); // B3
+      bell(62, { at: 0.95, dur: 1.8, vol: 0.06, wet: 0.7, attack: 0.05 }); // D4
+    },
+
+    // 引き分け（同点は後手勝ちルールだが、表示用に用意）。
+    draw() {
+      bell(81, { dur: 0.9, vol: 0.09, pan: -0.2 });           // A5
+      bell(86, { at: 0.18, dur: 0.9, vol: 0.09, pan: 0.2 });  // D6
+      bell(81, { at: 0.40, dur: 1.3, vol: 0.08 });            // A5
+    },
+  };
+  return api;
+}
+
+</script>
+<script>
+/* ===== 音（BGM=audioファイル / SE=WebAudio、別々にON/OFF） ===== */
+const AudioSys = (() => {
+  let ctx = null, se = null, unlocked = false;
+  let bgmOn = store.get('corundum-bgm') !== 'off';
+  let seOn = store.get('corundum-se') !== 'off';
+  let scene = 'title';            /* 'title' | 'game' | null(終了等で停止) */
+  let wantPlay = false;           /* 蘇らないガード: 終了/OFFでfalse、背景復帰でも再生しない */
+  let duckTimer = null;
+  const els = {title: $('bgmTitle'), game: $('bgmGame')};
+  const VOL = {title: 0.9, game: 0.58};
+  els.title.volume = VOL.title; els.game.volume = VOL.game;
+
+  function playScene(){
+    for (const [k, el] of Object.entries(els)) {
+      if (k === scene && wantPlay && bgmOn && unlocked && !document.hidden) {
+        el.volume = VOL[k];
+        const p = el.play(); if (p) p.catch(() => {});
+      } else if (!el.paused) el.pause();
+    }
+  }
+  function unlock(){
+    if (!ctx) {
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        se = createCorundumSE(ctx);
+        se.setMuted(!seOn);
+      } catch(e){}
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    unlocked = true;
+    playScene();
+  }
+  function setScene(next){
+    scene = next;
+    wantPlay = !!next;
+    if (next && els[next]) { try { els[next].currentTime = els[next].currentTime || 0; } catch(e){} }
+    playScene();
+  }
+  function stopAll(){ scene = null; wantPlay = false; playScene(); }
+  function duck(points){
+    const el = els.game;
+    if (!el || el.paused) return;
+    el.volume = VOL.game * 0.55;
+    clearTimeout(duckTimer);
+    duckTimer = setTimeout(() => { el.volume = VOL.game; }, points >= 12 ? 1800 : 1200);
+  }
+  function seCall(name, ...args){
+    if (!seOn || !se || !ctx || ctx.state !== 'running') return;
+    try { se[name](...args); } catch(e){}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { for (const el of Object.values(els)) if (!el.paused) el.pause(); }
+    else playScene();   /* wantPlayがfalse（終了/OFF後）なら蘇らない */
+  });
+  window.addEventListener('pagehide', () => {
+    for (const el of Object.values(els)) if (!el.paused) el.pause();
+  });
+  return {
+    unlock, setScene, stopAll, duck, se: seCall,
+    bgmOn: () => bgmOn, seOn: () => seOn,
+    toggleBgm(){
+      bgmOn = !bgmOn; store.set('corundum-bgm', bgmOn ? 'on' : 'off');
+      if (!bgmOn) { for (const el of Object.values(els)) if (!el.paused) el.pause(); }
+      else { wantPlay = !!scene; playScene(); }
+      return bgmOn;
+    },
+    toggleSe(){
+      seOn = !seOn; store.set('corundum-se', seOn ? 'on' : 'off');
+      if (se) se.setMuted(!seOn);
+      return seOn;
+    },
+  };
+})();
+function syncSoundBtns(){
+  const b = AudioSys.bgmOn(), s = AudioSys.seOn();
+  $('bgmBtnMenu').textContent = b ? '♪ BGM ON' : '♪ BGM OFF';
+  $('seBtnMenu').textContent = s ? '♪ SE ON' : '♪ SE OFF';
+  $('bgmBtnMenu').classList.toggle('off', !b);
+  $('seBtnMenu').classList.toggle('off', !s);
+  $('bgmBtnGame').classList.toggle('off', !b);
+  $('seBtnGame').classList.toggle('off', !s);
+}
+let toastTimer = null;
+function toast(text, ms){
+  const t = $('toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2400);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ===== 対局コントローラ ===== */
+let mode = null;               /* 'cpu' | '2p' | 'online' */
+let state = null;
+let names = ['白', '黒'];
+let cpuLevel = 1, cpuPlayer = 1;
+let selEl = 'Cr';
+let busy = false;
+let pendingChoice = null;      /* {cands, hole, player, displayBoard} */
+let glowTri = null;
+let matchGen = 0;
+let rematchFirst = 1;
+
+function show(id){
+  for (const s of ['gate','menu','online','game'])
+    $(s).classList.toggle('hidden', s !== id);
+}
+function isHumanTurn(){
+  if (!state || state.over) return false;
+  if (mode === '2p') return true;
+  if (mode === 'cpu') return state.turn !== cpuPlayer;
+  if (mode === 'online') return !!NET && NET.started && state.turn === NET.myIndex;
+  return false;
+}
+function handPlayer(){
+  if (mode === 'cpu') return 1 - cpuPlayer;
+  if (mode === 'online' && NET) return NET.myIndex;
+  return state ? state.turn : 0;
+}
+function msg(t){ $('msg').textContent = t; }
+
+function render(){
+  if (!state) return;
+  for (const p of [0,1]) {
+    $('name' + p).textContent = names[p];
+    $('pts' + p).textContent = L.score(state, p);
+    $('hand' + p).textContent = '手持ち' + L.handTotal(state, p);
+    $('chip' + p).classList.toggle('turn', !state.over && state.turn === p);
+  }
+  const board = pendingChoice ? pendingChoice.displayBoard : state.board;
+  renderBoard($('board'), {
+    board,
+    glowTris: pendingChoice ? pendingChoice.cands : (glowTri ? [glowTri] : []),
+    candTris: pendingChoice ? pendingChoice.cands : [],
+    hintHoles: isHumanTurn() && !busy && !pendingChoice,
+  });
+  renderHand();
+}
+function renderHand(){
+  const p = handPlayer();
+  const row = $('handRow');
+  if (!state.hands[p][selEl]) selEl = L.ELEMENTS.find(e => state.hands[p][e] > 0) || 'Cr';
+  row.innerHTML = L.ELEMENTS.map(el => {
+    const n = state.hands[p][el];
+    const gem = {owner:p, lv:1, el, pts:1, color:L.EL_COLOR[el]};
+    return '<button class="handbtn' + (selEl === el ? ' sel' : '') + '" data-el="' + el + '"' +
+      (n === 0 || !isHumanTurn() || busy || pendingChoice ? ' disabled' : '') + '>' +
+      '<svg viewBox="0 0 60 60">' + gemSVG(gem, 30, 30, 21) + '</svg>' +
+      '<span class="hcnt">×' + n + '</span><span class="hname">' + el + ' ' + L.EL_NAME[el] + '</span></button>';
+  }).join('');
+  row.querySelectorAll('.handbtn').forEach(b => b.onclick = () => {
+    if (selEl !== b.dataset.el) { selEl = b.dataset.el; AudioSys.se('select', selEl); }
+    renderHand();
+  });
+  $('handHint').textContent = state.over ? '' :
+    pendingChoice ? '光る三角形をタップして配合！' :
+    isHumanTurn() ? '宝石を選んで、空き穴をタップ' :
+    mode === 'cpu' ? 'CPUが考えています…' : '相手の番です…';
+}
+function turnMsg(){
+  if (state.over) return '';
+  if (mode === 'cpu') return state.turn === cpuPlayer ? 'CPUの番' : 'あなたの番';
+  if (mode === 'online') return state.turn === NET.myIndex ? 'あなたの番' : names[state.turn] + 'さんの番';
+  return names[state.turn] + 'の番';
+}
+
+async function animateMove(pre, player, el, hole, fusion, gen){
+  /* 配置 */
+  const placedBoard = pre.board.slice();
+  placedBoard[hole] = {owner:player, lv:1, el, pts:1, color:L.EL_COLOR[el]};
+  renderBoard($('board'), {board: placedBoard, popHole: hole,
+    glowTris: fusion ? [fusion.tri] : []});
+  AudioSys.se('place', el, player);
+  if (!fusion) { await sleep(340); return; }
+  await sleep(400);
+  if (gen !== matchGen) return;
+  /* 吸い込み: 他の2個が生存者へ */
+  AudioSys.se('fusion', fusion.pts);
+  if (fusion.pts >= 8) AudioSys.duck(fusion.pts);
+  const hidden = new Set(fusion.removed);
+  renderBoard($('board'), {board: placedBoard, hidden, glowTris:[fusion.tri]});
+  const layer = $('board').querySelector('#animLayer');
+  const [tx, ty] = HOLE_XY[fusion.survivor];
+  const ghosts = fusion.removed.map((h,i) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.innerHTML = gemSVG(fusion.removedGems[i], 0, 0, 29);
+    layer.appendChild(g);
+    return {g, from: HOLE_XY[h]};
+  });
+  const t0 = performance.now(), DUR = 340;
+  await new Promise(res => {
+    const step = now => {
+      const t = Math.min(1, (now - t0) / DUR);
+      const e = t * t * (3 - 2 * t);
+      for (const {g, from} of ghosts) {
+        const x = from[0] + (tx - from[0]) * e;
+        const y = from[1] + (ty - from[1]) * e;
+        const sc = 1 - 0.75 * e;
+        g.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + sc + ')');
+        g.setAttribute('opacity', String(1 - 0.35 * e));
+      }
+      if (t < 1 && gen === matchGen) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+  if (gen !== matchGen) return;
+  /* 色が決まる瞬間 */
+  glowTri = fusion.tri;
+  renderBoard($('board'), {board: state.board, glowTris:[fusion.tri], popHole: fusion.survivor});
+  const banner = $('fusionBanner');
+  banner.innerHTML = fusion.name + '<small>' + fusion.pts + '点！</small>';
+  banner.classList.add('show');
+  msg(names[player] + '：' + fusion.name + ' ' + fusion.pts + '点！');
+  await sleep(950);
+  banner.classList.remove('show');
+  glowTri = null;
+}
+
+let moveChain = Promise.resolve();
+function doMove(player, el, hole, tri){
+  const gen = matchGen;
+  const run = () => doMoveInner(player, el, hole, tri, gen);
+  const p = moveChain.then(run, run);
+  moveChain = p.catch(() => {});
+  return p;
+}
+async function doMoveInner(player, el, hole, tri, gen){
+  if (gen !== matchGen) return null;   /* ホーム/再戦で局が変わっていたら破棄 */
+  busy = true; pendingChoice = null; render();
+  const pre = L.clone(state);
+  const res = L.applyMove(state, player, el, hole, tri);
+  if (!res) { busy = false; render(); return null; }
+  if (mode === 'online' && NET && NET.authority)
+    netBroadcastState({player, el, hole, fusion: res.fusion});
+  await animateMove(pre, player, el, hole, res.fusion, gen);
+  if (gen !== matchGen) return res;
+  busy = false;
+  afterMove(res);
+  return res;
+}
+function afterMove(res){
+  render();
+  if (state.over) { endMatch(); return; }
+  if (res && res.pass !== null && res.pass !== undefined)
+    msg(names[res.pass] + 'は手持ちなしでパス');
+  else msg(turnMsg());
+  if (mode === 'cpu' && state.turn === cpuPlayer) scheduleCpu();
+}
+async function scheduleCpu(){
+  const gen = matchGen;
+  busy = true; render();
+  await sleep(620);
+  if (gen !== matchGen || !state || state.over) return;
+  const m = L.cpuMove(state, cpuPlayer, cpuLevel);
+  busy = false;
+  if (m) doMove(cpuPlayer, m.el, m.hole, m.tri);
+}
+function endMatch(){
+  AudioSys.stopAll();   /* 終了でBGM停止（蘇らない） */
+  const a = L.score(state,0), b = L.score(state,1);
+  const w = state.winner;
+  const tie = a === b;
+  let title;
+  if (mode === '2p') title = '🏆 ' + names[w] + 'の勝ち！';
+  else {
+    const me = mode === 'cpu' ? 1 - cpuPlayer : NET.myIndex;
+    title = w === me ? '🏆 あなたの勝ち！' : '💎 ' + names[w] + 'の勝ち';
+    AudioSys.se(w === me ? 'win' : 'lose');
+  }
+  if (mode === '2p') AudioSys.se('win');
+  $('resultTitle').textContent = title;
+  $('resultSub').textContent =
+    names[0] + ' ' + a + '点　対　' + names[1] + ' ' + b + '点' +
+    (tie ? '\n同点は後手の勝ち' : '');
+  $('btnRematch').textContent = 'もう一局';
+  $('resultPanel').classList.remove('hidden');
+  msg('対局終了');
+  render();
+}
+function startMatch(first){
+  matchGen++;
+  state = L.newGame(first);
+  rematchFirst = 1 - first;
+  busy = false; pendingChoice = null; glowTri = null; selEl = 'Cr';
+  $('resultPanel').classList.add('hidden');
+  $('fusionBanner').classList.remove('show');
+  show('game');
+  AudioSys.setScene('game');
+  render();
+  msg(turnMsg());
+  if (mode === 'cpu' && state.turn === cpuPlayer) scheduleCpu();
+}
+
+/* 人間の配置（候補が複数なら選択UIへ） */
+function humanPlace(hole){
+  if (!isHumanTurn() || busy || pendingChoice) return;
+  const p = state.turn;
+  if (state.board[hole]) { AudioSys.se('error'); toast('そこにはもう宝石があるよ'); return; }
+  if (!state.hands[p][selEl]) { AudioSys.se('error'); return; }
+  const sim = L.clone(state);
+  const cands = L.place(sim, p, selEl, hole);
+  if (!cands) { AudioSys.se('error'); return; }
+  if (cands.length > 1) {
+    pendingChoice = {cands, hole, player:p, el:selEl, displayBoard: sim.board};
+    AudioSys.se('place', selEl, p);
+    AudioSys.se('prompt');
+    msg('三角形が' + cands.length + 'つ！ どれを配合する？');
+    render();
+    return;
+  }
+  commitHuman(selEl, hole, cands[0] || null);
+}
+function commitHuman(el, hole, tri){
+  pendingChoice = null;
+  if (mode === 'online' && NET && !NET.authority) {
+    busy = true; render();
+    netSend({type:'intent', el, hole, tri, round: NET.round});
+    msg('相手に送っています…');
+    return;
+  }
+  doMove(state.turn, el, hole, tri);
+}
+$('board').addEventListener('pointerdown', e => {
+  AudioSys.unlock();
+  const rect = $('board').getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width * 400;
+  const y = (e.clientY - rect.top) / rect.height * 400;
+  if (pendingChoice) {
+    const badge = e.target.closest && e.target.closest('[data-cand]');
+    if (badge) {
+      const tri = pendingChoice.cands[Number(badge.dataset.cand)];
+      const {el, hole} = pendingChoice;
+      commitHuman(el, hole, tri);
+      return;
+    }
+    /* バッジ以外: その穴を含む候補が1つだけならそれを選ぶ */
+    let best = -1, bd = 1e9;
+    HOLE_XY.forEach(([hx,hy],h) => {
+      const d = (hx-x)**2 + (hy-y)**2;
+      if (d < bd) { bd = d; best = h; }
+    });
+    const hits = pendingChoice.cands.filter(t => t.includes(best) && best !== pendingChoice.hole);
+    if (hits.length === 1) {
+      const {el, hole} = pendingChoice;
+      commitHuman(el, hole, hits[0]);
+    } else AudioSys.se('error');
+    return;
+  }
+  if (!isHumanTurn() || busy) return;
+  /* 最寄りの穴（死角なし） */
+  let best = -1, bd = 1e9;
+  HOLE_XY.forEach(([hx,hy],h) => {
+    const d = (hx-x)**2 + (hy-y)**2;
+    if (d < bd) { bd = d; best = h; }
+  });
+  if (bd > 62*62) return;
+  humanPlace(best);
+});
+</script>
+<script>
+/* ===== オンライン（Supabase Realtime broadcast+presence、既存作方式） =====
+   部屋を作った人=player0・白縁・先手 / 入った人=player1・黒縁。
+   手はホストが検証して状態を配信する。15分無操作で部屋失効。 */
+const SB_URL = 'https://dyclzavipuynrpaqaxje.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
+const RULE_VERSION = 1;
+let NET = null;
+let inviteParams = null;
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.get('room') && /^\d{3}$/.test(q.get('room')))
+    inviteParams = {room: q.get('room'), host: (q.get('host') || '').slice(0,8)};
+} catch(e){}
+function cleanName(s){ return (s || '').replace(/[<>&"']/g,'').trim().slice(0,8); }
+function myOnlineName(){
+  const n = cleanName($('onlineName').value) || 'ゲスト';
+  $('onlineName').value = n;
+  store.set('corundum-name', n);
+  return n;
+}
+function openOnline(){
+  mode = 'online';
+  show('online');
+  $('onlineName').value = store.get('corundum-name') || '';
+  if (inviteParams && !NET) {
+    $('joinCode').value = inviteParams.room;
+    $('onlineSub').textContent =
+      (inviteParams.host ? inviteParams.host + 'さんの部屋 ' : '部屋 ') +
+      inviteParams.room + ' に入ろう';
+  } else $('onlineSub').textContent = '3桁の部屋コードで対戦';
+  updateOnlineUI();
+}
+function updateOnlineUI(){
+  const inRoom = !!NET;
+  $('onlineCreateBox').classList.toggle('hidden', inRoom);
+  $('onlineWaitBox').classList.toggle('hidden', !inRoom);
+  $('onlineName').disabled = inRoom;
+  if (!NET) return;
+  $('roomCodeShow').textContent = NET.code;
+  const st = $('onlineStatus');
+  if (!NET.joined) st.textContent = 'つないでいます…';
+  else if (!NET.oppName)
+    st.textContent = NET.authority
+      ? '相手を待っています…\nコードか招待リンクを送ってね'
+      : '部屋に入りました。\n相手を待っています…';
+  else if (!NET.started)
+    st.textContent = NET.peerRuleVersion !== RULE_VERSION
+      ? NET.oppName + 'さんの更新待ち…\n版が違うと対戦できません'
+      : NET.oppName + 'さんが来ました！' +
+        (NET.authority ? '\n「はじめる」を押してね' : '\nホストの開始を待っています…');
+  else st.textContent = NET.oppName + 'さんと対戦中';
+  $('btnStartOnline').classList.toggle('hidden',
+    !(NET.authority && NET.oppName && NET.peerRuleVersion === RULE_VERSION && !NET.started));
+}
+function connectRoom(code, role){
+  if (NET) leaveRoom(true);
+  const name = myOnlineName();
+  NET = {ws:null, code, role, myIndex: role === 'host' ? 0 : 1,
+    authority: role === 'host', name, oppName:'',
+    instanceId: 'i' + Math.random().toString(36).slice(2,12),
+    topic: 'realtime:corundum-triangle-room-' + code,
+    ref:0, joinRef:null, joined:false, peers:{}, oppInstanceId:null,
+    peerRuleVersion: undefined, started:false, round:0, seq:0, lastSeq:-1,
+    rematch:[false,false], first:0, goneTimer:null,
+    lastActivity: Date.now(), heartbeat:null, retrack:null, expiry:null,
+    reconnects:0, intentional:false};
+  const net = NET;
+  net.expiry = setInterval(() => {
+    if (NET !== net) return;
+    if (Date.now() - net.lastActivity > 15 * 60 * 1000) {
+      toast('15分たったので部屋を閉じました');
+      leaveRoom(true);
+      goHome();
+    }
+  }, 10000);
+  openSocket(net);
+  updateOnlineUI();
+}
+function openSocket(net){
+  const ws = new WebSocket('wss://' + SB_URL.replace('https://','') +
+    '/realtime/v1/websocket?apikey=' + SB_KEY + '&vsn=1.0.0');
+  net.ws = ws; net.joined = false;
+  const alive = () => NET === net && net.ws === ws;
+  ws.onopen = () => {
+    if (!alive()) return;
+    net.joinRef = String(++net.ref);
+    ws.send(JSON.stringify({topic: net.topic, event:'phx_join',
+      payload:{config:{broadcast:{self:false, ack:false},
+        presence:{enabled:true, key: net.instanceId}, private:false}},
+      ref: net.joinRef, join_ref: net.joinRef}));
+  };
+  ws.onmessage = e => {
+    if (!alive()) return;
+    let m; try { m = JSON.parse(e.data); } catch(err){ return; }
+    if (m.event === 'phx_reply' && m.ref === net.joinRef &&
+        m.payload && m.payload.status === 'ok' && !net.joined) {
+      net.joined = true; net.reconnects = 0;
+      trackPresence(net);
+      clearInterval(net.heartbeat); clearInterval(net.retrack);
+      net.heartbeat = setInterval(() => {
+        if (alive() && ws.readyState === 1)
+          try { ws.send(JSON.stringify({topic:'phoenix', event:'heartbeat',
+            payload:{}, ref:String(++net.ref)})); } catch(err){}
+      }, 25000);
+      net.retrack = setInterval(() => { if (alive()) trackPresence(net); }, 15000);
+      netSend({type:'hello', name: net.name, ruleVersion: RULE_VERSION});
+      updateOnlineUI();
+    } else if (m.event === 'presence_state' || m.event === 'presence_diff') {
+      const src = m.event === 'presence_state' ? m.payload
+        : (m.payload && m.payload.joins) || {};
+      Object.keys(src || {}).forEach(k => ((src[k] || {}).metas || []).forEach(meta => {
+        if (meta && meta.instanceId && meta.instanceId !== net.instanceId)
+          net.peers[meta.instanceId] = meta;
+      }));
+      if (m.event === 'presence_diff' && m.payload && m.payload.leaves)
+        Object.keys(m.payload.leaves).forEach(k =>
+          ((m.payload.leaves[k] || {}).metas || []).forEach(meta => {
+            if (meta && meta.instanceId) delete net.peers[meta.instanceId];
+          }));
+      onPeers(net);
+    } else if (m.event === 'broadcast') {
+      const msg = m.payload && m.payload.payload;
+      if (msg) onNetMessage(net, msg);
+    }
+  };
+  ws.onclose = () => {
+    if (!alive() || net.intentional) return;
+    net.joined = false; updateOnlineUI();
+    if (net.reconnects < 6) {
+      net.reconnects++;
+      toast('つながり直しています…');
+      setTimeout(() => { if (NET === net && !net.intentional) openSocket(net); },
+        Math.min(8000, 1000 * net.reconnects));
+    } else toast('接続が切れました');
+  };
+  ws.onerror = () => { try { ws.close(); } catch(e){} };
+}
+function trackPresence(net){
+  if (!net.ws || net.ws.readyState !== 1) return;
+  net.ws.send(JSON.stringify({topic: net.topic, event:'presence',
+    payload:{type:'presence', event:'track',
+      payload:{instanceId: net.instanceId, name: net.name,
+        role: net.authority ? 'host' : 'guest', ruleVersion: RULE_VERSION}},
+    ref: String(++net.ref), join_ref: net.joinRef}));
+}
+function onPeers(net){
+  const others = Object.values(net.peers);
+  const opp = others.find(p => p.instanceId === net.oppInstanceId) || others[0];
+  if (opp) {
+    clearTimeout(net.goneTimer); net.goneTimer = null;
+    if (net.oppInstanceId && net.oppInstanceId !== opp.instanceId) {
+      net.oppName = ''; net.peerRuleVersion = undefined;
+    }
+    net.oppName = cleanName(opp.name) || '相手';
+    net.oppInstanceId = opp.instanceId;
+    if (opp.ruleVersion !== undefined) net.peerRuleVersion = opp.ruleVersion;
+    net.lastActivity = Date.now();
+    netSend({type:'hello', name: net.name, ruleVersion: RULE_VERSION});
+    updateOnlineUI();
+  } else if (net.oppName && !net.goneTimer) {
+    net.goneTimer = setTimeout(() => {
+      net.goneTimer = null;
+      if (NET === net && !Object.keys(net.peers).length) opponentLeft(net);
+    }, 5000);
+  }
+}
+function opponentLeft(net){
+  if (NET !== net) return;
+  net.oppName = ''; net.oppInstanceId = null; net.peerRuleVersion = undefined;
+  matchGen++;
+  if (!net.started) {
+    /* 開始前にホストが退出したら残った側がホストになる */
+    if (!net.authority) {
+      net.authority = true; net.role = 'host'; net.myIndex = 0;
+      trackPresence(net);
+    }
+    updateOnlineUI(); return;
+  }
+  toast('相手が退出しました');
+  /* ホスト移譲: 残った側がホストになって新しい相手を待てる */
+  net.started = false;
+  net.authority = true; net.role = 'host'; net.myIndex = 0;
+  net.rematch = [false,false];
+  mode = 'online';
+  AudioSys.setScene('title');
+  trackPresence(net);
+  show('online');
+  updateOnlineUI();
+  $('onlineStatus').textContent =
+    '相手が退出しました。\nこの部屋で新しい相手を待てるよ（コード ' + net.code + '）';
+}
+function netSend(m){
+  if (!NET || !NET.ws || NET.ws.readyState !== 1) return;
+  m.from = NET.instanceId;
+  NET.lastActivity = Date.now();
+  NET.ws.send(JSON.stringify({topic: NET.topic, event:'broadcast',
+    payload:{type:'broadcast', event:'msg', payload: m},
+    ref: String(++NET.ref), join_ref: NET.joinRef}));
+}
+function startOnlineGame(first){
+  const net = NET; if (!net) return;
+  net.started = true;
+  net.rematch = [false,false];
+  net.seq = 0; net.lastSeq = -1;
+  net.round = (net.round || 0) + 1;
+  net.first = first;
+  mode = 'online';
+  names = [
+    net.authority ? net.name : (net.oppName || '相手'),
+    net.authority ? (net.oppName || '相手') : net.name,
+  ];
+  if (net.authority)
+    netSend({type:'start', hostName: net.name, round: net.round, first,
+      ruleVersion: RULE_VERSION});
+  startMatch(first);
+}
+function netBroadcastState(event){
+  const net = NET; if (!net) return;
+  netSend({type:'state', round: net.round, seq: ++net.seq,
+    state, event, ruleVersion: RULE_VERSION});
+}
+let netStateChain = Promise.resolve();
+function onNetState(net, m){
+  if (m.seq <= net.lastSeq) return;
+  net.lastSeq = m.seq;
+  const gen = matchGen;
+  const run = async () => {
+    if (gen !== matchGen) return;
+    const pre = state ? L.clone(state) : null;
+    state = m.state;
+    busy = true; pendingChoice = null;
+    if (pre && m.event)
+      await animateMove(pre, m.event.player, m.event.el, m.event.hole, m.event.fusion, gen);
+    if (gen !== matchGen) return;
+    busy = false;
+    afterMove(null);
+  };
+  netStateChain = netStateChain.then(run, run).catch(() => {});
+}
+function onNetMessage(net, m){
+  if (m.from === net.instanceId) return;
+  net.lastActivity = Date.now();
+  switch (m.type) {
+    case 'hello': {
+      net.oppName = cleanName(m.name) || net.oppName || '相手';
+      if (m.ruleVersion !== undefined) net.peerRuleVersion = m.ruleVersion;
+      updateOnlineUI();
+      break;
+    }
+    case 'start': {
+      if (net.authority) return;
+      net.round = m.round;
+      net.oppName = cleanName(m.hostName) || net.oppName;
+      net.started = true;
+      net.rematch = [false,false];
+      net.lastSeq = -1;
+      mode = 'online';
+      names = [net.oppName || '相手', net.name];
+      startMatch(m.first === 1 ? 1 : 0);
+      break;
+    }
+    case 'intent': {
+      if (!net.authority || !net.started || m.round !== net.round) return;
+      if (!state || state.over || state.turn !== 1 - net.myIndex) return;
+      /* ホストが検証して適用・配信 */
+      const p = state.turn;
+      const sim = L.clone(state);
+      const cands = L.place(sim, p, m.el, m.hole);
+      if (!cands) return;
+      if (cands.length > 1 &&
+          !(Array.isArray(m.tri) && cands.some(t => t.join() === m.tri.join()))) return;
+      doMove(p, m.el, m.hole, m.tri || cands[0] || null);
+      break;
+    }
+    case 'state': {
+      if (net.authority || m.round !== net.round) return;
+      onNetState(net, m);
+      break;
+    }
+    case 'rematch': {
+      if (m.round !== net.round || net.rematch[1 - net.myIndex]) return;
+      net.rematch[1 - net.myIndex] = true;
+      if (net.rematch[net.myIndex] && net.authority)
+        startOnlineGame(1 - net.first);   /* 再戦は先後交代 */
+      else if (state && state.over) {
+        $('resultSub').textContent += '\n相手が再戦したいみたい！';
+        AudioSys.se('select', 'Fe');
+      } else toast('相手が再戦したいみたい');
+      break;
+    }
+    case 'leave': {
+      clearTimeout(net.goneTimer); net.goneTimer = null;
+      net.peers = {};
+      opponentLeft(net);
+      break;
+    }
+  }
+}
+function leaveRoom(silent){
+  if (!NET) return;
+  const net = NET; NET = null; net.intentional = true;
+  clearInterval(net.heartbeat); clearInterval(net.retrack);
+  clearInterval(net.expiry);
+  clearTimeout(net.goneTimer);
+  try {
+    if (net.ws && net.ws.readyState === 1) {
+      net.ws.send(JSON.stringify({topic: net.topic, event:'broadcast',
+        payload:{type:'broadcast', event:'msg',
+          payload:{type:'leave', from: net.instanceId}},
+        ref: String(++net.ref), join_ref: net.joinRef}));
+      net.ws.close();
+    }
+  } catch(e){}
+  if (!silent) updateOnlineUI();
+}
+$('btnCreate').onclick = () => {
+  AudioSys.unlock(); AudioSys.se('select', 'Fe');
+  connectRoom(String(100 + Math.floor(Math.random() * 900)), 'host');
+};
+$('btnJoin').onclick = () => {
+  const code = $('joinCode').value.trim();
+  if (!/^\d{3}$/.test(code)) { toast('3桁のコードを入れてね'); return; }
+  AudioSys.unlock(); AudioSys.se('select', 'Fe');
+  connectRoom(code, 'guest');
+};
+$('btnStartOnline').onclick = () => {
+  if (!NET || !NET.authority || !NET.oppName) return;
+  if (NET.peerRuleVersion !== RULE_VERSION) { toast('相手の更新待ち…'); return; }
+  AudioSys.se('select', 'Ti');
+  startOnlineGame(0);
+};
+$('btnLeaveRoom').onclick = () => {
+  AudioSys.se('deselect', 'Cr');
+  leaveRoom(false);
+  goHome();
+};
+$('btnOnlineBack').onclick = () => { if (NET) leaveRoom(false); goHome(); };
+let shareBusy = false;
+function inviteUrl(){
+  const host = NET.authority ? NET.name
+    : (NET.oppName || (inviteParams && inviteParams.host) || '');
+  return {host, url: location.origin + location.pathname +
+    '?room=' + NET.code + '&host=' + encodeURIComponent(host)};
+}
+$('btnShareInvite').onclick = () => {
+  if (shareBusy || !NET) return;
+  const {host, url} = inviteUrl();
+  const data = {title:'コランダム・トライアングル',
+    text: (host ? host + 'さんの部屋' : 'コランダム・トライアングルの部屋') +
+      '（コード ' + NET.code + '）で対戦しよう！', url};
+  if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+    shareBusy = true;
+    navigator.share(data).then(() => { shareBusy = false; },
+      e => { shareBusy = false;
+        if (!e || e.name !== 'AbortError') $('btnCopyInvite').click(); });
+  } else $('btnCopyInvite').click();
+};
+$('btnCopyInvite').onclick = async () => {
+  if (!NET) return;
+  const {url} = inviteUrl();
+  try { await navigator.clipboard.writeText(url); toast('招待リンクをコピーしたよ'); }
+  catch(e){ toast(url, 4000); }
+};
+
+/* ===== メニュー配線・初期化 ===== */
+function goHome(){
+  matchGen++;
+  busy = false; pendingChoice = null;
+  if (mode === 'online' && NET && NET.started) { /* 対局中ホーム=退出扱い */ }
+  mode = null;
+  AudioSys.setScene('title');
+  show('menu');
+}
+let gateTapAt = 0, gateTapX = 0, gateTapY = 0;
+$('gate').addEventListener('pointerdown', e => {
+  gateTapAt = Date.now(); gateTapX = e.clientX; gateTapY = e.clientY;
+  AudioSys.unlock();
+  AudioSys.setScene('title');
+  AudioSys.se('select', 'Ti');
+  show('menu');
+  if (inviteParams && !NET) setTimeout(openOnline, 60);
+});
+function segWire(id, fn){
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+    $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    AudioSys.se('select', 'Fe');
+    fn(b.dataset.v);
+  });
+}
+segWire('cpuLevelSeg', v => { cpuLevel = Number(v); });
+segWire('cpuColorSeg', v => { cpuPlayer = 1 - Number(v); });
+$('btnCpu').onclick = () => {
+  mode = 'cpu';
+  names = cpuPlayer === 1 ? ['あなた', 'CPU'] : ['CPU', 'あなた'];
+  AudioSys.se('select', 'Ti');
+  startMatch(0);   /* 白縁が先手 */
+};
+$('btn2p').onclick = () => {
+  mode = '2p';
+  names = ['白', '黒'];
+  AudioSys.se('select', 'Ti');
+  startMatch(0);
+};
+$('btnOnline').onclick = () => { AudioSys.se('select', 'Ti'); openOnline(); };
+$('btnHelp').onclick = () => { $('helpOverlay').classList.remove('hidden'); AudioSys.se('select','Fe'); };
+$('btnHelpGame').onclick = () => { $('helpOverlay').classList.remove('hidden'); AudioSys.se('select','Fe'); };
+$('helpClose').onclick = () => { $('helpOverlay').classList.add('hidden'); AudioSys.se('deselect','Cr'); };
+$('helpOverlay').addEventListener('pointerdown', e => {
+  if (e.target === $('helpOverlay')) $('helpOverlay').classList.add('hidden');
+});
+$('btnHome').onclick = () => {
+  if (mode === 'online' && NET) leaveRoom(false);
+  goHome();
+};
+$('btnResultHome').onclick = () => {
+  if (mode === 'online' && NET) leaveRoom(false);
+  goHome();
+};
+$('btnRematch').onclick = () => {
+  AudioSys.se('select', 'Ti');
+  if (mode === 'online' && NET) {
+    if (NET.rematch[NET.myIndex]) return;
+    NET.rematch[NET.myIndex] = true;
+    netSend({type:'rematch', round: NET.round});
+    if (NET.rematch[1 - NET.myIndex] && NET.authority)
+      startOnlineGame(1 - NET.first);
+    else $('btnRematch').textContent = '相手の返事待ち…';
+    return;
+  }
+  startMatch(rematchFirst);   /* 先後交代 */
+};
+function bgmToggle(){ AudioSys.unlock(); AudioSys.toggleBgm(); syncSoundBtns(); }
+function seToggle(){
+  AudioSys.unlock(); const on = AudioSys.toggleSe(); syncSoundBtns();
+  if (on) AudioSys.se('select', 'Ti');
+}
+$('bgmBtnMenu').onclick = bgmToggle;
+$('bgmBtnGame').onclick = bgmToggle;
+$('seBtnMenu').onclick = seToggle;
+$('seBtnGame').onclick = seToggle;
+syncSoundBtns();
+$('inviteCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText('QAKRNR'); toast('招待コード QAKRNR をコピーしたよ'); }
+  catch(e){ toast('招待コードは QAKRNR'); }
+};
+document.addEventListener('pointerdown', () => AudioSys.unlock(), {passive:true});
+document.addEventListener('click', e => {
+  if (Date.now() - gateTapAt < 600 &&
+      Math.abs(e.clientX - gateTapX) < 40 && Math.abs(e.clientY - gateTapY) < 40) {
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
+/* 画面ロック: スクロール/ピンチ/拡大抑止（シートと入力欄は除く） */
+document.addEventListener('touchmove', e => {
+  if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+  if (e.target.closest && (e.target.closest('#helpSheet') ||
+      e.target.closest('#menu') || e.target.closest('#online') ||
+      e.target.closest('input'))) return;
+  e.preventDefault();
+}, {passive:false});
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+document.addEventListener('contextmenu', e => {
+  if (!e.target.closest || !e.target.closest('input')) e.preventDefault();
+});
+
+/* ゲートのサンプル盤・オーナメント・ティーザー・配合表 */
+(function decorate(){
+  const lv1 = (owner, el) => ({owner, lv:1, el, pts:1, color:L.EL_COLOR[el]});
+  $('ornament').innerHTML =
+    miniGemSVG(lv1(0,'Cr'), 34) + miniGemSVG(lv1(0,'Fe'), 34) + miniGemSVG(lv1(0,'Ti'), 34);
+  const board = Array(13).fill(null);
+  board[0] = lv1(0,'Cr'); board[1] = lv1(0,'Ti'); board[3] = lv1(0,'Fe');
+  board[6] = {owner:1, lv:2, kind:'padparadscha', name:'パパラチア', pts:7, color:'#FF7E5F'};
+  board[7] = lv1(1,'Fe'); board[11] = lv1(1,'Cr'); board[12] = lv1(1,'Ti');
+  renderBoard($('gateBoard'), {board, glowTris:[[0,1,3]]});
+  $('teaser').innerHTML =
+    miniGemSVG(lv1(0,'Cr'), 30) + miniGemSVG(lv1(0,'Cr'), 30) + miniGemSVG(lv1(0,'Fe'), 30) +
+    '<span>→</span>' +
+    miniGemSVG({owner:0, lv:2, kind:'padparadscha', pts:7, color:'#FF7E5F'}, 36) +
+    '<span>パパラチア 7点</span>';
+  const order = ['Cr,Cr,Cr','Fe,Fe,Fe','Ti,Ti,Ti','Cr,Cr,Fe','Fe,Ti,Ti','Cr,Ti,Ti',
+                 'Cr,Cr,Ti','Cr,Fe,Fe','Fe,Fe,Ti','Cr,Fe,Ti'];
+  let rows = order.map(key => {
+    const f = L.FUSION[key];
+    const mats = key.split(',').map(el => miniGemSVG(lv1(0,el), 26)).join('');
+    return '<tr><td class="mats">' + mats + '</td><td>' +
+      miniGemSVG({owner:0, lv:2, kind:f.kind, pts:f.pts, color:f.color, color2:f.color2}, 30) +
+      ' ' + f.name + '</td><td class="pts">' + f.pts + '点</td></tr>';
+  }).join('');
+  rows += '<tr><td class="mats">' +
+    miniGemSVG({owner:0, lv:2, kind:'blue', pts:7, color:'#1D4FB8'}, 26) +
+    miniGemSVG(lv1(0,'Cr'), 26) + miniGemSVG(lv1(0,'Fe'), 26) +
+    '</td><td>' + miniGemSVG({owner:0, lv:3, kind:'star', pts:12, color:'#1D4FB8'}, 30) +
+    ' スター（Lv3）</td><td class="pts">12点</td></tr>';
+  $('fuseTable').innerHTML = rows;
+})();
+
+/* 遊んだ人数カウンター */
+(function initCounter(){
+  const showN = n => {
+    if (typeof n === 'number') {
+      $('gateCount').textContent = '👥 ' + n.toLocaleString() + ' 人が遊んだよ';
+      $('menuCount').textContent = '👥 遊んだ人数 ' + n.toLocaleString();
+    }
+  };
+  const call = fn => fetch(SB_URL + '/rest/v1/rpc/' + fn, {method:'POST',
+    headers:{apikey: SB_KEY, Authorization:'Bearer ' + SB_KEY,
+      'Content-Type':'application/json'},
+    body: JSON.stringify({p_app:'corundum-triangle'})}).then(r => r.json());
+  call('app_hit').then(showN).catch(() => call('app_get').then(showN).catch(() => {
+    $('menuCount').textContent = '👥 遊んだ人数'; $('gateCount').textContent = '';
+  }));
+})();
+</script>
+</body>
+</html>
