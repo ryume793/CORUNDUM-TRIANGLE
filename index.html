@@ -208,7 +208,7 @@ body.gems-spin .gem-rot{animation-play-state:running}
 body.gems-spin .gem-spark{animation-play-state:running}
 @keyframes gem-twinkle{
   0%,100%{opacity:0;transform:scale(.55) rotate(0deg)}
-  18%{opacity:.95;transform:scale(1) rotate(20deg)}
+  18%{opacity:1;transform:scale(1.18) rotate(20deg)}
   38%{opacity:.14;transform:scale(.7) rotate(38deg)}
   55%{opacity:.55;transform:scale(.88) rotate(55deg)}
   75%{opacity:.05;transform:scale(.6) rotate(75deg)}
@@ -218,18 +218,18 @@ body.gems-spin .gem-spark{animation-play-state:running}
   animation-play-state:paused;
 }
 body.gems-spin .gem-halo{animation-play-state:running}
-@keyframes gem-halo{0%,100%{opacity:.5}50%{opacity:.92}}
+@keyframes gem-halo{0%,100%{opacity:.62}50%{opacity:1}}
 .gem-core{
   animation:gem-core var(--gem-bar-period) ease-in-out infinite;
   animation-play-state:paused;
 }
 body.gems-spin .gem-core{animation-play-state:running}
-@keyframes gem-core{0%,100%{opacity:.32}50%{opacity:.6}}
+@keyframes gem-core{0%,100%{opacity:.55}50%{opacity:.85}}
 @media (prefers-reduced-motion: reduce){
   .gem-rot,.gem-spark,.gem-halo,.gem-core,.cand-pulse,.tap-prompt,.gem-pop{animation:none!important}
   .gem-spark{opacity:.65}
-  .gem-halo{opacity:.7}
-  .gem-core{opacity:.45}
+  .gem-halo{opacity:.8}
+  .gem-core{opacity:.7}
 }
 /* ===== 発掘ドラフト ===== */
 #draftOverlay{
@@ -387,13 +387,13 @@ input::placeholder{color:var(--faint)}
 </style>
 </head>
 <body>
-<audio id="bgmTitle" loop preload="auto" playsinline hidden>
-  <source src="bgm-title-loop.ogg" type="audio/ogg">
-  <source src="bgm-title-loop.mp3" type="audio/mpeg">
+<audio id="bgmMain" loop preload="auto" playsinline hidden>
+  <source src="bgm-main-loop.ogg" type="audio/ogg">
+  <source src="bgm-main-loop.mp3" type="audio/mpeg">
 </audio>
-<audio id="bgmGame" loop preload="auto" playsinline hidden>
-  <source src="bgm-game-loop.ogg" type="audio/ogg">
-  <source src="bgm-game-loop.mp3" type="audio/mpeg">
+<audio id="bgmGlock" loop preload="auto" playsinline muted hidden>
+  <source src="bgm-glock-loop.ogg" type="audio/ogg">
+  <source src="bgm-glock-loop.mp3" type="audio/mpeg">
 </audio>
 <div id="app">
 
@@ -1047,11 +1047,11 @@ const L = (() => {
 
 /* ===== 宝石描画（宇宙テーマ: 写実ファセット・内部発光・完成宝石は音楽に合わせて回転） =====
    回転周期の定数（音楽班の新曲でテンポが変わったら GEM_BPM だけ直す）:
-   対局BGM 60BPM・4/4・8小節32秒ループ（music/README）→ 1小節 4.000秒、4小節でゆっくり1回転 16.000秒。
+   BGM本体 60BPM・4/4・8小節32秒ループ（music/README）→ 1小節 4.000秒、4小節でゆっくり1回転 16.000秒。
    きらめき・ハローは1小節周期。位相は再生中BGMの currentTime に合わせる（GemMotion）。
    回転するのはファセット面だけ。持ち主の縁・点数バッジ・加点バッジ・元素記号・
    スペキュラ（光源）は回転させないので盤面の読み取りとタップ判定を邪魔しない。 */
-const GEM_BPM = 60;                 /* 対局BGMのテンポ */
+const GEM_BPM = 60;                 /* BGM本体のテンポ */
 const GEM_BEATS_PER_BAR = 4;        /* 4/4拍子 */
 const GEM_BARS_PER_REV = 4;         /* 4小節でゆっくり1回転（音楽班推奨のゆっくり側） */
 const GEM_BAR_PERIOD_S = 60 / GEM_BPM * GEM_BEATS_PER_BAR;   /* 4.000秒 */
@@ -1089,20 +1089,20 @@ function polyPts(cx, cy, r, n, rot){
 }
 /* 色ごとの質感: deep（影・深み）/ base / light（受光面）/ glow（内部発光の色） */
 const GEM_LOOK = {
-  Cr:          {deep:'#A83268', base:'#F78FB8', light:'#FFD9E8', glow:'247,143,184'},
-  Fe:          {deep:'#B97A08', base:'#FFC94D', light:'#FFF0BC', glow:'255,201,77'},
-  Ti:          {deep:'#2E7FB8', base:'#7FD4FF', light:'#DDF4FF', glow:'127,212,255'},
-  ruby:        {deep:'#5E0216', base:'#D90429', light:'#FF7A90', glow:'224,17,58'},
-  golden:      {deep:'#8A5200', base:'#F59E0B', light:'#FFE08A', glow:'245,158,11'},
-  white:       {deep:'#7E97B8', base:'#DCE9F7', light:'#FFFFFF', glow:'190,220,255'},
-  padparadscha:{deep:'#B83A1E', base:'#FF7E5F', light:'#FFC4A3', glow:'255,126,95'},
-  blue:        {deep:'#0A1E5E', base:'#2456D6', light:'#8AB4FF', glow:'80,130,255'},
-  purple:      {deep:'#3B0A63', base:'#8B2FC9', light:'#D3A6FF', glow:'155,80,230'},
-  pink:        {deep:'#8E0E4E', base:'#EC3E92', light:'#FFA8CE', glow:'236,62,146'},
-  orange:      {deep:'#9A3D00', base:'#F97316', light:'#FFBE8A', glow:'249,115,22'},
-  green:       {deep:'#065F46', base:'#10B981', light:'#8FF0CB', glow:'16,185,129'},
-  colorchange: {deep:'#083F4D', base:'#0E9594', light:'#7FE7DC', glow:'40,200,195',
-                alt:{deep:'#2E1065', base:'#6D28D9', light:'#C4B5FD'}},
+  Cr:          {deep:'#8E2A5C', base:'#F78FB8', light:'#FFE3EF', glow:'247,143,184'},
+  Fe:          {deep:'#8A5A00', base:'#FFC94D', light:'#FFF6D8', glow:'255,201,77'},
+  Ti:          {deep:'#1D5E94', base:'#7FD4FF', light:'#EAF9FF', glow:'127,212,255'},
+  ruby:        {deep:'#4A0110', base:'#D90429', light:'#FF8FA3', glow:'224,17,58'},
+  golden:      {deep:'#6E3E00', base:'#F59E0B', light:'#FFE9A8', glow:'245,158,11'},
+  white:       {deep:'#5F7FA6', base:'#DCE9F7', light:'#FFFFFF', glow:'190,220,255'},
+  padparadscha:{deep:'#96290F', base:'#FF7E5F', light:'#FFD2B8', glow:'255,126,95'},
+  blue:        {deep:'#061544', base:'#2456D6', light:'#A8C6FF', glow:'80,130,255'},
+  purple:      {deep:'#2A0650', base:'#8B2FC9', light:'#E2C2FF', glow:'155,80,230'},
+  pink:        {deep:'#6E083C', base:'#EC3E92', light:'#FFBCD9', glow:'236,62,146'},
+  orange:      {deep:'#772E00', base:'#F97316', light:'#FFD0A3', glow:'249,115,22'},
+  green:       {deep:'#04402E', base:'#10B981', light:'#A9F5D8', glow:'16,185,129'},
+  colorchange: {deep:'#05303C', base:'#0E9594', light:'#9FF2E8', glow:'40,200,195',
+                alt:{deep:'#20084A', base:'#6D28D9', light:'#D8CCFF'}},
 };
 function gemLook(gem){
   const key = gem.lv === 1 ? gem.el : (gem.baseKind || gem.kind);
@@ -1110,11 +1110,13 @@ function gemLook(gem){
   const base = gem.color || '#B6AFD6';
   return {deep:shade(base, 0.45), base, light:shade(base, 1.55), glow:'190,200,255'};
 }
-/* 光源は左上。面の向きで deep→base→light の3段グラデーション色を返す */
+/* 光源は左上。面の向きで deep→base→light を返す。
+   Sカーブで明暗を両端へ寄せ、隣り合う面の差をはっきりさせる
+   （滑らかな円周グラデーションだと実寸54pxで平板な円盤に見えたため）。 */
 function facetColor(look, angle, jitter){
   const f = Math.max(0, Math.min(1,
     (Math.cos(angle + Math.PI * 0.75) + 1) / 2 + (jitter || 0)));
-  const g = Math.pow(f, 1.25);
+  const g = f * f * (3 - 2 * f);
   return g < 0.5 ? mixHex(look.deep, look.base, g * 2)
                  : mixHex(look.base, look.light, (g - 0.5) * 2);
 }
@@ -1131,7 +1133,14 @@ function sparklePath(cx, cy, r){
 }
 let gemUid = 0;
 /* gem: {owner,lv,el|kind,color,color2,pts} を中心(cx,cy)半径rで描くSVG文字列。
-   opts: {label:false, spin:false（回転・きらめきなし）, spark:false} */
+   opts: {label:false, spin:false（回転・きらめきなし）, spark:false}
+   段階の形の差（実寸でも一目で分かること）:
+   - Lv1 原石: 不揃いな多角形シルエット＋大きな面＋マットな質感・内包物。星型ハイライトなし。
+   - Lv2 ブリリアント: 円いガードル＋平らなテーブル面＋強い明暗のクラウン面。
+     テーブル越しにパビリオンの反射（カイト面・暗い芯）が透ける。
+   - Lv3 カボション: 滑らかなドーム＋光源側へ寄った6条スター。
+   回転するのは面だけ。光源固定の照り返し・スペキュラ・縁・バッジは回転外。
+   回転が目に見えるよう、面の模様は回転対称にしない（白く光る面と暗い面を1つずつ仕込む）。 */
 function gemSVG(gem, cx, cy, r, opts){
   opts = opts || {};
   const uid = ++gemUid;
@@ -1140,12 +1149,20 @@ function gemSVG(gem, cx, cy, r, opts){
   const rimOpp = gem.owner === 0 ? '#14102E' : '#FAF8F3';
   const done = gem.lv >= 2;                       /* 完成宝石 */
   const spin = done && opts.spin !== false;
+  const keyStr = String(gem.lv === 1 ? gem.el : (gem.baseKind || gem.kind || ''));
+  let seed = 0;
+  for (let i = 0; i < keyStr.length; i++) seed += keyStr.charCodeAt(i) * (i + 3);
+  const rnd = k => { const x = Math.sin(k * 127.1 + seed * 31.7) * 43758.5453;
+                     return x - Math.floor(x); };
+  const P = p => p[0].toFixed(1) + ',' + p[1].toFixed(1);
+  const poly = (pts, fill, extra) => '<polygon points="' + pts.map(P).join(' ') +
+    '" fill="' + fill + '"' + (extra || '') + '/>';
   let s = '';
   /* 内部発光ハロー（完成宝石のみ。1小節周期で呼吸） */
   if (done) {
     s += '<defs><radialGradient id="gh' + uid + '">' +
-      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.42)"/>' +
-      '<stop offset="55%" stop-color="rgba(' + look.glow + ',.16)"/>' +
+      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.52)"/>' +
+      '<stop offset="55%" stop-color="rgba(' + look.glow + ',.20)"/>' +
       '<stop offset="100%" stop-color="rgba(' + look.glow + ',0)"/></radialGradient></defs>';
     s += '<circle class="gem-halo" cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.42).toFixed(1) +
          '" fill="url(#gh' + uid + ')" style="pointer-events:none"/>';
@@ -1154,122 +1171,215 @@ function gemSVG(gem, cx, cy, r, opts){
   s += '<circle cx="' + cx + '" cy="' + (cy + r * 0.1).toFixed(1) + '" r="' + (r * 1.04).toFixed(1) +
        '" fill="rgba(0,0,10,.42)"/>';
   /* 縁（持ち主）＋反対色の細縁取り。回転させない */
-  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.09).toFixed(1) + '" fill="' + rim +
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.07).toFixed(1) + '" fill="' + rim +
        '" stroke="' + rimOpp + '" stroke-width="' + Math.max(1.1, r * 0.045).toFixed(1) + '"/>';
-  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.0).toFixed(1) +
-       '" fill="none" stroke="rgba(0,0,20,.35)" stroke-width="' + Math.max(0.8, r * 0.03).toFixed(1) + '"/>';
   /* ===== ここから回転する面（完成宝石のみ） ===== */
   const rotOff = -(((Math.round(cx) + Math.round(cy)) % GEM_BARS_PER_REV) * GEM_BAR_PERIOD_S);
-  if (spin) s += '<g class="gem-rot" style="--rot-off:' + rotOff.toFixed(3) + 's">';
+  let spinOpen = spin && gem.lv !== 3;   /* Lv3はドームを描いてから星条だけ回す */
+  if (spinOpen) s += '<g class="gem-rot" style="--rot-off:' + rotOff.toFixed(3) + 's">';
+  let clipId = null;   /* 光源固定の照り返しを宝石の形に切り抜くためのクリップ */
   if (gem.lv === 3) {
     /* カボション（ドーム）＋スター光条。ドームの陰影は光源固定、光条だけ回る */
-    s += '<defs><radialGradient id="gg' + uid + '" cx="36%" cy="30%" r="82%">' +
-      '<stop offset="0%" stop-color="' + look.light + '"/>' +
-      '<stop offset="38%" stop-color="' + look.base + '"/>' +
-      '<stop offset="78%" stop-color="' + mixHex(look.base, look.deep, 0.72) + '"/>' +
-      '<stop offset="100%" stop-color="' + look.deep + '"/></radialGradient></defs>';
+    clipId = 'gk' + uid;
+    s += '<defs><clipPath id="' + clipId + '"><circle cx="' + cx + '" cy="' + cy +
+         '" r="' + r + '"/></clipPath>' +
+      '<radialGradient id="gg' + uid + '" cx="35%" cy="28%" r="85%">' +
+      '<stop offset="0%" stop-color="' + mixHex(look.light, '#FFFFFF', 0.55) + '"/>' +
+      '<stop offset="20%" stop-color="' + look.light + '"/>' +
+      '<stop offset="48%" stop-color="' + look.base + '"/>' +
+      '<stop offset="80%" stop-color="' + mixHex(look.base, look.deep, 0.78) + '"/>' +
+      '<stop offset="100%" stop-color="' + shade(look.deep, 0.55) + '"/></radialGradient>' +
+      '<radialGradient id="gd' + uid + '" cx="70%" cy="78%" r="60%">' +
+      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.40)"/>' +
+      '<stop offset="100%" stop-color="rgba(' + look.glow + ',0)"/></radialGradient>' +
+      '<radialGradient id="gv' + uid + '" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="62%" stop-color="rgba(0,0,20,0)"/>' +
+      '<stop offset="100%" stop-color="rgba(0,0,20,.46)"/></radialGradient></defs>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gg' + uid + ')"/>';
-    /* 内部の深み（右下に沈む色） */
-    s += '<defs><radialGradient id="gd' + uid + '" cx="68%" cy="74%" r="62%">' +
-      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.34)"/>' +
-      '<stop offset="100%" stop-color="rgba(' + look.glow + ',0)"/></radialGradient></defs>';
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gd' + uid + ')"/>';
-    /* 6条スター: 細い三角の光条（太い淡い層＋細い明るい層） */
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gd' + uid + ')"' +
+         ' clip-path="url(#' + clipId + ')"/>';
+    if (spin) { s += '<g class="gem-rot" style="--rot-off:' + rotOff.toFixed(3) + 's">'; spinOpen = true; }
+    s += '<g clip-path="url(#' + clipId + ')">';
+    /* シルク状の内包物（ドームの内側の筋） */
+    for (let i = 0; i < 5; i++) {
+      const a = rnd(i + 40) * Math.PI;
+      const ox = (rnd(i + 50) - 0.5) * r * 0.9, oy = (rnd(i + 60) - 0.5) * r * 0.9;
+      s += '<line x1="' + (cx + ox - r * 0.55 * Math.cos(a)).toFixed(1) +
+           '" y1="' + (cy + oy - r * 0.55 * Math.sin(a)).toFixed(1) +
+           '" x2="' + (cx + ox + r * 0.55 * Math.cos(a)).toFixed(1) +
+           '" y2="' + (cy + oy + r * 0.55 * Math.sin(a)).toFixed(1) +
+           '" stroke="rgba(255,255,255,.10)" stroke-width="' + Math.max(0.6, r * 0.022).toFixed(1) + '"/>';
+    }
+    /* 6条スター: 中心は光源側へ寄る。太い淡い層→細い明るい層の3段 */
+    const scx = cx - r * 0.15, scy = cy - r * 0.17;
     for (let i = 0; i < 6; i++) {
-      const a = -Math.PI / 2 + i * Math.PI / 3;
+      const a = -Math.PI / 2 + i * Math.PI / 3 + 0.12;
       const dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
-      const tip = [cx + r * 0.93 * dx, cy + r * 0.93 * dy];
-      for (const [w, op] of [[0.13, 0.30], [0.055, 0.88]]) {
-        const b1 = [cx + r * w * px, cy + r * w * py];
-        const b2 = [cx - r * w * px, cy - r * w * py];
-        s += '<polygon points="' + b1[0].toFixed(1) + ',' + b1[1].toFixed(1) + ' ' +
-             tip[0].toFixed(1) + ',' + tip[1].toFixed(1) + ' ' +
-             b2[0].toFixed(1) + ',' + b2[1].toFixed(1) +
-             '" fill="#FFFFFF" opacity="' + op + '"/>';
+      const tip = [scx + r * 1.05 * dx, scy + r * 1.05 * dy];
+      for (const [w, op] of [[0.17, 0.16], [0.085, 0.42], [0.034, 0.95]]) {
+        const b1 = [scx + r * w * px, scy + r * w * py];
+        const b2 = [scx - r * w * px, scy - r * w * py];
+        s += poly([b1, tip, b2], '#FFFFFF', ' opacity="' + op + '"');
       }
     }
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.15).toFixed(1) + '" fill="#FFFFFF" opacity=".95"/>';
-  } else {
-    /* ファセットカット。原石(Lv1)は不揃いな8面の粗い結晶、Lv2は12面ブリリアント */
-    const n = gem.lv === 1 ? 8 : 12;
-    const tableR = r * (gem.lv === 1 ? 0.52 : 0.46);
-    const seed = gem.lv === 1 ? ({Cr:0.4, Fe:1.7, Ti:2.9}[gem.el] || 0) : 0.9;
-    const rot = -Math.PI / 2 + seed * 0.14;
-    const outer = [], table = [];
+    s += '<circle cx="' + scx.toFixed(1) + '" cy="' + scy.toFixed(1) + '" r="' +
+         (r * 0.21).toFixed(1) + '" fill="rgba(255,255,255,.35)"/>';
+    s += '<circle cx="' + scx.toFixed(1) + '" cy="' + scy.toFixed(1) + '" r="' +
+         (r * 0.10).toFixed(1) + '" fill="#FFFFFF" opacity=".97"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gv' + uid + ')"/>';
+    s += '</g>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' +
+         shade(look.deep, 0.6) + '" stroke-width="' + Math.max(0.9, r * 0.035).toFixed(1) + '"/>';
+  } else if (gem.lv === 1) {
+    /* 原石: 不揃いな結晶。大きな面・マット・内包物。研磨されていない質感 */
+    const n = 7;
+    const rot = -Math.PI / 2 + (rnd(1) - 0.5) * 0.5;
+    const outer = [], inner = [];
+    const icx = cx + r * 0.07, icy = cy + r * 0.08;   /* 芯は中心からずれる */
     for (let i = 0; i < n; i++) {
-      const a = rot + i * 2 * Math.PI / n;
-      const rr = gem.lv === 1 ? r * (0.94 + 0.07 * Math.sin(seed * 3 + i * 2.39)) : r;
+      const a = rot + i * 2 * Math.PI / n + (rnd(i + 2) - 0.5) * 0.16;
+      const rr = r * (0.89 + rnd(i + 9) * 0.11);
       outer.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]);
-      const a2 = rot + (i + 0.5) * 2 * Math.PI / n;
-      const tr = gem.lv === 1 ? tableR * (0.92 + 0.1 * Math.cos(seed * 2 + i * 1.71)) : tableR;
-      table.push([cx + tr * Math.cos(a2), cy + tr * Math.sin(a2)]);
+      const a2 = rot + (i + 0.45) * 2 * Math.PI / n + (rnd(i + 16) - 0.5) * 0.2;
+      const tr = r * (0.36 + rnd(i + 23) * 0.14);
+      inner.push([icx + tr * Math.cos(a2), icy + tr * Math.sin(a2)]);
     }
-    /* ガードル（外周の深い色） */
-    s += '<polygon points="' + outer.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') +
-         '" fill="' + look.deep + '"/>';
-    /* クラウン面: 面ごとに明暗＋わずかなばらつき（屈折感）。カラーチェンジは角度で色が移る */
+    clipId = 'gk' + uid;
+    s += '<defs><clipPath id="' + clipId + '"><polygon points="' +
+         outer.map(P).join(' ') + '"/></clipPath></defs>';
+    s += poly(outer, look.deep);
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       const midA = rot + (i + 0.5) * 2 * Math.PI / n;
-      const jit = 0.05 * Math.sin(i * 12.9898 + seed);
-      let lk = look;
-      if (look.alt) {
-        const t = (Math.cos(midA - 2.4) + 1) / 2;
-        lk = {deep:mixHex(look.deep, look.alt.deep, t),
-              base:mixHex(look.base, look.alt.base, t),
-              light:mixHex(look.light, look.alt.light, t)};
-      }
-      const stroke = ' stroke="' + look.deep + '" stroke-width=".6" stroke-opacity=".4"';
-      const p1 = [outer[i], outer[j], table[i]]
-        .map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-      s += '<polygon points="' + p1 + '" fill="' + facetColor(lk, midA, jit) + '"' + stroke + '/>';
-      const p2 = [outer[j], table[j], table[i]]
-        .map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-      s += '<polygon points="' + p2 + '" fill="' +
-           facetColor(lk, midA + 0.5, jit - 0.14) + '"' + stroke + '/>';
+      /* マット: 明暗を基色へ寄せて圧縮し、面ごとのばらつきを大きく */
+      const c1 = mixHex(facetColor(look, midA, (rnd(i + 30) - 0.5) * 0.34), look.base, 0.32);
+      const c2 = mixHex(facetColor(look, midA + 0.6, (rnd(i + 33) - 0.5) * 0.34 - 0.12), look.base, 0.32);
+      const st = ' stroke="' + shade(look.deep, 0.75) + '" stroke-width=".8" stroke-opacity=".55"';
+      s += poly([outer[i], outer[j], inner[j]], c1, st);
+      s += poly([outer[j], inner[j], inner[i]], c2, st);
     }
-    /* テーブル（上面）は中心から扇形に割り、面ごとに明暗を変える */
+    /* 芯の面（粗い上面）＋結晶の筋と斑点 */
+    s += poly(inner, mixHex(look.base, look.light, 0.38),
+      ' stroke="rgba(255,255,255,.35)" stroke-width=".8"');
+    s += '<g clip-path="url(#' + clipId + ')">';
+    for (let i = 0; i < 4; i++) {
+      const a = rnd(i + 70) * Math.PI * 2;
+      s += '<line x1="' + (cx - r * 0.62 * Math.cos(a)).toFixed(1) +
+           '" y1="' + (cy - r * 0.62 * Math.sin(a)).toFixed(1) +
+           '" x2="' + (cx + r * 0.55 * Math.cos(a + 0.45)).toFixed(1) +
+           '" y2="' + (cy + r * 0.55 * Math.sin(a + 0.45)).toFixed(1) +
+           '" stroke="rgba(255,255,255,.20)" stroke-width="' + Math.max(0.7, r * 0.028).toFixed(1) +
+           '" stroke-linecap="round"/>';
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = rnd(i + 80) * Math.PI * 2, d = r * (0.15 + rnd(i + 87) * 0.62);
+      const px = cx + d * Math.cos(a), py = cy + d * Math.sin(a), q = r * (0.035 + rnd(i + 94) * 0.045);
+      s += poly([[px, py - q], [px + q, py + q * 0.7], [px - q * 0.8, py + q]],
+        i % 2 ? 'rgba(255,255,255,.28)' : 'rgba(0,0,30,.20)');
+    }
+    s += '</g>';
+    /* 光を受ける稜線だけ白く拾う（星型ハイライトは付けない） */
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
-      const midA = rot + (i + 1) * 2 * Math.PI / n;
-      let lk = look;
-      if (look.alt) {
-        const t = (Math.cos(midA - 2.4) + 1) / 2;
-        lk = {deep:mixHex(look.deep, look.alt.deep, t),
-              base:mixHex(look.base, look.alt.base, t),
-              light:mixHex(look.light, look.alt.light, t)};
-      }
-      const pts = cx + ',' + cy + ' ' +
-        table[i][0].toFixed(1) + ',' + table[i][1].toFixed(1) + ' ' +
-        table[j][0].toFixed(1) + ',' + table[j][1].toFixed(1);
-      const c = facetColor(lk, midA, 0.1 + 0.05 * Math.cos(i * 7.13 + seed));
-      s += '<polygon points="' + pts + '" fill="' + c +
-           '" stroke="rgba(255,255,255,.22)" stroke-width=".5"/>';
-    }
-    s += '<polygon points="' + table.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') +
-         '" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".8"/>';
-    if (gem.lv === 1) {
-      /* 原石の内包物（結晶の筋） */
-      for (let i = 0; i < 3; i++) {
-        const a = seed + i * 2.1;
-        s += '<line x1="' + (cx - r * 0.2 * Math.cos(a)).toFixed(1) +
-             '" y1="' + (cy - r * 0.2 * Math.sin(a)).toFixed(1) +
-             '" x2="' + (cx + r * 0.24 * Math.cos(a + 0.5)).toFixed(1) +
-             '" y2="' + (cy + r * 0.24 * Math.sin(a + 0.5)).toFixed(1) +
-             '" stroke="rgba(255,255,255,.22)" stroke-width="' + Math.max(0.6, r * 0.02).toFixed(1) +
+      const midA = rot + (i + 0.5) * 2 * Math.PI / n;
+      if (Math.cos(midA + Math.PI * 0.75) > 0.45) {
+        s += '<line x1="' + outer[i][0].toFixed(1) + '" y1="' + outer[i][1].toFixed(1) +
+             '" x2="' + outer[j][0].toFixed(1) + '" y2="' + outer[j][1].toFixed(1) +
+             '" stroke="rgba(255,255,255,.65)" stroke-width="' + Math.max(1, r * 0.045).toFixed(1) +
              '" stroke-linecap="round"/>';
       }
     }
+    s += poly(outer, 'none', ' stroke="' + shade(look.deep, 0.7) +
+      '" stroke-width="' + Math.max(0.9, r * 0.035).toFixed(1) + '" stroke-opacity=".7"');
+  } else {
+    /* Lv2 ブリリアント: ガードル＋クラウン面＋平らなテーブル。
+       カラーチェンジは面の角度でティール⇄紫へ移る */
+    const n = 12;
+    const rot = -Math.PI / 2 + 0.13;
+    const tcx = cx - r * 0.03, tcy = cy - r * 0.03;   /* テーブルは光源側へわずかに寄る */
+    const outer = [], table = [];
+    for (let i = 0; i < n; i++) {
+      const a = rot + i * 2 * Math.PI / n;
+      outer.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      const a2 = rot + (i + 0.5) * 2 * Math.PI / n;
+      table.push([tcx + r * 0.52 * Math.cos(a2), tcy + r * 0.52 * Math.sin(a2)]);
+    }
+    const lookAt = ang => {
+      if (!look.alt) return look;
+      const t = (Math.cos(ang - 2.4) + 1) / 2;
+      return {deep:mixHex(look.deep, look.alt.deep, t),
+              base:mixHex(look.base, look.alt.base, t),
+              light:mixHex(look.light, look.alt.light, t)};
+    };
+    s += poly(outer, shade(look.deep, 0.62));
+    /* クラウン面: 隣り合う面で明暗を交互に振り、1面だけ白く光らせ、反対側1面を沈める
+       （回転対称を崩す＝回転が目に見える＋シンチレーション） */
+    const flashI = 1 + Math.floor(rnd(3) * 3);        /* 光源側の面 */
+    const darkI = (flashI + 6) % n;                   /* 反対側の面 */
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const midA = rot + (i + 0.5) * 2 * Math.PI / n;
+      const lk = lookAt(midA);
+      const alt = (i % 2 ? -0.17 : 0.17);
+      let c1 = facetColor(lk, midA, alt + (rnd(i + 5) - 0.5) * 0.1);
+      let c2 = facetColor(lk, midA + 0.62, -alt - 0.1 + (rnd(i + 17) - 0.5) * 0.1);
+      if (i === flashI) c1 = mixHex(lk.light, '#FFFFFF', 0.82);
+      if (i === darkI) c2 = shade(lk.deep, 0.5);
+      const st = ' stroke="' + shade(look.deep, 0.65) + '" stroke-width=".7" stroke-opacity=".6"';
+      s += poly([outer[i], outer[j], table[i]], c1, st);
+      s += poly([outer[j], table[j], table[i]], c2, st);
+    }
+    /* 分散（ファイア）: 小さな面が虹色に光る */
+    {
+      const i = (flashI + 3) % n, j = (i + 1) % n;
+      const mx = (outer[i][0] + outer[j][0] + table[i][0]) / 3;
+      const my = (outer[i][1] + outer[j][1] + table[i][1]) / 3;
+      const q = r * 0.11;
+      s += poly([[mx, my - q], [mx + q * 0.8, my + q * 0.6], [mx - q * 0.8, my + q * 0.6]],
+        keyStr === 'blue' || keyStr === 'purple' ? 'rgba(120,240,255,.85)' : 'rgba(255,170,230,.85)');
+    }
+    /* テーブル（平らな上面）: 斜めグラデーション＋透けるパビリオン反射 */
+    s += '<defs><linearGradient id="gt' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="' + mixHex(look.light, '#FFFFFF', 0.35) + '"/>' +
+      '<stop offset="42%" stop-color="' + look.base + '"/>' +
+      '<stop offset="100%" stop-color="' + mixHex(look.base, look.deep, 0.82) + '"/>' +
+      '</linearGradient></defs>';
+    s += poly(table, 'url(#gt' + uid + ')');
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const midA = rot + (i + 1) * 2 * Math.PI / n;
+      const lk = lookAt(midA);
+      const c = facetColor(lk, midA, (i % 2 ? -0.22 : 0.22));
+      s += poly([[tcx, tcy], table[i], table[j]], c, ' opacity=".42"');
+    }
+    /* 芯の暗い反射（キューレット側が透ける）＋屈折の明るい窓 */
+    const core = [];
+    for (let i = 0; i < 8; i++) {
+      const a = rot + i * Math.PI / 4 + 0.2;
+      core.push([cx + r * 0.07 + r * 0.17 * Math.cos(a), cy + r * 0.07 + r * 0.17 * Math.sin(a)]);
+    }
+    s += poly(core, shade(look.deep, 0.72), ' opacity=".62" stroke="rgba(255,255,255,.35)" stroke-width=".6"');
+    s += poly([[tcx - r * 0.34, tcy - r * 0.20], [tcx - r * 0.05, tcy - r * 0.38],
+               [tcx + r * 0.10, tcy - r * 0.12], [tcx - r * 0.16, tcy + r * 0.02]],
+      'rgba(255,255,255,.50)');
+    s += poly(table, 'none', ' stroke="rgba(255,255,255,.70)" stroke-width="' +
+      Math.max(0.9, r * 0.04).toFixed(1) + '"');
+    s += poly(outer, 'none', ' stroke="' + shade(look.deep, 0.55) +
+      '" stroke-width="' + Math.max(0.9, r * 0.04).toFixed(1) + '" stroke-opacity=".85"');
   }
-  if (spin) s += '</g>';
-  /* ===== ここから光源固定（回転しない）: 内部発光・リムライト・スペキュラ ===== */
-  s += '<defs><radialGradient id="gc' + uid + '" cx="38%" cy="32%" r="78%">' +
-    '<stop offset="0%" stop-color="rgba(255,255,255,.5)"/>' +
-    '<stop offset="34%" stop-color="rgba(' + look.glow + ',.30)"/>' +
-    '<stop offset="72%" stop-color="rgba(' + look.glow + ',0)"/>' +
-    '<stop offset="100%" stop-color="rgba(0,0,24,.30)"/></radialGradient></defs>';
-  s += '<circle class="gem-core" cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.99).toFixed(1) +
-       '" fill="url(#gc' + uid + ')" style="pointer-events:none"/>';
+  if (spinOpen) s += '</g>';
+  /* ===== ここから光源固定（回転しない）: 照り返し・リムライト・スペキュラ =====
+     全体を乳白に覆わず、斜めの光だけを通す（ファセットの明暗を潰さない） */
+  const sheenTop = gem.lv === 1 ? 0.16 : 0.34;
+  s += '<defs><linearGradient id="gc' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="rgba(255,255,255,' + sheenTop + ')"/>' +
+    '<stop offset="34%" stop-color="rgba(' + look.glow + ',.10)"/>' +
+    '<stop offset="60%" stop-color="rgba(' + look.glow + ',0)"/>' +
+    '<stop offset="100%" stop-color="rgba(0,0,24,.40)"/></linearGradient></defs>';
+  s += '<circle class="gem-core" cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.985).toFixed(1) +
+       '" fill="url(#gc' + uid + ')"' +
+       (clipId ? ' clip-path="url(#' + clipId + ')"' : '') +
+       ' style="pointer-events:none"/>';
   /* リムライト（左上の縁の光）と下側の照り返し */
   const arc = (a0, a1, rr) => {
     const x0 = cx + rr * Math.cos(a0), y0 = cy + rr * Math.sin(a0);
@@ -1277,13 +1387,15 @@ function gemSVG(gem, cx, cy, r, opts){
     return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + rr.toFixed(1) + ' ' + rr.toFixed(1) +
       ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
   };
-  s += '<path d="' + arc(-2.75, -1.55, r * 0.97) + '" fill="none" stroke="rgba(255,255,255,.75)"' +
-       ' stroke-width="' + Math.max(1.2, r * 0.055).toFixed(1) + '" stroke-linecap="round"/>';
-  s += '<path d="' + arc(0.65, 1.85, r * 0.97) + '" fill="none" stroke="rgba(' + look.glow + ',.55)"' +
-       ' stroke-width="' + Math.max(1, r * 0.045).toFixed(1) + '" stroke-linecap="round"/>';
-  /* スペキュラ（小さな4芒星） */
-  s += '<path d="' + sparklePath(cx - r * 0.4, cy - r * 0.44, r * 0.27) +
-       '" fill="#FFFFFF" opacity=".92" style="pointer-events:none"/>';
+  if (gem.lv >= 2) {
+    s += '<path d="' + arc(-2.8, -1.5, r * 0.975) + '" fill="none" stroke="rgba(255,255,255,.9)"' +
+         ' stroke-width="' + Math.max(1.3, r * 0.065).toFixed(1) + '" stroke-linecap="round"/>';
+    s += '<path d="' + arc(0.55, 1.95, r * 0.975) + '" fill="none" stroke="rgba(' + look.glow + ',.8)"' +
+         ' stroke-width="' + Math.max(1.1, r * 0.055).toFixed(1) + '" stroke-linecap="round"/>';
+    /* スペキュラ（小さな4芒星。完成宝石だけ） */
+    s += '<path d="' + sparklePath(cx - r * 0.4, cy - r * 0.44, r * 0.30) +
+         '" fill="#FFFFFF" opacity=".95" style="pointer-events:none"/>';
+  }
   /* 完成宝石のきらめき（1小節周期・2点。バッジと重ならない位置） */
   if (spin && opts.spark !== false) {
     s += '<path class="gem-spark" d="' + sparklePath(cx + r * 0.98, cy - r * 0.88, r * 0.36) +
@@ -1292,7 +1404,7 @@ function gemSVG(gem, cx, cy, r, opts){
          '" fill="#FFF3D6" style="--spark-off:' + (-GEM_BAR_PERIOD_S / 2).toFixed(3) + 's"/>';
   }
   /* 縁下の点マーカー（色に頼らない持ち主判別） */
-  s += '<circle cx="' + cx + '" cy="' + (cy + r * 1.09).toFixed(1) + '" r="' + Math.max(2.2, r * 0.1).toFixed(1) +
+  s += '<circle cx="' + cx + '" cy="' + (cy + r * 1.07).toFixed(1) + '" r="' + Math.max(2.2, r * 0.1).toFixed(1) +
        '" fill="' + rimOpp + '" stroke="' + rim + '" stroke-width="1"/>';
   if (opts.label !== false) {
     if (gem.lv === 1) {
@@ -1419,7 +1531,7 @@ function renderBoard(svgEl, view){
   view.board.forEach((g,h) => {
     if (!g || (view.hidden && view.hidden.has(h))) return;
     const cls = view.popHole === h ? ' class="gem-pop"' : '';
-    s += '<g' + cls + ' data-hole="' + h + '">' + gemSVG(g, HOLE_XY[h][0], HOLE_XY[h][1], 29) + '</g>';
+    s += '<g' + cls + ' data-hole="' + h + '">' + gemSVG(g, HOLE_XY[h][0], HOLE_XY[h][1], 30) + '</g>';
   });
   /* 加点バッジ（宝石の上。単独加点は左上、形の加点は真ん中。
      同じ宝石に重なる単独加点は合計して1つのバッジにする） */
@@ -1791,24 +1903,109 @@ function createCorundumSE(ctx, { masterVolume = 0.9 } = {}) {
 
 </script>
 <script>
-/* ===== 音（BGM=audioファイル / SE=WebAudio、別々にON/OFF） ===== */
+/* ===== 音（BGM=audioファイル2層 / SE=WebAudio、別々にON/OFF） =====
+   v3（2026-12-26 梅田さん指示）: タイトル曲（bgmMain）をゲーム開始後も
+   止めずに流し続け、ゲーム画面では鉄琴層（bgmGlock）を重ねる。
+   - 鉄琴層は本体と同時に再生開始し、タイトル中は muted で同期を保つ。
+     ゲーム開始時は「次の小節頭」でミュート解除して入れる。鉄琴層は
+     小節頭付近が無音（編曲＋160msディップ焼き込み）なので、
+     iOS Safari で volume フェードが効かなくても入りがブツッとしない。
+     volume が効く環境では追加で2.5秒フェードインする。
+   - タイトルへ戻るときも小節頭でミュート（volume可なら1.2秒フェードアウト）。
+   - 本体は場面が変わっても pause/play し直さない＝曲が途切れない。
+   - 音量はファイル側で下げ済み（本体RMS -18dBFS、合算 -17.5dBFS）。
+     旧VOL（title 0.9 / game 0.58）は廃止し両層とも volume=1。
+     ※iOSでは volume 設定が効かない場合があり、旧game 0.58は実機で
+       下がっていなかった可能性がある。ファイル側で下げるのが確実。
+   - 層のずれは定期チェックし、ミュート中は即・可聴中は小節頭付近で
+     鉄琴層の currentTime を本体へ合わせ直す。 */
 const AudioSys = (() => {
   let ctx = null, se = null, unlocked = false;
   let bgmOn = store.get('corundum-bgm') !== 'off';
   let seOn = store.get('corundum-se') !== 'off';
   let scene = 'title';            /* 'title' | 'game' | null(終了等で停止) */
   let wantPlay = false;           /* 蘇らないガード: 終了/OFFでfalse、背景復帰でも再生しない */
-  let duckTimer = null;
-  const els = {title: $('bgmTitle'), game: $('bgmGame')};
-  const VOL = {title: 0.9, game: 0.58};
-  els.title.volume = VOL.title; els.game.volume = VOL.game;
+  let duckTimer = null, duckFactor = 1;
+  const main = $('bgmMain'), glock = $('bgmGlock');
+  const BAR_SEC = 4.0;            /* 60BPM・4/4 → 1小節4.000秒（music/README） */
+  const LOOP_SEC = 32.0;
+  let glockTimer = null;          /* 小節頭での入り／抜け予約 */
+  let fadeTimer = null, glockVol = 0;   /* volumeが効く環境用のフェード */
+  /* volume が実際に設定できるか（iOS Safariでは効かない場合がある） */
+  let volSettable = false;
+  try {
+    glock.volume = 0.37;
+    volSettable = Math.abs(glock.volume - 0.37) < 0.01;
+    glock.volume = 1;
+  } catch(e){}
+  glock.muted = true;
 
+  function applyVolumes(){
+    try { main.volume = duckFactor; } catch(e){}
+    try { glock.volume = (volSettable ? glockVol : 1) * duckFactor; } catch(e){}
+  }
+  function shouldPlay(){
+    return wantPlay && bgmOn && unlocked && !document.hidden;
+  }
+  function playLayers(){
+    if (!shouldPlay()) return;
+    for (const el of [main, glock]) {
+      if (el.paused) { const p = el.play(); if (p) p.catch(() => {}); }
+    }
+    applyVolumes();
+  }
+  function pauseLayers(){
+    clearTimeout(glockTimer); glockTimer = null;
+    clearInterval(fadeTimer); fadeTimer = null;
+    glock.muted = true; glockVol = 0;
+    for (const el of [main, glock]) if (!el.paused) el.pause();
+  }
+  /* 次の小節頭までのミリ秒。小節頭の直前120ms以内なら「今」を小節頭とみなす */
+  function msToNextBar(){
+    const pos = ((main.currentTime % BAR_SEC) + BAR_SEC) % BAR_SEC;
+    const ms = (BAR_SEC - pos) * 1000;
+    return ms > BAR_SEC * 1000 - 120 ? 0 : ms;
+  }
+  function fadeGlock(to, durMs, done){
+    clearInterval(fadeTimer); fadeTimer = null;
+    if (!volSettable) { glockVol = to; applyVolumes(); if (done) done(); return; }
+    const from = glockVol, t0 = Date.now();
+    fadeTimer = setInterval(() => {
+      const k = Math.min(1, (Date.now() - t0) / durMs);
+      glockVol = from + (to - from) * (0.5 - 0.5 * Math.cos(Math.PI * k));
+      applyVolumes();
+      if (k >= 1) { clearInterval(fadeTimer); fadeTimer = null; if (done) done(); }
+    }, 50);
+  }
+  /* 鉄琴層の入り／抜けを小節頭へ予約する（本体は一切止めない） */
+  function scheduleGlock(on){
+    clearTimeout(glockTimer); glockTimer = null;
+    if (!on && volSettable && !glock.muted) {
+      /* volumeが効く環境はその場で滑らかに抜ける */
+      fadeGlock(0, 1200, () => { if (scene !== 'game') glock.muted = true; });
+      return;
+    }
+    const run = () => {
+      glockTimer = null;
+      if (!shouldPlay()) return;
+      if (on && scene === 'game') {
+        glockVol = volSettable ? 0 : 1;
+        applyVolumes();
+        glock.muted = false;
+        fadeGlock(1, 2500);
+      } else if (!on && scene !== 'game') {
+        glock.muted = true; glockVol = 0; applyVolumes();
+      }
+    };
+    if (main.paused) { run(); return; }
+    glockTimer = setTimeout(run, msToNextBar());
+  }
   function playScene(){
-    for (const [k, el] of Object.entries(els)) {
-      if (k === scene && wantPlay && bgmOn && unlocked && !document.hidden) {
-        el.volume = VOL[k];
-        const p = el.play(); if (p) p.catch(() => {});
-      } else if (!el.paused) el.pause();
+    if (shouldPlay()) {
+      playLayers();
+      scheduleGlock(scene === 'game');
+    } else {
+      pauseLayers();
     }
   }
   function unlock(){
@@ -1826,34 +2023,48 @@ const AudioSys = (() => {
   function setScene(next){
     scene = next;
     wantPlay = !!next;
-    if (next && els[next]) { try { els[next].currentTime = els[next].currentTime || 0; } catch(e){} }
-    playScene();
+    playScene();   /* 本体は再生中ならそのまま継続。鉄琴層だけ小節頭で入る／抜ける */
   }
-  function stopAll(){ scene = null; wantPlay = false; playScene(); }
+  function stopAll(){ scene = null; wantPlay = false; pauseLayers(); }
   function duck(points){
-    const el = els.game;
-    if (!el || el.paused) return;
-    el.volume = VOL.game * 0.55;
+    if (main.paused) return;
+    duckFactor = 0.55; applyVolumes();
     clearTimeout(duckTimer);
-    duckTimer = setTimeout(() => { el.volume = VOL.game; }, points >= 12 ? 1800 : 1200);
+    duckTimer = setTimeout(() => { duckFactor = 1; applyVolumes(); },
+                           points >= 12 ? 1800 : 1200);
   }
   function seCall(name, ...args){
     if (!seOn || !se || !ctx || ctx.state !== 'running') return;
     try { se[name](...args); } catch(e){}
   }
+  /* 層同期チェック: ずれ90ms超で補正。ミュート中は即、可聴中は
+     小節頭付近（鉄琴が無音の区間）でのみシークしてブツ切りを避ける */
+  setInterval(() => {
+    if (main.paused || glock.paused) return;
+    let d = (glock.currentTime - main.currentTime) % LOOP_SEC;
+    if (d > LOOP_SEC / 2) d -= LOOP_SEC;
+    if (d < -LOOP_SEC / 2) d += LOOP_SEC;
+    if (Math.abs(d) <= 0.09) return;
+    const pos = ((main.currentTime % BAR_SEC) + BAR_SEC) % BAR_SEC;
+    if (glock.muted || (Math.abs(d) > 0.15 && (pos < 0.25 || pos > BAR_SEC - 0.25))) {
+      try { glock.currentTime = main.currentTime; } catch(e){}
+    }
+  }, 500);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { for (const el of Object.values(els)) if (!el.paused) el.pause(); }
-    else playScene();   /* wantPlayがfalse（終了/OFF後）なら蘇らない */
+    if (document.hidden) pauseLayers();
+    else playScene();   /* wantPlayがfalse（終了/OFF後）なら蘇らない。
+                           ゲーム中復帰時は鉄琴層が次の小節頭で入り直す */
   });
-  window.addEventListener('pagehide', () => {
-    for (const el of Object.values(els)) if (!el.paused) el.pause();
-  });
+  window.addEventListener('pagehide', pauseLayers);
+  /* bfcache復帰（戻る/進む）では visibilitychange が来ないことがある。
+     pageshow で再開する。終了/OFF後は wantPlay/bgmOn ガードで蘇らない。 */
+  window.addEventListener('pageshow', () => playScene());
   return {
     unlock, setScene, stopAll, duck, se: seCall,
     bgmOn: () => bgmOn, seOn: () => seOn,
     toggleBgm(){
       bgmOn = !bgmOn; store.set('corundum-bgm', bgmOn ? 'on' : 'off');
-      if (!bgmOn) { for (const el of Object.values(els)) if (!el.paused) el.pause(); }
+      if (!bgmOn) pauseLayers();
       else { wantPlay = !!scene; playScene(); }
       return bgmOn;
     },
@@ -1881,36 +2092,42 @@ function syncSoundBtns(){
    たびに sync が呼ばれ、さらに1小節ごとの再同期で長時間のドリフトも防ぐ） ===== */
 const GemMotion = (() => {
   const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  function setPhase(el, name, phaseS){
-    if (!el.getAnimations) return;
-    for (const a of el.getAnimations())
-      if (a.animationName === name) { try { a.currentTime = phaseS * 1000; } catch(e){} }
-  }
   function sync(){
     const on = AudioSys.bgmOn() && !document.hidden && !(mq && mq.matches);
     document.body.classList.toggle('gems-spin', on);
     if (!on) return;
-    const el = [$('bgmGame'), $('bgmTitle')].find(e => e && !e.paused);
+    const mainEl = $('bgmMain');
+    const el = (mainEl && !mainEl.paused) ? mainEl : null;
     if (!el || !isFinite(el.currentTime)) return;  /* BGM未再生（ゲート/終了後）は自由回転 */
+    if (!document.getAnimations) return;           /* 位相同期なしでもCSS回転は続く */
     const t = el.currentTime;
     const mod = (v, p) => ((v % p) + p) % p;
-    document.querySelectorAll('.gem-rot').forEach(g => {
-      const off = parseFloat(g.style.getPropertyValue('--rot-off')) || 0;
-      setPhase(g, 'gem-spin', mod(t - off, GEM_ROT_PERIOD_S));
-    });
-    document.querySelectorAll('.gem-spark').forEach(g => {
-      const off = parseFloat(g.style.getPropertyValue('--spark-off')) || 0;
-      setPhase(g, 'gem-twinkle', mod(t - off, GEM_BAR_PERIOD_S));
-    });
-    document.querySelectorAll('.gem-halo').forEach(g =>
-      setPhase(g, 'gem-halo', mod(t, GEM_BAR_PERIOD_S)));
-    document.querySelectorAll('.gem-core').forEach(g =>
-      setPhase(g, 'gem-core', mod(t, GEM_BAR_PERIOD_S)));
+    /* 要素ごとに getAnimations() を呼ぶと満杯盤で数十msかかる（実測: 153要素で
+       約50ms、盤再描画が約115ms）。document.getAnimations() 一括取得にし、
+       位相が30ms以内に合っているアニメは触らない（1小節ごとの再同期が軽くなる）。 */
+    for (const a of document.getAnimations()) {
+      const target = a.effect && a.effect.target;
+      if (!target || !target.style) continue;
+      let period, off = 0;
+      if (a.animationName === 'gem-spin') {
+        period = GEM_ROT_PERIOD_S;
+        off = parseFloat(target.style.getPropertyValue('--rot-off')) || 0;
+      } else if (a.animationName === 'gem-twinkle') {
+        period = GEM_BAR_PERIOD_S;
+        off = parseFloat(target.style.getPropertyValue('--spark-off')) || 0;
+      } else if (a.animationName === 'gem-halo' || a.animationName === 'gem-core') {
+        period = GEM_BAR_PERIOD_S;
+      } else continue;
+      const wantMs = mod(t - off, period) * 1000;
+      let d = Math.abs((a.currentTime || 0) - wantMs);
+      d = Math.min(d, period * 1000 - d);
+      if (d > 30) { try { a.currentTime = wantMs; } catch(e){} }
+    }
   }
   gemMotionSync = sync;
   document.addEventListener('visibilitychange', sync);
   if (mq && mq.addEventListener) mq.addEventListener('change', sync);
-  for (const id of ['bgmGame', 'bgmTitle']) {
+  for (const id of ['bgmMain']) {
     const el = $(id);
     if (el) { el.addEventListener('playing', sync); el.addEventListener('pause', sync); }
   }
