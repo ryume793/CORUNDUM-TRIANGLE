@@ -131,8 +131,13 @@ h1.title{
 }
 .pchip.turn{border-color:var(--gold);box-shadow:0 0 0 1.5px rgba(255,201,60,.5),0 0 16px rgba(255,201,60,.4)}
 .rimdot{width:17px;height:17px;border-radius:50%;flex:none}
-.rimdot.w{background:#FAF8F3;border:2.5px solid #14102E;box-shadow:0 0 0 1.5px rgba(250,248,243,.7),0 0 8px rgba(255,255,255,.5)}
-.rimdot.b{background:#100E18;border:2.5px solid #FAF8F3;box-shadow:0 0 8px rgba(255,255,255,.35)}
+/* 持ち主表示と揃える: 白=白く光る輪（円盤にしない） / 黒=黒地に虹色の輪 */
+.rimdot.w{background:radial-gradient(circle,rgba(255,255,255,0) 40%,#FFFFFF 58%,
+    rgba(255,255,255,.55) 76%,rgba(255,255,255,0) 100%);
+  box-shadow:0 0 9px rgba(255,255,255,.85),inset 0 0 0 1px rgba(20,16,46,.35)}
+.rimdot.b{background:radial-gradient(circle,#05050C 54%,rgba(5,5,12,0) 58%),
+  conic-gradient(#FF3B5C,#FF9500,#FFD60A,#32D74B,#0A84FF,#BF5AF2,#FF3B5C);
+  box-shadow:0 0 7px rgba(140,120,255,.45)}
 .pname{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:1.7em}
 .ppts{margin-left:auto;font-weight:800;font-size:21px;white-space:nowrap;color:var(--gold-soft)}
 .ppts small{font-size:12px;color:var(--faint)}
@@ -230,8 +235,17 @@ body.gems-spin .gem-halo{animation-play-state:running}
 }
 body.gems-spin .gem-core{animation-play-state:running}
 @keyframes gem-core{0%,100%{opacity:.55}50%{opacity:.85}}
+/* ✨レベルアップヒント: 数と色が情報なので、消えずにそっと膨らむだけ。
+   BGM停止中は静止したまま常に見える（既定paused・開始フレームが通常表示）。 */
+.hint-spark{
+  transform-box:fill-box;transform-origin:center;pointer-events:none;
+  animation:hint-pulse var(--gem-bar-period) ease-in-out infinite;
+  animation-play-state:paused;
+}
+body.gems-spin .hint-spark{animation-play-state:running}
+@keyframes hint-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.94}}
 @media (prefers-reduced-motion: reduce){
-  .gem-rot,.gem-spark,.gem-halo,.gem-core,.cand-pulse,.tap-prompt,.gem-pop{animation:none!important}
+  .gem-rot,.gem-spark,.gem-halo,.gem-core,.hint-spark,.cand-pulse,.tap-prompt,.gem-pop{animation:none!important}
   .gem-spark{opacity:.65}
   .gem-halo{opacity:.8}
   .gem-core{opacity:.7}
@@ -432,9 +446,9 @@ input::placeholder{color:var(--faint)}
           <button data-v="0">弱</button><button data-v="1" class="on">中</button><button data-v="2">強</button>
         </div>
       </div>
-      <div class="row"><span class="lbl">あなたの縁</span>
+      <div class="row"><span class="lbl">あなたの光</span>
         <div class="seg" id="cpuColorSeg">
-          <button data-v="0" class="on">○ 白縁・先手</button><button data-v="1">● 黒縁・後手</button>
+          <button data-v="0" class="on">○ 白光・先手</button><button data-v="1">● 黒虹・後手</button>
         </div>
       </div>
       <div class="row"><button class="btn primary" id="btnCpu">CPUとはじめる</button></div>
@@ -465,7 +479,7 @@ input::placeholder{color:var(--faint)}
     </div>
     <div id="onlineCreateBox" style="width:100%">
       <div class="card">
-        <div class="row"><button class="btn primary" id="btnCreate">部屋をつくる（白縁・先手）</button></div>
+        <div class="row"><button class="btn primary" id="btnCreate">部屋をつくる（白光・先手）</button></div>
       </div>
       <div class="card">
         <div class="row">
@@ -539,7 +553,8 @@ input::placeholder{color:var(--faint)}
     <div class="step"><span class="n">3</span><div>先に置く人は<b>ラウンドごとに交代</b>（最初のラウンドは先手）。手持ち2個から1個選んで、空き穴へ<b>必ず置きます</b>。残り1個は次のラウンドへ<b>持ち越し</b>です。相手の手持ちも見えます。</div></div>
     <div class="step"><span class="n">4</span><div>自分の<b>原石3個</b>で小さい三角形が完成したら配合！ 原石が吸い込まれて、今置いた場所に色の決まった<b>宝石（5点）</b>が生まれます。配合の組み合わせによらず、宝石は<b>一律5点</b>です。三角形が複数できたら、光る候補から1つ選びます（配合は必須）。配合で空きができたら対局は続きます。</div></div>
     <div class="step"><span class="n">5</span><div>自分の<b>宝石＋原石2個</b>で小さい三角形が完成したら<b>レア化</b>！ 原石2個（置いた石も含む）が宝石へ吸い込まれ、その宝石の場所で<b>レア宝石（10点）</b>に変身します。名前は元の宝石＋足した2個の<b>合計5元素</b>で決まります。宝石2個＋原石、レアを含む三角形は配合できません。</div></div>
-    <div class="step"><span class="n">6</span><div><b>スーパーレア +5</b>：終了時にレアの隣へ、レアの<b>主元素</b>（合計5元素で一番多い元素。同数なら元の宝石の主元素）の自分の原石が<b>2個以上</b>あれば、そのレアはスーパーレアで合計15点。条件を満たしたレアには<b>「+5」</b>、あと1個のレアには<b>「元素あと1」</b>が光って出ます。相手に隣を埋められると止められるので注意！</div></div>
+    <div class="step"><span class="n">6</span><div><b>スーパーレア +5</b>：終了時にレアの隣へ、レアの<b>主元素</b>（合計5元素で一番多い元素。同数なら元の宝石の主元素）の自分の原石が<b>2個以上</b>あれば、そのレアはスーパーレアで合計15点。条件を満たしたレアには<b>「+5」</b>、あと1個のレアには主元素の色の<b>✨が1個</b>光って出ます。相手に隣を埋められると止められるので注意！</div></div>
+    <div class="step"><span class="n">✨</span><div><b>持ち主の光</b>：マスの周り、金色の加点輪より外側が<b>白く光る輪なら白</b>、<b>黒地に虹色の輪なら黒</b>の石です。<br><b>✨ヒント</b>：宝石とレアの左下、暗い丸の中に出る色付き✨は、<b>数が「あと何個」</b>、<b>色が元素</b>（<b>Cr=ピンク／Fe=黄／Ti=青</b>、原石の色と同じ）を表します。宝石の✨はレア化までに必要な自分の原石の数です。レア化はどの元素でもできますが、✨の色は元の宝石の<b>主元素のおすすめ</b>で、その色で足すとレアの主元素と揃ってスーパーを狙いやすくなります。カラーチェンジだけは主元素がないので、あと2個なら<b>Tiを2個</b>、あと1個なら<b>三角形に既に入っている自分の原石と同じ色</b>がおすすめです（どちらもレアの主元素と揃います）。レアの✨は、スーパーまでに隣へ必要な主元素の原石の数です（達成済みは「+5」、隣が埋まって届かないレアには✨は出ません）。配置・吸収・バナーの演出中は✨は出ず、盤が落ち着いてから出ます。相手の✨も見えるので、狙いを読んで止めに行けます。</div></div>
     <div class="step"><span class="n">7</span><div><b>盤が満杯になったらその時点で終了</b>（後攻が置けなくても終了）。余った手持ちは点数になりません。宝石の点＋下の加点で競い、<b>同点は後手の勝ち</b>です。対局中の点数は、今の盤面での見込みです。</div></div>
     <h3>加点（最後の盤面で判定・金色で表示）</h3>
     <div class="step"><span class="n">＋</span><div><b>中央の核 +4</b>：中央が自分の宝石以上（レア含む）。<br><b>同種接続 +4</b>：同じ種類の宝石以上が隣り合うペアごと。</div></div>
@@ -549,7 +564,7 @@ input::placeholder{color:var(--faint)}
     <h3>配合表（宝石は組み合わせによらず一律5点／レア化は10点）</h3>
     <table class="fuse-table" id="fuseTable"></table>
     <h3>コツ</h3>
-    <div class="step"><div>発掘は読み合い。相手が欲しそうな色に合わせてバッティングし、残りの色を取りに行くのも手です。持ち越しの1個と合わせて配合の色を計画しましょう。中央は8個の三角形に属する要所。レアの隣に主元素の原石を2個残せばスーパー+5。相手の「あと1」が光ったら、隣を埋めて止めに行くのも手です。</div></div>
+    <div class="step"><div>発掘は読み合い。相手が欲しそうな色に合わせてバッティングし、残りの色を取りに行くのも手です。持ち越しの1個と合わせて配合の色を計画しましょう。中央は8個の三角形に属する要所。レアの隣に主元素の原石を2個残せばスーパー+5。相手のレアに✨が1個だけ光ったら、あと1個でスーパーなので、隣を埋めて止めに行くのも手です。</div></div>
     <button class="btn primary" id="helpClose" style="width:100%">とじる</button>
   </div>
 </div>
@@ -1197,7 +1212,7 @@ const L = (() => {
    回転周期の定数（音楽班の新曲でテンポが変わったら GEM_BPM だけ直す）:
    BGM本体 60BPM・4/4・8小節32秒ループ（music/README）→ 1小節 4.000秒、4小節でゆっくり1回転 16.000秒。
    きらめき・ハローは1小節周期。位相は再生中BGMの currentTime に合わせる（GemMotion）。
-   回転するのはファセット面だけ。持ち主の縁・点数バッジ・加点バッジ・元素記号・
+   回転するのはファセット面だけ。持ち主の光彩・✨ヒント・点数/加点バッジ・元素記号・
    スペキュラ（光源）は回転させないので盤面の読み取りとタップ判定を邪魔しない。 */
 const GEM_BPM = 60;                 /* BGM本体のテンポ */
 const GEM_BEATS_PER_BAR = 4;        /* 4/4拍子 */
@@ -1235,24 +1250,25 @@ function polyPts(cx, cy, r, n, rot){
   }
   return pts.join(' ');
 }
-/* 色ごとの質感: deep（影・深み）/ base / light（受光面）/ glow（内部発光の色） */
+/* 色ごとの質感: deep（影・深み）/ base / light（受光面）/ glow（内部発光の色）。
+   写真のように光るよう、彩度と明暗差を強めた配色（2026-12-26 梅田さん指示）。 */
 const GEM_LOOK = {
-  Cr:          {deep:'#8E2A5C', base:'#F78FB8', light:'#FFE3EF', glow:'247,143,184'},
-  Fe:          {deep:'#8A5A00', base:'#FFC94D', light:'#FFF6D8', glow:'255,201,77'},
-  Ti:          {deep:'#1D5E94', base:'#7FD4FF', light:'#EAF9FF', glow:'127,212,255'},
-  ruby:        {deep:'#4A0110', base:'#D90429', light:'#FF8FA3', glow:'224,17,58'},
-  golden:      {deep:'#6E3E00', base:'#F59E0B', light:'#FFE9A8', glow:'245,158,11'},
-  white:       {deep:'#5F7FA6', base:'#DCE9F7', light:'#FFFFFF', glow:'190,220,255'},
-  padparadscha:{deep:'#96290F', base:'#FF7E5F', light:'#FFD2B8', glow:'255,126,95'},
-  blue:        {deep:'#061544', base:'#2456D6', light:'#A8C6FF', glow:'80,130,255'},
-  purple:      {deep:'#2A0650', base:'#8B2FC9', light:'#E2C2FF', glow:'155,80,230'},
-  pink:        {deep:'#6E083C', base:'#EC3E92', light:'#FFBCD9', glow:'236,62,146'},
-  orange:      {deep:'#772E00', base:'#F97316', light:'#FFD0A3', glow:'249,115,22'},
-  green:       {deep:'#04402E', base:'#10B981', light:'#A9F5D8', glow:'16,185,129'},
-  colorchange: {deep:'#05303C', base:'#0E9594', light:'#9FF2E8', glow:'40,200,195',
-                alt:{deep:'#20084A', base:'#6D28D9', light:'#D8CCFF'}},
-  pigeon:      {deep:'#2A0008', base:'#8E0E2E', light:'#FF7A96', glow:'190,20,60'},
-  cornflower:  {deep:'#274B73', base:'#7FA8D9', light:'#EAF3FF', glow:'140,180,235'},
+  Cr:          {deep:'#9D174D', base:'#FF7BAC', light:'#FFE0EE', glow:'255,123,172'},
+  Fe:          {deep:'#B45309', base:'#FFC233', light:'#FFF3C4', glow:'255,194,51'},
+  Ti:          {deep:'#0369A1', base:'#4FC3FF', light:'#E0F5FF', glow:'79,195,255'},
+  ruby:        {deep:'#3D000C', base:'#E0113A', light:'#FF9FB2', glow:'224,17,58'},
+  golden:      {deep:'#713F00', base:'#F59E0B', light:'#FFE9A8', glow:'245,158,11'},
+  white:       {deep:'#64748B', base:'#E8F1FA', light:'#FFFFFF', glow:'200,225,255'},
+  padparadscha:{deep:'#8A2A0B', base:'#FF6B35', light:'#FFC4A3', glow:'255,107,53'},
+  blue:        {deep:'#041E5E', base:'#2563EB', light:'#B9D2FF', glow:'70,130,255'},
+  purple:      {deep:'#2E1065', base:'#9333EA', light:'#E9D5FF', glow:'168,85,247'},
+  pink:        {deep:'#831843', base:'#EC4899', light:'#FFC7DE', glow:'236,72,153'},
+  orange:      {deep:'#7C2D12', base:'#FB7A1A', light:'#FFDDB8', glow:'251,122,26'},
+  green:       {deep:'#022C22', base:'#10B981', light:'#B7F4DC', glow:'16,185,129'},
+  colorchange: {deep:'#042F2E', base:'#14B8A6', light:'#A7F3EA', glow:'45,212,191',
+                alt:{deep:'#2E1065', base:'#7C3AED', light:'#DDD6FE'}},
+  pigeon:      {deep:'#1F0006', base:'#C21847', light:'#FF8FAB', glow:'210,30,80'},
+  cornflower:  {deep:'#17365E', base:'#5B93D6', light:'#D6E9FF', glow:'120,175,235'},
 };
 function gemLook(gem){
   const key = gem.lv === 1 ? gem.el
@@ -1260,15 +1276,16 @@ function gemLook(gem){
         ? gem.rareType : (gem.kind || gem.baseKind));
   if (GEM_LOOK[key]) return GEM_LOOK[key];
   const base = gem.color || '#B6AFD6';
-  return {deep:shade(base, 0.45), base, light:shade(base, 1.55), glow:'190,200,255'};
+  return {deep:shade(base, 0.4), base, light:shade(base, 1.6), glow:'190,200,255'};
 }
 /* 光源は左上。面の向きで deep→base→light を返す。
-   Sカーブで明暗を両端へ寄せ、隣り合う面の差をはっきりさせる
+   Sカーブ＋二乗で明暗を両端へ強く寄せ、隣り合う面の差をはっきりさせる
    （滑らかな円周グラデーションだと実寸54pxで平板な円盤に見えたため）。 */
 function facetColor(look, angle, jitter){
   const f = Math.max(0, Math.min(1,
     (Math.cos(angle + Math.PI * 0.75) + 1) / 2 + (jitter || 0)));
-  const g = f * f * (3 - 2 * f);
+  let g = f * f * (3 - 2 * f);
+  g = g < 0.5 ? 2 * g * g : 1 - 2 * (1 - g) * (1 - g);
   return g < 0.5 ? mixHex(look.deep, look.base, g * 2)
                  : mixHex(look.base, look.light, (g - 0.5) * 2);
 }
@@ -1283,22 +1300,94 @@ function sparklePath(cx, cy, r){
     ' L' + (cx - r).toFixed(1) + ' ' + cy.toFixed(1) +
     ' L' + (cx - q).toFixed(1) + ' ' + (cy - q).toFixed(1) + ' Z';
 }
+/* ✨ヒント用の曲線4芒星（装飾の白い直線きらめきと形で区別する） */
+function hintSparklePath(cx, cy, r){
+  const w = r * 0.20;
+  const f = v => v.toFixed(1);
+  return 'M' + f(cx) + ' ' + f(cy - r) +
+    ' Q' + f(cx + w) + ' ' + f(cy - w) + ' ' + f(cx + r) + ' ' + f(cy) +
+    ' Q' + f(cx + w) + ' ' + f(cy + w) + ' ' + f(cx) + ' ' + f(cy + r) +
+    ' Q' + f(cx - w) + ' ' + f(cy + w) + ' ' + f(cx - r) + ' ' + f(cy) +
+    ' Q' + f(cx - w) + ' ' + f(cy - w) + ' ' + f(cx) + ' ' + f(cy - r) + ' Z';
+}
+function arcPath(cx, cy, rr, a0, a1){
+  const x0 = cx + rr * Math.cos(a0), y0 = cy + rr * Math.sin(a0);
+  const x1 = cx + rr * Math.cos(a1), y1 = cy + rr * Math.sin(a1);
+  const large = (a1 - a0) > Math.PI ? 1 : 0;
+  return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + rr.toFixed(1) + ' ' + rr.toFixed(1) +
+    ' 0 ' + large + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
+}
+/* 持ち主の光彩（2026-12-26 梅田さん指示＋破壊チェック修正）:
+   白側=白く光る輪、黒側=黒地に虹色の輪。どちらも「輪」であって円盤ではない
+   （白い円盤だとホワイトサファイアと溶けるため、宝石との間に暗い隙間を残す）。
+   輪は金の加点輪（盤上 r=30 の石で半径34〜38）より外側（中心半径41付近）に置く。
+   加点輪が付いても持ち主がその外側で読め、金輪に隠されない。
+   白は暗い下地線＋白い芯線＋にじむ白光、黒は黒帯＋6色に分かれた虹で、
+   連続/分割の形の差でも分かる。太さと明るさは白黒で釣り合わせる。
+   小さい表示（手持ち・表のミニ宝石 r=21）では金輪がないので輪を内側へ寄せ、
+   viewBoxからはみ出さない。filter/ぼかしは使わず重ね描きだけで光らせる。 */
+const RAINBOW = ['#FF3B5C', '#FF9500', '#FFD60A', '#32D74B', '#0A84FF', '#BF5AF2'];
+function ownerAuraSVG(owner, cx, cy, r, uid){
+  const white = owner === 0;
+  const board = r >= 28;                 /* 盤上（金輪の外）か、ミニ表示か */
+  const ar = board ? r * 1.367 : r * 1.25;   /* 輪の中心半径（盤上41 / ミニ26.3） */
+  const f = v => v.toFixed(1);
+  const ring = (rr, stroke, w, extra) =>
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + f(rr) + '" fill="none" stroke="' +
+    stroke + '" stroke-width="' + f(w) + '"' + (extra || '') + '/>';
+  let s = '<g data-owner-aura="' + (white ? 'white' : 'black') +
+          '" data-aura-r="' + f(ar) + '" style="pointer-events:none">';
+  if (white) {
+    /* にじむ白光（外側）→ 暗い下地線 → 白い輪 → 明るい芯線。
+       宝石の縁（r）とは離れているので白い宝石でも輪として読める。 */
+    s += ring(ar, 'rgba(255,255,255,.16)', Math.max(3, r * 0.30));
+    s += ring(ar, 'rgba(14,10,38,.62)', Math.max(2.6, r * 0.21));
+    s += ring(ar, '#FFFFFF', Math.max(2.2, r * 0.14));
+    s += ring(ar, 'rgba(255,255,255,.95)', Math.max(1, r * 0.05));
+  } else {
+    /* 薄い紫のにじみ → 黒帯 → 虹の弧。白の輪と同じ中心半径・近い太さ。 */
+    s += ring(ar, 'rgba(150,130,255,.18)', Math.max(3, r * 0.30));
+    s += ring(ar, '#05050C', Math.max(3.4, r * 0.23));
+    for (let i = 0; i < 6; i++) {
+      const a0 = -Math.PI / 2 + i * Math.PI / 3 + 0.065;
+      const a1 = -Math.PI / 2 + (i + 1) * Math.PI / 3 - 0.065;
+      s += '<path d="' + arcPath(cx, cy, ar, a0, a1) + '" fill="none" stroke="' +
+           RAINBOW[i] + '" stroke-width="' + Math.max(2.2, r * 0.13).toFixed(1) +
+           '" stroke-linecap="round"/>';
+    }
+  }
+  return s + '</g>';
+}
+/* 点数バッジ（宝石5/レア10、右下）。盤上では金の加点輪より後に描いて
+   金輪に切られないようにするため、gemSVGから切り出してある。 */
+function pointsBadgeSVG(gem, cx, cy, r){
+  const bx = cx + r * 0.70, by = cy + r * 0.70, br = Math.max(10, r * 0.4);
+  return '<g data-points-badge="' + gem.pts + '" style="pointer-events:none">' +
+    '<circle cx="' + bx.toFixed(1) + '" cy="' + (by + 1.6).toFixed(1) + '" r="' + br.toFixed(1) +
+    '" fill="rgba(0,0,10,.45)"/>' +
+    '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + (br + 2.5).toFixed(1) +
+    '" fill="none" stroke="rgba(255,201,60,.4)" stroke-width="1.6"/>' +
+    '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + br.toFixed(1) +
+    '" fill="#171233" stroke="#FFC93C" stroke-width="1.8"/>' +
+    '<text x="' + bx.toFixed(1) + '" y="' + (by + br * 0.38).toFixed(1) +
+    '" text-anchor="middle" font-size="' + (br * 1.05).toFixed(1) +
+    '" font-weight="800" fill="#FFE9B8">' + gem.pts + '</text></g>';
+}
 let gemUid = 0;
 /* gem: {owner,lv,el|kind,color,color2,pts} を中心(cx,cy)半径rで描くSVG文字列。
    opts: {label:false, spin:false（回転・きらめきなし）, spark:false}
    段階の形の差（実寸でも一目で分かること）:
    - Lv1 原石: 不揃いな多角形シルエット＋大きな面＋マットな質感・内包物。星型ハイライトなし。
    - 宝石 ブリリアント: 円いガードル＋平らなテーブル面＋強い明暗のクラウン面。
-     テーブル越しにパビリオンの反射（カイト面・暗い芯）が透ける。
+     テーブル越しにパビリオンの反射（カイト面・暗い芯）が透け、分散の虹色が散る。
    - レア カボション: 滑らかなドーム＋光源側へ寄った6条スター。
-   回転するのは面だけ。光源固定の照り返し・スペキュラ・縁・バッジは回転外。
-   回転が目に見えるよう、面の模様は回転対称にしない（白く光る面と暗い面を1つずつ仕込む）。 */
+   回転するのは面だけ。光源固定の照り返し・スペキュラ・持ち主光彩・バッジは回転外。
+   回転が目に見えるよう、面の模様は回転対称にしない（白く光る面と暗い面を仕込む）。
+   写真のような輝きは filter なしで、明暗差・分散・スペキュラ・内部発光の重ね描きで出す。 */
 function gemSVG(gem, cx, cy, r, opts){
   opts = opts || {};
   const uid = ++gemUid;
   const look = gemLook(gem);
-  const rim = gem.owner === 0 ? '#FAF8F3' : '#100E18';
-  const rimOpp = gem.owner === 0 ? '#14102E' : '#FAF8F3';
   const done = gem.lv >= 2;                       /* 完成宝石 */
   const spin = done && opts.spin !== false;
   const keyStr = String(gem.lv === 1 ? gem.el : (gem.rareType || gem.kind || gem.baseKind || ''));
@@ -1313,18 +1402,16 @@ function gemSVG(gem, cx, cy, r, opts){
   /* 内部発光ハロー（完成宝石のみ。1小節周期で呼吸） */
   if (done) {
     s += '<defs><radialGradient id="gh' + uid + '">' +
-      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.52)"/>' +
-      '<stop offset="55%" stop-color="rgba(' + look.glow + ',.20)"/>' +
+      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.55)"/>' +
+      '<stop offset="55%" stop-color="rgba(' + look.glow + ',.22)"/>' +
       '<stop offset="100%" stop-color="rgba(' + look.glow + ',0)"/></radialGradient></defs>';
-    s += '<circle class="gem-halo" cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.42).toFixed(1) +
+    s += '<circle class="gem-halo" cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.38).toFixed(1) +
          '" fill="url(#gh' + uid + ')" style="pointer-events:none"/>';
   }
-  /* 盤の光線から浮かせるための薄い影 */
-  s += '<circle cx="' + cx + '" cy="' + (cy + r * 0.1).toFixed(1) + '" r="' + (r * 1.04).toFixed(1) +
-       '" fill="rgba(0,0,10,.42)"/>';
-  /* 縁（持ち主）＋反対色の細縁取り。回転させない */
-  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.07).toFixed(1) + '" fill="' + rim +
-       '" stroke="' + rimOpp + '" stroke-width="' + Math.max(1.1, r * 0.045).toFixed(1) + '"/>';
+  /* 盤の光線から浮かせるための薄い影＋持ち主の光彩（回転させない） */
+  s += '<ellipse cx="' + cx + '" cy="' + (cy + r * 0.14).toFixed(1) + '" rx="' +
+       (r * 1.10).toFixed(1) + '" ry="' + (r * 1.0).toFixed(1) + '" fill="rgba(0,0,10,.45)"/>';
+  s += ownerAuraSVG(gem.owner, cx, cy, r, uid);
   /* ===== ここから回転する面（完成宝石のみ） ===== */
   const rotOff = -(((Math.round(cx) + Math.round(cy)) % GEM_BARS_PER_REV) * GEM_BAR_PERIOD_S);
   let spinOpen = spin && gem.lv !== 3;   /* レアはドームを描いてから星条だけ回す */
@@ -1335,62 +1422,79 @@ function gemSVG(gem, cx, cy, r, opts){
     clipId = 'gk' + uid;
     s += '<defs><clipPath id="' + clipId + '"><circle cx="' + cx + '" cy="' + cy +
          '" r="' + r + '"/></clipPath>' +
-      '<radialGradient id="gg' + uid + '" cx="35%" cy="28%" r="85%">' +
-      '<stop offset="0%" stop-color="' + mixHex(look.light, '#FFFFFF', 0.55) + '"/>' +
-      '<stop offset="20%" stop-color="' + look.light + '"/>' +
-      '<stop offset="48%" stop-color="' + look.base + '"/>' +
-      '<stop offset="80%" stop-color="' + mixHex(look.base, look.deep, 0.78) + '"/>' +
-      '<stop offset="100%" stop-color="' + shade(look.deep, 0.55) + '"/></radialGradient>' +
-      '<radialGradient id="gd' + uid + '" cx="70%" cy="78%" r="60%">' +
-      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.40)"/>' +
+      '<radialGradient id="gg' + uid + '" cx="34%" cy="26%" r="88%">' +
+      '<stop offset="0%" stop-color="' + mixHex(look.light, '#FFFFFF', 0.72) + '"/>' +
+      '<stop offset="16%" stop-color="' + mixHex(look.light, look.base, 0.35) + '"/>' +
+      '<stop offset="40%" stop-color="' + look.base + '"/>' +
+      '<stop offset="68%" stop-color="' + mixHex(look.base, look.deep, 0.62) + '"/>' +
+      '<stop offset="88%" stop-color="' + look.deep + '"/>' +
+      '<stop offset="100%" stop-color="' + shade(look.deep, 0.5) + '"/></radialGradient>' +
+      '<radialGradient id="gd' + uid + '" cx="72%" cy="80%" r="62%">' +
+      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.48)"/>' +
       '<stop offset="100%" stop-color="rgba(' + look.glow + ',0)"/></radialGradient>' +
+      '<radialGradient id="gf' + uid + '" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0%" stop-color="rgba(255,255,255,.55)"/>' +
+      '<stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient>' +
       '<radialGradient id="gv' + uid + '" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="62%" stop-color="rgba(0,0,20,0)"/>' +
-      '<stop offset="100%" stop-color="rgba(0,0,20,.46)"/></radialGradient></defs>';
+      '<stop offset="58%" stop-color="rgba(0,0,20,0)"/>' +
+      '<stop offset="100%" stop-color="rgba(0,0,20,.55)"/></radialGradient></defs>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gg' + uid + ')"/>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gd' + uid + ')"' +
+         ' clip-path="url(#' + clipId + ')"/>';
+    /* ドーム内部の明るい芯（光が中で回る感じ） */
+    s += '<circle cx="' + (cx - r * 0.20).toFixed(1) + '" cy="' + (cy - r * 0.24).toFixed(1) +
+         '" r="' + (r * 0.46).toFixed(1) + '" fill="url(#gf' + uid + ')"' +
          ' clip-path="url(#' + clipId + ')"/>';
     if (spin) { s += '<g class="gem-rot" style="--rot-off:' + rotOff.toFixed(3) + 's">'; spinOpen = true; }
     s += '<g clip-path="url(#' + clipId + ')">';
     /* シルク状の内包物（ドームの内側の筋） */
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 7; i++) {
       const a = rnd(i + 40) * Math.PI;
       const ox = (rnd(i + 50) - 0.5) * r * 0.9, oy = (rnd(i + 60) - 0.5) * r * 0.9;
-      s += '<line x1="' + (cx + ox - r * 0.55 * Math.cos(a)).toFixed(1) +
-           '" y1="' + (cy + oy - r * 0.55 * Math.sin(a)).toFixed(1) +
-           '" x2="' + (cx + ox + r * 0.55 * Math.cos(a)).toFixed(1) +
-           '" y2="' + (cy + oy + r * 0.55 * Math.sin(a)).toFixed(1) +
-           '" stroke="rgba(255,255,255,.10)" stroke-width="' + Math.max(0.6, r * 0.022).toFixed(1) + '"/>';
+      s += '<line x1="' + (cx + ox - r * 0.58 * Math.cos(a)).toFixed(1) +
+           '" y1="' + (cy + oy - r * 0.58 * Math.sin(a)).toFixed(1) +
+           '" x2="' + (cx + ox + r * 0.58 * Math.cos(a)).toFixed(1) +
+           '" y2="' + (cy + oy + r * 0.58 * Math.sin(a)).toFixed(1) +
+           '" stroke="rgba(255,255,255,.13)" stroke-width="' + Math.max(0.6, r * 0.022).toFixed(1) + '"/>';
+    }
+    /* 副スター（30度ずれた弱い6条。主スターの奥行き） */
+    const scx = cx - r * 0.15, scy = cy - r * 0.17;
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + Math.PI / 6 + i * Math.PI / 3 + 0.12;
+      const dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
+      const tip = [scx + r * 0.78 * dx, scy + r * 0.78 * dy];
+      const b1 = [scx + r * 0.05 * px, scy + r * 0.05 * py];
+      const b2 = [scx - r * 0.05 * px, scy - r * 0.05 * py];
+      s += poly([b1, tip, b2], '#FFFFFF', ' opacity=".22"');
     }
     /* 6条スター: 中心は光源側へ寄る。太い淡い層→細い明るい層の3段 */
-    const scx = cx - r * 0.15, scy = cy - r * 0.17;
     for (let i = 0; i < 6; i++) {
       const a = -Math.PI / 2 + i * Math.PI / 3 + 0.12;
       const dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
-      const tip = [scx + r * 1.05 * dx, scy + r * 1.05 * dy];
-      for (const [w, op] of [[0.17, 0.16], [0.085, 0.42], [0.034, 0.95]]) {
+      const tip = [scx + r * 1.08 * dx, scy + r * 1.08 * dy];
+      for (const [w, op] of [[0.20, 0.15], [0.10, 0.40], [0.045, 0.96]]) {
         const b1 = [scx + r * w * px, scy + r * w * py];
         const b2 = [scx - r * w * px, scy - r * w * py];
         s += poly([b1, tip, b2], '#FFFFFF', ' opacity="' + op + '"');
       }
     }
     s += '<circle cx="' + scx.toFixed(1) + '" cy="' + scy.toFixed(1) + '" r="' +
-         (r * 0.21).toFixed(1) + '" fill="rgba(255,255,255,.35)"/>';
+         (r * 0.24).toFixed(1) + '" fill="rgba(255,255,255,.38)"/>';
     s += '<circle cx="' + scx.toFixed(1) + '" cy="' + scy.toFixed(1) + '" r="' +
-         (r * 0.10).toFixed(1) + '" fill="#FFFFFF" opacity=".97"/>';
+         (r * 0.11).toFixed(1) + '" fill="#FFFFFF" opacity=".98"/>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gv' + uid + ')"/>';
     s += '</g>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' +
-         shade(look.deep, 0.6) + '" stroke-width="' + Math.max(0.9, r * 0.035).toFixed(1) + '"/>';
+         shade(look.deep, 0.55) + '" stroke-width="' + Math.max(1, r * 0.04).toFixed(1) + '"/>';
   } else if (gem.lv === 1) {
-    /* 原石: 不揃いな結晶。大きな面・マット・内包物。研磨されていない質感 */
+    /* 原石: 不揃いな結晶。大きな面・半透明の奥行き・内包物。研磨されていない質感 */
     const n = 7;
     const rot = -Math.PI / 2 + (rnd(1) - 0.5) * 0.5;
     const outer = [], inner = [];
     const icx = cx + r * 0.07, icy = cy + r * 0.08;   /* 芯は中心からずれる */
     for (let i = 0; i < n; i++) {
       const a = rot + i * 2 * Math.PI / n + (rnd(i + 2) - 0.5) * 0.16;
-      const rr = r * (0.89 + rnd(i + 9) * 0.11);
+      const rr = r * (0.90 + rnd(i + 9) * 0.10);
       outer.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]);
       const a2 = rot + (i + 0.45) * 2 * Math.PI / n + (rnd(i + 16) - 0.5) * 0.2;
       const tr = r * (0.36 + rnd(i + 23) * 0.14);
@@ -1398,55 +1502,60 @@ function gemSVG(gem, cx, cy, r, opts){
     }
     clipId = 'gk' + uid;
     s += '<defs><clipPath id="' + clipId + '"><polygon points="' +
-         outer.map(P).join(' ') + '"/></clipPath></defs>';
+         outer.map(P).join(' ') + '"/></clipPath>' +
+      '<radialGradient id="gr' + uid + '" cx="34%" cy="28%" r="88%">' +
+      '<stop offset="0%" stop-color="rgba(255,255,255,.38)"/>' +
+      '<stop offset="45%" stop-color="rgba(' + look.glow + ',.10)"/>' +
+      '<stop offset="100%" stop-color="rgba(0,0,24,.38)"/></radialGradient></defs>';
     s += poly(outer, look.deep);
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       const midA = rot + (i + 0.5) * 2 * Math.PI / n;
-      /* マット: 明暗を基色へ寄せて圧縮し、面ごとのばらつきを大きく */
-      const c1 = mixHex(facetColor(look, midA, (rnd(i + 30) - 0.5) * 0.34), look.base, 0.32);
-      const c2 = mixHex(facetColor(look, midA + 0.6, (rnd(i + 33) - 0.5) * 0.34 - 0.12), look.base, 0.32);
-      const st = ' stroke="' + shade(look.deep, 0.75) + '" stroke-width=".8" stroke-opacity=".55"';
+      /* マット寄りだが面の明暗ははっきり（写真の原石の結晶面） */
+      const c1 = mixHex(facetColor(look, midA, (rnd(i + 30) - 0.5) * 0.36), look.base, 0.16);
+      const c2 = mixHex(facetColor(look, midA + 0.6, (rnd(i + 33) - 0.5) * 0.36 - 0.14), look.base, 0.16);
+      const st = ' stroke="' + shade(look.deep, 0.7) + '" stroke-width=".8" stroke-opacity=".6"';
       s += poly([outer[i], outer[j], inner[j]], c1, st);
       s += poly([outer[j], inner[j], inner[i]], c2, st);
     }
     /* 芯の面（粗い上面）＋結晶の筋と斑点 */
-    s += poly(inner, mixHex(look.base, look.light, 0.38),
-      ' stroke="rgba(255,255,255,.35)" stroke-width=".8"');
+    s += poly(inner, mixHex(look.base, look.light, 0.45),
+      ' stroke="rgba(255,255,255,.45)" stroke-width=".8"');
     s += '<g clip-path="url(#' + clipId + ')">';
-    for (let i = 0; i < 4; i++) {
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gr' + uid + ')"/>';
+    for (let i = 0; i < 6; i++) {
       const a = rnd(i + 70) * Math.PI * 2;
-      s += '<line x1="' + (cx - r * 0.62 * Math.cos(a)).toFixed(1) +
-           '" y1="' + (cy - r * 0.62 * Math.sin(a)).toFixed(1) +
-           '" x2="' + (cx + r * 0.55 * Math.cos(a + 0.45)).toFixed(1) +
-           '" y2="' + (cy + r * 0.55 * Math.sin(a + 0.45)).toFixed(1) +
-           '" stroke="rgba(255,255,255,.20)" stroke-width="' + Math.max(0.7, r * 0.028).toFixed(1) +
+      s += '<line x1="' + (cx - r * 0.66 * Math.cos(a)).toFixed(1) +
+           '" y1="' + (cy - r * 0.66 * Math.sin(a)).toFixed(1) +
+           '" x2="' + (cx + r * 0.58 * Math.cos(a + 0.45)).toFixed(1) +
+           '" y2="' + (cy + r * 0.58 * Math.sin(a + 0.45)).toFixed(1) +
+           '" stroke="rgba(255,255,255,.22)" stroke-width="' + Math.max(0.7, r * 0.028).toFixed(1) +
            '" stroke-linecap="round"/>';
     }
-    for (let i = 0; i < 7; i++) {
-      const a = rnd(i + 80) * Math.PI * 2, d = r * (0.15 + rnd(i + 87) * 0.62);
-      const px = cx + d * Math.cos(a), py = cy + d * Math.sin(a), q = r * (0.035 + rnd(i + 94) * 0.045);
+    for (let i = 0; i < 10; i++) {
+      const a = rnd(i + 80) * Math.PI * 2, d = r * (0.15 + rnd(i + 87) * 0.66);
+      const px = cx + d * Math.cos(a), py = cy + d * Math.sin(a), q = r * (0.035 + rnd(i + 94) * 0.05);
       s += poly([[px, py - q], [px + q, py + q * 0.7], [px - q * 0.8, py + q]],
-        i % 2 ? 'rgba(255,255,255,.28)' : 'rgba(0,0,30,.20)');
+        i % 2 ? 'rgba(255,255,255,.34)' : 'rgba(0,0,30,.24)');
     }
     s += '</g>';
     /* 光を受ける稜線だけ白く拾う（星型ハイライトは付けない） */
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       const midA = rot + (i + 0.5) * 2 * Math.PI / n;
-      if (Math.cos(midA + Math.PI * 0.75) > 0.45) {
+      if (Math.cos(midA + Math.PI * 0.75) > 0.4) {
         s += '<line x1="' + outer[i][0].toFixed(1) + '" y1="' + outer[i][1].toFixed(1) +
              '" x2="' + outer[j][0].toFixed(1) + '" y2="' + outer[j][1].toFixed(1) +
-             '" stroke="rgba(255,255,255,.65)" stroke-width="' + Math.max(1, r * 0.045).toFixed(1) +
+             '" stroke="rgba(255,255,255,.8)" stroke-width="' + Math.max(1.1, r * 0.05).toFixed(1) +
              '" stroke-linecap="round"/>';
       }
     }
-    s += poly(outer, 'none', ' stroke="' + shade(look.deep, 0.7) +
-      '" stroke-width="' + Math.max(0.9, r * 0.035).toFixed(1) + '" stroke-opacity=".7"');
+    s += poly(outer, 'none', ' stroke="' + shade(look.deep, 0.65) +
+      '" stroke-width="' + Math.max(1, r * 0.04).toFixed(1) + '" stroke-opacity=".8"');
   } else {
     /* 宝石 ブリリアント: ガードル＋クラウン面＋平らなテーブル。
        カラーチェンジは面の角度でティール⇄紫へ移る */
-    const n = 12;
+    const n = 16;
     const rot = -Math.PI / 2 + 0.13;
     const tcx = cx - r * 0.03, tcy = cy - r * 0.03;   /* テーブルは光源側へわずかに寄る */
     const outer = [], table = [];
@@ -1454,7 +1563,7 @@ function gemSVG(gem, cx, cy, r, opts){
       const a = rot + i * 2 * Math.PI / n;
       outer.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
       const a2 = rot + (i + 0.5) * 2 * Math.PI / n;
-      table.push([tcx + r * 0.52 * Math.cos(a2), tcy + r * 0.52 * Math.sin(a2)]);
+      table.push([tcx + r * 0.54 * Math.cos(a2), tcy + r * 0.54 * Math.sin(a2)]);
     }
     const lookAt = ang => {
       if (!look.alt) return look;
@@ -1463,116 +1572,118 @@ function gemSVG(gem, cx, cy, r, opts){
               base:mixHex(look.base, look.alt.base, t),
               light:mixHex(look.light, look.alt.light, t)};
     };
-    s += poly(outer, shade(look.deep, 0.62));
+    s += poly(outer, shade(look.deep, 0.55));
     /* クラウン面: 隣り合う面で明暗を交互に振り、1面だけ白く光らせ、反対側1面を沈める
        （回転対称を崩す＝回転が目に見える＋シンチレーション） */
     const flashI = 1 + Math.floor(rnd(3) * 3);        /* 光源側の面 */
-    const darkI = (flashI + 6) % n;                   /* 反対側の面 */
+    const darkI = (flashI + 8) % n;                   /* 反対側の面 */
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       const midA = rot + (i + 0.5) * 2 * Math.PI / n;
       const lk = lookAt(midA);
-      const alt = (i % 2 ? -0.17 : 0.17);
+      const alt = (i % 2 ? -0.20 : 0.20);
       let c1 = facetColor(lk, midA, alt + (rnd(i + 5) - 0.5) * 0.1);
-      let c2 = facetColor(lk, midA + 0.62, -alt - 0.1 + (rnd(i + 17) - 0.5) * 0.1);
-      if (i === flashI) c1 = mixHex(lk.light, '#FFFFFF', 0.82);
-      if (i === darkI) c2 = shade(lk.deep, 0.5);
-      const st = ' stroke="' + shade(look.deep, 0.65) + '" stroke-width=".7" stroke-opacity=".6"';
+      let c2 = facetColor(lk, midA + 0.62, -alt - 0.12 + (rnd(i + 17) - 0.5) * 0.1);
+      if (i === flashI) c1 = mixHex(lk.light, '#FFFFFF', 0.88);
+      if (i === (flashI + 1) % n) c2 = mixHex(lk.light, '#FFFFFF', 0.55);
+      if (i === darkI) c2 = shade(lk.deep, 0.45);
+      const st = ' stroke="' + shade(look.deep, 0.6) + '" stroke-width=".7" stroke-opacity=".65"';
       s += poly([outer[i], outer[j], table[i]], c1, st);
       s += poly([outer[j], table[j], table[i]], c2, st);
     }
-    /* 分散（ファイア）: 小さな面が虹色に光る */
-    {
-      const i = (flashI + 3) % n, j = (i + 1) % n;
+    /* 分散（ファイア）: 小さな面が虹色に光る（3か所） */
+    const fireCols = ['rgba(110,240,255,.92)', 'rgba(255,140,230,.92)', 'rgba(255,230,130,.92)'];
+    [3, 6, 12].forEach((off, k) => {
+      const i = (flashI + off) % n, j = (i + 1) % n;
       const mx = (outer[i][0] + outer[j][0] + table[i][0]) / 3;
       const my = (outer[i][1] + outer[j][1] + table[i][1]) / 3;
-      const q = r * 0.11;
-      s += poly([[mx, my - q], [mx + q * 0.8, my + q * 0.6], [mx - q * 0.8, my + q * 0.6]],
-        keyStr === 'blue' || keyStr === 'purple' ? 'rgba(120,240,255,.85)' : 'rgba(255,170,230,.85)');
-    }
+      const q = r * 0.105;
+      s += poly([[mx, my - q], [mx + q * 0.85, my + q * 0.65], [mx - q * 0.85, my + q * 0.65]],
+        fireCols[k]);
+    });
     /* テーブル（平らな上面）: 斜めグラデーション＋透けるパビリオン反射 */
     s += '<defs><linearGradient id="gt' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0%" stop-color="' + mixHex(look.light, '#FFFFFF', 0.35) + '"/>' +
-      '<stop offset="42%" stop-color="' + look.base + '"/>' +
-      '<stop offset="100%" stop-color="' + mixHex(look.base, look.deep, 0.82) + '"/>' +
+      '<stop offset="0%" stop-color="' + mixHex(look.light, '#FFFFFF', 0.55) + '"/>' +
+      '<stop offset="30%" stop-color="' + look.light + '"/>' +
+      '<stop offset="58%" stop-color="' + look.base + '"/>' +
+      '<stop offset="100%" stop-color="' + mixHex(look.base, look.deep, 0.9) + '"/>' +
       '</linearGradient></defs>';
     s += poly(table, 'url(#gt' + uid + ')');
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       const midA = rot + (i + 1) * 2 * Math.PI / n;
       const lk = lookAt(midA);
-      const c = facetColor(lk, midA, (i % 2 ? -0.22 : 0.22));
-      s += poly([[tcx, tcy], table[i], table[j]], c, ' opacity=".42"');
+      const c = facetColor(lk, midA, (i % 2 ? -0.26 : 0.26));
+      s += poly([[tcx, tcy], table[i], table[j]], c, ' opacity=".48"');
     }
     /* 芯の暗い反射（キューレット側が透ける）＋屈折の明るい窓 */
     const core = [];
     for (let i = 0; i < 8; i++) {
       const a = rot + i * Math.PI / 4 + 0.2;
-      core.push([cx + r * 0.07 + r * 0.17 * Math.cos(a), cy + r * 0.07 + r * 0.17 * Math.sin(a)]);
+      core.push([cx + r * 0.07 + r * 0.18 * Math.cos(a), cy + r * 0.07 + r * 0.18 * Math.sin(a)]);
     }
-    s += poly(core, shade(look.deep, 0.72), ' opacity=".62" stroke="rgba(255,255,255,.35)" stroke-width=".6"');
-    s += poly([[tcx - r * 0.34, tcy - r * 0.20], [tcx - r * 0.05, tcy - r * 0.38],
-               [tcx + r * 0.10, tcy - r * 0.12], [tcx - r * 0.16, tcy + r * 0.02]],
-      'rgba(255,255,255,.50)');
-    s += poly(table, 'none', ' stroke="rgba(255,255,255,.70)" stroke-width="' +
+    s += poly(core, shade(look.deep, 0.68), ' opacity=".66" stroke="rgba(255,255,255,.4)" stroke-width=".6"');
+    s += poly([[tcx - r * 0.36, tcy - r * 0.22], [tcx - r * 0.05, tcy - r * 0.40],
+               [tcx + r * 0.12, tcy - r * 0.12], [tcx - r * 0.16, tcy + r * 0.03]],
+      'rgba(255,255,255,.45)');
+    s += poly([[tcx + r * 0.10, tcy + r * 0.16], [tcx + r * 0.36, tcy + r * 0.30],
+               [tcx + r * 0.18, tcy + r * 0.44], [tcx - r * 0.02, tcy + r * 0.32]],
+      'rgba(' + look.glow + ',.42)');
+    s += poly(table, 'none', ' stroke="rgba(255,255,255,.78)" stroke-width="' +
       Math.max(0.9, r * 0.04).toFixed(1) + '"');
-    s += poly(outer, 'none', ' stroke="' + shade(look.deep, 0.55) +
-      '" stroke-width="' + Math.max(0.9, r * 0.04).toFixed(1) + '" stroke-opacity=".85"');
+    s += poly(outer, 'none', ' stroke="' + shade(look.deep, 0.5) +
+      '" stroke-width="' + Math.max(1, r * 0.045).toFixed(1) + '" stroke-opacity=".9"');
   }
   if (spinOpen) s += '</g>';
   /* ===== ここから光源固定（回転しない）: 照り返し・リムライト・スペキュラ =====
      全体を乳白に覆わず、斜めの光だけを通す（ファセットの明暗を潰さない） */
-  const sheenTop = gem.lv === 1 ? 0.16 : 0.34;
+  const sheenTop = gem.lv === 1 ? 0.20 : 0.42;
   s += '<defs><linearGradient id="gc' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0%" stop-color="rgba(255,255,255,' + sheenTop + ')"/>' +
-    '<stop offset="34%" stop-color="rgba(' + look.glow + ',.10)"/>' +
-    '<stop offset="60%" stop-color="rgba(' + look.glow + ',0)"/>' +
-    '<stop offset="100%" stop-color="rgba(0,0,24,.40)"/></linearGradient></defs>';
+    '<stop offset="20%" stop-color="rgba(255,255,255,.16)"/>' +
+    '<stop offset="45%" stop-color="rgba(' + look.glow + ',.12)"/>' +
+    '<stop offset="72%" stop-color="rgba(' + look.glow + ',0)"/>' +
+    '<stop offset="100%" stop-color="rgba(0,0,24,.48)"/></linearGradient></defs>';
   s += '<circle class="gem-core" cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.985).toFixed(1) +
        '" fill="url(#gc' + uid + ')"' +
        (clipId ? ' clip-path="url(#' + clipId + ')"' : '') +
        ' style="pointer-events:none"/>';
+  /* 楕円の写り込み（窓の反射。光源側に斜め） */
+  const ex = cx - r * 0.36, ey = cy - r * 0.46;
+  s += '<ellipse cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" rx="' +
+       (r * (gem.lv === 1 ? 0.24 : 0.31)).toFixed(1) + '" ry="' +
+       (r * (gem.lv === 1 ? 0.10 : 0.13)).toFixed(1) +
+       '" fill="rgba(255,255,255,' + (gem.lv === 1 ? '.30' : '.42') + ')" transform="rotate(-35 ' +
+       ex.toFixed(1) + ' ' + ey.toFixed(1) + ')" style="pointer-events:none"/>';
   /* リムライト（左上の縁の光）と下側の照り返し */
-  const arc = (a0, a1, rr) => {
-    const x0 = cx + rr * Math.cos(a0), y0 = cy + rr * Math.sin(a0);
-    const x1 = cx + rr * Math.cos(a1), y1 = cy + rr * Math.sin(a1);
-    return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + rr.toFixed(1) + ' ' + rr.toFixed(1) +
-      ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
-  };
   if (gem.lv >= 2) {
-    s += '<path d="' + arc(-2.8, -1.5, r * 0.975) + '" fill="none" stroke="rgba(255,255,255,.9)"' +
+    s += '<path d="' + arcPath(cx, cy, r * 0.975, -2.8, -1.5) + '" fill="none" stroke="rgba(255,255,255,.92)"' +
          ' stroke-width="' + Math.max(1.3, r * 0.065).toFixed(1) + '" stroke-linecap="round"/>';
-    s += '<path d="' + arc(0.55, 1.95, r * 0.975) + '" fill="none" stroke="rgba(' + look.glow + ',.8)"' +
+    s += '<path d="' + arcPath(cx, cy, r * 0.975, 0.55, 1.95) + '" fill="none" stroke="rgba(' + look.glow + ',.85)"' +
          ' stroke-width="' + Math.max(1.1, r * 0.055).toFixed(1) + '" stroke-linecap="round"/>';
-    /* スペキュラ（小さな4芒星。完成宝石だけ） */
-    s += '<path d="' + sparklePath(cx - r * 0.4, cy - r * 0.44, r * 0.30) +
-         '" fill="#FFFFFF" opacity=".95" style="pointer-events:none"/>';
+    /* スペキュラ（小さな4芒星＋芯。完成宝石だけ） */
+    s += '<path d="' + sparklePath(cx - r * 0.4, cy - r * 0.44, r * 0.34) +
+         '" fill="#FFFFFF" opacity=".97" style="pointer-events:none"/>';
+    s += '<circle cx="' + (cx - r * 0.4).toFixed(1) + '" cy="' + (cy - r * 0.44).toFixed(1) +
+         '" r="' + Math.max(1.2, r * 0.07).toFixed(1) + '" fill="#FFFFFF" style="pointer-events:none"/>';
   }
-  /* 完成宝石のきらめき（1小節周期・2点。バッジと重ならない位置） */
+  /* 完成宝石の装飾きらめき（1小節周期・宝石の表面の上半分だけ）。
+     情報✨は左下・暗い丸の中の色付き曲線星なので、場所・形・下地の
+     どれでも数え間違えない。装飾は白い直線星で、左下には置かない。 */
   if (spin && opts.spark !== false) {
-    s += '<path class="gem-spark" d="' + sparklePath(cx + r * 0.98, cy - r * 0.88, r * 0.36) +
+    s += '<path class="gem-spark" d="' + sparklePath(cx + r * 0.48, cy - r * 0.42, r * 0.24) +
          '" fill="#FFFFFF" style="--spark-off:0s"/>';
-    s += '<path class="gem-spark" d="' + sparklePath(cx - r * 1.04, cy + r * 0.52, r * 0.25) +
+    s += '<path class="gem-spark" d="' + sparklePath(cx + r * 0.06, cy - r * 0.62, r * 0.15) +
          '" fill="#FFF3D6" style="--spark-off:' + (-GEM_BAR_PERIOD_S / 2).toFixed(3) + 's"/>';
   }
-  /* 縁下の点マーカー（色に頼らない持ち主判別） */
-  s += '<circle cx="' + cx + '" cy="' + (cy + r * 1.07).toFixed(1) + '" r="' + Math.max(2.2, r * 0.1).toFixed(1) +
-       '" fill="' + rimOpp + '" stroke="' + rim + '" stroke-width="1"/>';
   if (opts.label !== false) {
     if (gem.lv === 1) {
       s += '<text x="' + cx + '" y="' + (cy + r * 0.2).toFixed(1) + '" text-anchor="middle" font-size="' +
-           (r * 0.52).toFixed(1) + '" font-weight="800" fill="rgba(20,12,40,.82)" ' +
-           'stroke="rgba(255,255,255,.4)" stroke-width="2.5" paint-order="stroke" ' +
+           (r * 0.54).toFixed(1) + '" font-weight="800" fill="rgba(18,10,38,.88)" ' +
+           'stroke="rgba(255,255,255,.5)" stroke-width="3" paint-order="stroke" ' +
            'style="pointer-events:none">' + gem.el + '</text>';
     } else {
-      const bx = cx + r * 0.76, by = cy + r * 0.76, br = Math.max(10, r * 0.4);
-      s += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + (br + 2.5).toFixed(1) +
-           '" fill="none" stroke="rgba(255,201,60,.4)" stroke-width="1.6" style="pointer-events:none"/>' +
-           '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + br.toFixed(1) +
-           '" fill="#171233" stroke="#FFC93C" stroke-width="1.8"/>' +
-           '<text x="' + bx.toFixed(1) + '" y="' + (by + br * 0.38).toFixed(1) +
-           '" text-anchor="middle" font-size="' + (br * 1.05).toFixed(1) +
-           '" font-weight="800" fill="#FFE9B8" style="pointer-events:none">' + gem.pts + '</text>';
+      s += pointsBadgeSVG(gem, cx, cy, r);
     }
   }
   return s;
@@ -1585,6 +1696,119 @@ function miniGemSVG(gem, size, opts){
 
 /* ===== 盤描画（宇宙に浮かぶ光の線。静的背景はSVG内に焼き込み、filter不使用） ===== */
 const HOLE_XY = L.HOLES.map(([x,y]) => [60 + x*70, 60 + y*70]);
+
+/* ===== ✨レベルアップヒント（2026-12-26 梅田さん指示＋破壊チェック修正） =====
+   宝石（Lv2）・レア（Lv3）の左下に、色付き✨を「あと何個」分だけ出す。
+   色は元素カラー（Cr=ピンク / Fe=黄 / Ti=青。原石の色と同じ）。
+   Feの黄は金の加点輪・ゴールデン宝石と混ざるので、✨は1個ずつ暗い丸
+   （元素色の縁取り付き）の中に入れる。金輪や金色の宝石の上でも数と色が
+   読め、装飾の白いきらめき（宝石上半分・下地なし）とも数え間違えない。
+   - Lv2 レア化: あと何個の自分の原石で小三角形が完成するか（最も近い三角形基準。
+     既に三角形へ入っている自分の原石の分だけ✨は減る）。レア化自体は元素不問だが、
+     ✨の色は「その色で足すとレアの主元素と揃う」推奨色を示す。
+     主元素のある宝石は主元素（既存原石が何でも、足せば主元素が最多になる）。
+     カラーチェンジ（Cr・Fe・Tiで主元素なし）は場合分けが要る:
+       あと2個 → Ti×2（合計Ti3個で主元素Ti、コーンフラワーも狙える）
+       あと1個 → 三角形に既に入っている原石と同じ色
+                 （既存CrにTiを足すと Cr2・Ti2 の同数で主元素はCrになり、
+                   Ti推奨ではスーパー狙いの色とずれる。既存と同色なら
+                   その元素が3個で主元素と揃う）
+   - Lv3 スーパー化: 主元素の自分の原石が隣にあと何個必要か（達成済みは金+5のみ。
+     隣が埋まって届かない場合は✨を出さない＝誤誘導しない）。
+   両者分を常に出すので、相手の狙いも読めて止めに行ける。
+   旧「主元素あと1」ピル＋破線輪はこの✨へ統合した（数と色で同じ情報）。
+   置き場所は左下の弧（加点バッジ左上・+5右上・点数バッジ右下と重ならない）。
+   演出中（配置・吸収・バナー）と配合候補選択中は出さない（renderBoard側）。 */
+const EL_SPARK = {Cr:'#FF5C9E', Fe:'#FFC233', Ti:'#38BDF8'};
+/* 推奨色。existingEls=選んだ三角形に既に入っている自分の原石の元素、
+   remain=あと何個置くか（existingEls.length + remain === 2）。 */
+function recommendedEl(gem, existingEls, remain){
+  const els = (Array.isArray(gem.els) && gem.els.length === 3)
+    ? gem.els : L.KIND_ELS[gem.kind];
+  if (!els) return null;
+  const c = {Cr:0, Fe:0, Ti:0};
+  for (const el of els) if (el in c) c[el]++;
+  const max = Math.max(c.Cr, c.Fe, c.Ti);
+  const tied = L.ELEMENTS.filter(el => c[el] === max);
+  if (tied.length === 1) return tied[0];          /* 主元素のある宝石 */
+  /* カラーチェンジ（主元素なし）: あと1個は既存原石と同色、あと2個はTi */
+  if (remain === 1 && existingEls && existingEls.length === 1 &&
+      L.isEl(existingEls[0])) return existingEls[0];
+  return 'Ti';
+}
+function upgradeHint(board, hole){
+  const g = board[hole];
+  if (!g) return null;
+  if (g.lv === 3) {
+    const st = L.superStatus({board}, hole);
+    if (!st || st.isSuper) return null;              /* 達成済みは金+5バッジ */
+    const remain = 2 - st.count;
+    if (remain <= 0 || st.count + st.emptyNb < 2) return null;  /* 届かない */
+    return {hole, kind:'super', els:Array(remain).fill(st.mainEl), remain};
+  }
+  if (g.lv !== 2) return null;
+  let best = null;
+  /* 同じ「あと何個」なら、レア名の格が高い道を優先する
+     （カラーチェンジ: 既存Ti→コーンフラワー / 既存Cr→ルビー判定 / 既存Fe）。
+     主元素のある宝石は推奨色が同じなので、この優先は表示に影響しない。 */
+  const pref = {Ti:0, Cr:1, Fe:2};
+  for (const tri of L.TRIANGLES) {
+    if (!tri.includes(hole)) continue;
+    let empty = 0, blocked = false;
+    const existingEls = [];
+    for (const h of tri) {
+      if (h === hole) continue;
+      const o = board[h];
+      if (!o) empty++;
+      else if (o.owner === g.owner && o.lv === 1 && L.isEl(o.el))
+        existingEls.push(o.el);
+      else blocked = true;
+    }
+    if (blocked || empty === 0) continue;   /* 完成済み三角形は候補バッジが出る */
+    const el = recommendedEl(g, existingEls, empty);
+    if (!el) continue;
+    const rank = empty * 10 + (pref[el] ?? 3);
+    if (!best || rank < best.rank)
+      best = {hole, kind:'rare', els:Array(empty).fill(el), remain:empty, rank};
+  }
+  if (best) delete best.rank;
+  return best;
+}
+function boardHints(board){
+  const out = [];
+  board.forEach((g, h) => {
+    const hint = upgradeHint(board, h);
+    if (hint) out.push(hint);
+  });
+  return out;
+}
+/* ✨の中心座標（左下の弧。1個は斜め下、2個はその両脇）。
+   暗い丸（半径11.5）が2個並んでも重ならず、盤の外へも出ない距離。 */
+function hintSparkleXY(hole, count){
+  const [x, y] = HOLE_XY[hole];
+  const angles = count === 1 ? [137] : [118, 156];
+  return angles.map(deg => {
+    const a = deg * Math.PI / 180;
+    return [x + 40 * Math.cos(a), y + 40 * Math.sin(a)];
+  });
+}
+function hintSVG(hint){
+  const xys = hintSparkleXY(hint.hole, hint.els.length);
+  let s = '<g data-hint-hole="' + hint.hole + '" data-hint-kind="' + hint.kind +
+          '" data-hint-els="' + hint.els.join(',') + '" style="pointer-events:none">';
+  hint.els.forEach((el, i) => {
+    const [x, y] = xys[i];
+    /* 暗い丸の下地＋元素色の縁取り: 金輪・ゴールデン宝石・白い光彩の
+       どれの上でも、✨の数と色がそのまま読める */
+    s += '<circle data-hint-disc="' + el + '" cx="' + x.toFixed(1) + '" cy="' +
+         y.toFixed(1) + '" r="11.5" fill="rgba(10,8,32,.94)" stroke="' +
+         EL_SPARK[el] + '" stroke-width="1.8"/>';
+    s += '<path class="hint-spark" d="' + hintSparklePath(x, y, 8.8) + '" fill="' +
+         EL_SPARK[el] + '" stroke="#0B0724" stroke-width="1.6" stroke-linejoin="round"/>';
+    s += '<path d="' + hintSparklePath(x, y, 3.1) + '" fill="#FFFFFF" opacity=".92"/>';
+  });
+  return s + '</g>';
+}
 /* 星屑の固定配置（決定的乱数。毎回同じ星空） */
 const BOARD_STARS = (() => {
   let a = 20261226;
@@ -1648,10 +1872,21 @@ function bonusBadge(x,y,pts){
     '<text x="' + x + '" y="' + (y+4.5) + '" text-anchor="middle" font-size="12.5" ' +
     'font-weight="800" fill="#FFE9B8">+' + pts + '</text></g>';
 }
-/* view: {board, glowTris, candTris, bonusItems, superNear:[{hole,mainEl}],
-   hintHoles:bool, hidden:Set, popHole} */
+/* view: {board, glowTris, candTris, bonusItems, hintHoles:bool,
+   hidden:Set, popHole, hints:bool（falseで✨ヒント非表示。終了後・演出中など）}
+   ✨ヒントは盤面から自動計算する。情報表示は盤が落ち着いた状態だけ:
+   配合候補選択中・吸収演出中（hidden）・配置直後とバナー中（popHole）・
+   hints:false のどれでも出さない。演出が終わった通常描画で初めて出る。
+   描画順: 形の金線 → 石（持ち主の輪は金輪の外）→ 金の加点輪＋加点バッジ
+   → ✨ヒント（暗い丸）→ 点数バッジ → 形バッジ → 配合候補バッジ。
+   点数バッジを金輪より後に描くので、金輪に切られない。 */
 function renderBoard(svgEl, view){
   let s = boardBaseSVG();
+  const hints = (view.hints === false || (view.candTris && view.candTris.length) ||
+                 (view.hidden && view.hidden.size) ||
+                 view.popHole !== undefined && view.popHole !== null)
+    ? [] : boardHints(view.board);
+  const hintXY = hints.flatMap(h => hintSparkleXY(h.hole, h.els.length));
   /* 加点の形（同種接続・幻の大技）は宝石の下に金の光線で（filterなしの二重線） */
   for (const item of (view.bonusItems || [])) {
     if (item.type === 'pair' || item.type === 'line') {
@@ -1681,10 +1916,14 @@ function renderBoard(svgEl, view){
         'stroke="#FFD970" stroke-width="3" stroke-dasharray="5 5" opacity=".95"/>';
     });
   }
+  const pointsXY = [];   /* 点数バッジ位置（形バッジが避ける） */
   view.board.forEach((g,h) => {
     if (!g || (view.hidden && view.hidden.has(h))) return;
     const cls = view.popHole === h ? ' class="gem-pop"' : '';
-    s += '<g' + cls + ' data-hole="' + h + '">' + gemSVG(g, HOLE_XY[h][0], HOLE_XY[h][1], 30) + '</g>';
+    /* 宝石・レアの点数バッジは金輪の後に別レイヤーで描く（金輪に切られない） */
+    s += '<g' + cls + ' data-hole="' + h + '">' +
+         gemSVG(g, HOLE_XY[h][0], HOLE_XY[h][1], 30, {label: g.lv === 1}) + '</g>';
+    if (g.lv >= 2) pointsXY.push([HOLE_XY[h][0] + 21, HOLE_XY[h][1] + 21]);
   });
   /* 加点バッジ（宝石の上。単独加点は左上、形の加点は真ん中。
      同じ宝石に重なる単独加点は合計して1つのバッジにする） */
@@ -1692,42 +1931,39 @@ function renderBoard(svgEl, view){
   for (const item of (view.bonusItems || []))
     if (item.holes.length === 1 && item.type !== 'super')
       singleBonus.set(item.holes[0], (singleBonus.get(item.holes[0]) || 0) + item.pts);
-  const singleBadgeXY = [];   /* 形バッジが避ける既存バッジ位置（単独・スーパー・あと1） */
+  const singleBadgeXY = [];   /* 形バッジが避ける既存バッジ位置（単独・スーパー） */
   for (const [hole, pts] of singleBonus) {
     const [x,y] = HOLE_XY[hole];
     singleBadgeXY.push([x - 27, y - 27]);
-    s += '<circle cx="' + x + '" cy="' + y + '" r="36" fill="none" stroke="rgba(255,180,0,.34)" ' +
-         'stroke-width="7" style="pointer-events:none"/>';
-    s += '<circle cx="' + x + '" cy="' + y + '" r="36" fill="none" stroke="#FFC93C" ' +
+    /* 金輪は持ち主の輪（中心半径41）の内側に収める。外側の光彩が隠れない */
+    s += '<circle data-gold-ring="single" cx="' + x + '" cy="' + y + '" r="34.8" fill="none" stroke="rgba(255,180,0,.34)" ' +
+         'stroke-width="6" style="pointer-events:none"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="34.8" fill="none" stroke="#FFC93C" ' +
          'stroke-width="2.6" style="pointer-events:none"/>';
     s += bonusBadge(x - 27, y - 27, pts);
   }
-  /* スーパーレア見込み: 金の二重輪＋右上「+5」バッジ（中央の核と混ざらない位置） */
+  /* スーパーレア見込み: 金の二重輪＋右上「+5」バッジ（中央の核と混ざらない位置）。
+     外側の破線輪も持ち主の輪より内側（外縁38.4 < 光彩の内縁約39） */
   for (const item of (view.bonusItems || [])) {
     if (item.type !== 'super') continue;
     const [x,y] = HOLE_XY[item.holes[0]];
-    s += '<circle cx="' + x + '" cy="' + y + '" r="38.5" fill="none" ' +
-         'stroke="rgba(255,217,112,.55)" stroke-width="2" stroke-dasharray="4 5" ' +
+    s += '<circle data-gold-ring="super" cx="' + x + '" cy="' + y + '" r="37.4" fill="none" ' +
+         'stroke="rgba(255,217,112,.55)" stroke-width="1.9" stroke-dasharray="4 5" ' +
          'style="pointer-events:none"/>';
-    s += '<circle cx="' + x + '" cy="' + y + '" r="35" fill="none" ' +
-         'stroke="#FFD970" stroke-width="3.2" style="pointer-events:none"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="34.2" fill="none" ' +
+         'stroke="#FFD970" stroke-width="3" style="pointer-events:none"/>';
     singleBadgeXY.push([Math.min(378, x + 28), Math.max(22, y - 28)]);
     s += bonusBadge(Math.min(378, x + 28), Math.max(22, y - 28), item.pts);
   }
-  /* スーパーまであと1個: 光る破線輪＋「主元素あと1」ピル（相手が止めに行ける表示） */
-  for (const st of (view.superNear || [])) {
-    const [x,y] = HOLE_XY[st.hole];
-    s += '<circle class="cand-pulse" cx="' + x + '" cy="' + y + '" r="37" fill="none" ' +
-         'stroke="#FFE9B8" stroke-width="3" stroke-dasharray="7 6" ' +
-         'style="pointer-events:none"/>';
-    const px = Math.max(30, Math.min(370, x)), py = Math.min(386, y + 43);
-    singleBadgeXY.push([px, py]);
-    s += '<g style="pointer-events:none">' +
-      '<rect x="' + (px - 29) + '" y="' + (py - 10) + '" width="58" height="20" rx="10" ' +
-      'fill="#171233" stroke="#FFC93C" stroke-width="2"/>' +
-      '<text x="' + px + '" y="' + (py + 4.5) + '" text-anchor="middle" font-size="12" ' +
-      'font-weight="800" fill="#FFE9B8">' + st.mainEl + ' あと1</text></g>';
-  }
+  /* ✨レベルアップヒント（旧「主元素あと1」ピルはここへ統合。
+     数＝あと何個、色＝おすすめ元素／主元素。相手の狙いも読める） */
+  for (const hint of hints) s += hintSVG(hint);
+  /* 点数バッジ（金輪・✨より後。金輪に切られず、数字がそのまま読める） */
+  view.board.forEach((g,h) => {
+    if (!g || g.lv < 2 || (view.hidden && view.hidden.has(h))) return;
+    const cls = view.popHole === h ? ' class="gem-pop"' : '';
+    s += '<g' + cls + '>' + pointsBadgeSVG(g, HOLE_XY[h][0], HOLE_XY[h][1], 30) + '</g>';
+  });
   /* 形バッジは単独バッジ・宝石中心と重ならない候補位置を選ぶ */
   const shapeBadgeXY = [];
   for (const item of (view.bonusItems || [])) {
@@ -1749,7 +1985,7 @@ function renderBoard(svgEl, view){
       for (const [x,y] of cands) {
         if (x < 20 || x > 380 || y < 20 || y > 380) continue;
         let score = Math.hypot(x-cx, y-cy) * -0.35;
-        for (const [ox,oy] of [...singleBadgeXY, ...shapeBadgeXY])
+        for (const [ox,oy] of [...singleBadgeXY, ...hintXY, ...pointsXY, ...shapeBadgeXY])
           score += Math.min(34, Math.hypot(x-ox, y-oy)) * 2.2;
         for (const [hx,hy] of HOLE_XY)
           score += Math.min(30, Math.hypot(x-hx, y-hy)) * 0.55;
@@ -2371,12 +2607,6 @@ function bonusItemsFor(board){
   return [0,1].flatMap(p =>
     L.scoreDetail(tmp,p).items.filter(i => i.holes.length));
 }
-/* スーパーまであと1個のレア（主元素の自分の原石が隣に1個） */
-function superNearFor(board){
-  const tmp = {board};
-  return L.superStatuses(tmp).filter(st => st.near);
-}
-
 function render(){
   if (!state) return;
   for (const p of [0,1]) {
@@ -2394,7 +2624,7 @@ function render(){
   renderBoard($('board'), {
     board,
     bonusItems: bonusItemsFor(board),
-    superNear: superNearFor(board),
+    hints: !state.over,
     glowTris: pendingChoice ? pendingChoice.cands : (glowTri ? [glowTri] : []),
     candTris: pendingChoice ? pendingChoice.cands : [],
     hintHoles: isHumanTurn() && !busy && !pendingChoice,
@@ -2661,9 +2891,8 @@ async function animateMove(pre, player, el, hole, fusion, gen){
   /* 配置 */
   const placedBoard = pre.board.slice();
   placedBoard[hole] = {owner:player, lv:1, el, pts:1, color:L.EL_COLOR[el]};
-  renderBoard($('board'), {board: placedBoard, popHole: hole,
+  renderBoard($('board'), {board: placedBoard, popHole: hole, hints: false,
     bonusItems: bonusItemsFor(placedBoard),
-    superNear: superNearFor(placedBoard),
     glowTris: fusion ? [fusion.tri] : []});
   AudioSys.se('place', el, player);
   if (!fusion) { await sleep(340); return; }
@@ -2675,9 +2904,8 @@ async function animateMove(pre, player, el, hole, fusion, gen){
   AudioSys.se('fusion', fusion.pts, fusion.kind);
   if (rare || fusion.kind === 'colorchange') AudioSys.duck(fusion.pts);
   const hidden = new Set(fusion.removed);
-  renderBoard($('board'), {board: placedBoard, hidden, glowTris:[fusion.tri],
-    bonusItems: bonusItemsFor(placedBoard),
-    superNear: superNearFor(placedBoard)});
+  renderBoard($('board'), {board: placedBoard, hidden, hints: false,
+    glowTris:[fusion.tri], bonusItems: bonusItemsFor(placedBoard)});
   const layer = $('board').querySelector('#animLayer');
   const [tx, ty] = HOLE_XY[fusion.survivor];
   const ghosts = fusion.removed.map((h,i) => {
@@ -2726,9 +2954,9 @@ async function animateMove(pre, player, el, hole, fusion, gen){
   if (gen !== matchGen) return;
   /* 色が決まる瞬間 */
   glowTri = fusion.tri;
-  renderBoard($('board'), {board: state.board, glowTris:[fusion.tri], popHole: fusion.survivor,
-    bonusItems: bonusItemsFor(state.board),
-    superNear: superNearFor(state.board)});
+  renderBoard($('board'), {board: state.board, glowTris:[fusion.tri],
+    popHole: fusion.survivor, hints: false,
+    bonusItems: bonusItemsFor(state.board)});
   const banner = $('fusionBanner');
   banner.innerHTML = (rare ? '✨ レア化！' : '') +
     '<span class="fb-name">' + fusion.name + '</span>' +
@@ -2944,7 +3172,7 @@ $('board').addEventListener('pointerdown', e => {
 </script>
 <script>
 /* ===== オンライン（Supabase Realtime broadcast+presence、既存作方式） =====
-   部屋を作った人=player0・白縁 / 入った人=player1・黒縁（再戦で先後交代）。
+   部屋を作った人=player0・白光 / 入った人=player1・黒虹（再戦で先後交代）。
    初期手持ち・発掘2色はホストが決めて同期し、配置・発掘の解決もホストが検証・配信。
    発掘の同時選択はコミット方式: ハッシュを先に送り合い、両者揃ったら公開する
    （公開後に選択を変えられない）。15分無操作で部屋失効。 */
@@ -3759,7 +3987,7 @@ $('btnCpu').onclick = () => {
   mode = 'cpu';
   names = cpuPlayer === 1 ? ['あなた', 'CPU'] : ['CPU', 'あなた'];
   AudioSys.se('select', 'Ti');
-  startMatch(0);   /* 白縁が先手 */
+  startMatch(0);   /* 白光が先手 */
 };
 $('btn2p').onclick = () => {
   mode = '2p';
