@@ -131,13 +131,13 @@ h1.title{
 }
 .pchip.turn{border-color:var(--gold);box-shadow:0 0 0 1.5px rgba(255,201,60,.5),0 0 16px rgba(255,201,60,.4)}
 .rimdot{width:17px;height:17px;border-radius:50%;flex:none}
-/* 持ち主表示と揃える: 白=白く光る輪（円盤にしない） / 黒=黒地に虹色の輪 */
+/* 持ち主表示と揃える: 白=白く光る輪（円盤にしない） / 黒=黒い輪＋うっすら白い光彩 */
 .rimdot.w{background:radial-gradient(circle,rgba(255,255,255,0) 40%,#FFFFFF 58%,
     rgba(255,255,255,.55) 76%,rgba(255,255,255,0) 100%);
   box-shadow:0 0 9px rgba(255,255,255,.85),inset 0 0 0 1px rgba(20,16,46,.35)}
-.rimdot.b{background:radial-gradient(circle,#05050C 54%,rgba(5,5,12,0) 58%),
-  conic-gradient(#FF3B5C,#FF9500,#FFD60A,#32D74B,#0A84FF,#BF5AF2,#FF3B5C);
-  box-shadow:0 0 7px rgba(140,120,255,.45)}
+.rimdot.b{background:radial-gradient(circle,rgba(5,5,12,0) 42%,#05050C 52%,#05050C 68%,
+    rgba(255,255,255,.38) 82%,rgba(255,255,255,0) 100%);
+  box-shadow:0 0 9px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.18)}
 .pname{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:1.7em}
 .ppts{margin-left:auto;font-weight:800;font-size:21px;white-space:nowrap;color:var(--gold-soft)}
 .ppts small{font-size:12px;color:var(--faint)}
@@ -448,7 +448,7 @@ input::placeholder{color:var(--faint)}
       </div>
       <div class="row"><span class="lbl">あなたの光</span>
         <div class="seg" id="cpuColorSeg">
-          <button data-v="0" class="on">○ 白光・先手</button><button data-v="1">● 黒虹・後手</button>
+          <button data-v="0" class="on">○ 白光・先手</button><button data-v="1">● 黒光・後手</button>
         </div>
       </div>
       <div class="row"><button class="btn primary" id="btnCpu">CPUとはじめる</button></div>
@@ -554,7 +554,7 @@ input::placeholder{color:var(--faint)}
     <div class="step"><span class="n">4</span><div>自分の<b>原石3個</b>で小さい三角形が完成したら配合！ 原石が吸い込まれて、今置いた場所に色の決まった<b>宝石（5点）</b>が生まれます。配合の組み合わせによらず、宝石は<b>一律5点</b>です。三角形が複数できたら、光る候補から1つ選びます（配合は必須）。配合で空きができたら対局は続きます。</div></div>
     <div class="step"><span class="n">5</span><div>自分の<b>宝石＋原石2個</b>で小さい三角形が完成したら<b>レア化</b>！ 原石2個（置いた石も含む）が宝石へ吸い込まれ、その宝石の場所で<b>レア宝石（10点）</b>に変身します。名前は元の宝石＋足した2個の<b>合計5元素</b>で決まります。宝石2個＋原石、レアを含む三角形は配合できません。</div></div>
     <div class="step"><span class="n">6</span><div><b>スーパーレア +5</b>：終了時にレアの隣へ、レアの<b>主元素</b>（合計5元素で一番多い元素。同数なら元の宝石の主元素）の自分の原石が<b>2個以上</b>あれば、そのレアはスーパーレアで合計15点。条件を満たしたレアには<b>「+5」</b>、あと1個のレアには主元素の色の<b>✨が1個</b>光って出ます。相手に隣を埋められると止められるので注意！</div></div>
-    <div class="step"><span class="n">✨</span><div><b>持ち主の光</b>：マスの周り、金色の加点輪より外側が<b>白く光る輪なら白</b>、<b>黒地に虹色の輪なら黒</b>の石です。<br><b>✨ヒント</b>：宝石とレアの左下、暗い丸の中に出る色付き✨は、<b>数が「あと何個」</b>、<b>色が元素</b>（<b>Cr=ピンク／Fe=黄／Ti=青</b>、原石の色と同じ）を表します。宝石の✨はレア化までに必要な自分の原石の数です。レア化はどの元素でもできますが、✨の色は元の宝石の<b>主元素のおすすめ</b>で、その色で足すとレアの主元素と揃ってスーパーを狙いやすくなります。カラーチェンジだけは主元素がないので、あと2個なら<b>Tiを2個</b>、あと1個なら<b>三角形に既に入っている自分の原石と同じ色</b>がおすすめです（どちらもレアの主元素と揃います）。レアの✨は、スーパーまでに隣へ必要な主元素の原石の数です（達成済みは「+5」、隣が埋まって届かないレアには✨は出ません）。配置・吸収・バナーの演出中は✨は出ず、盤が落ち着いてから出ます。相手の✨も見えるので、狙いを読んで止めに行けます。</div></div>
+    <div class="step"><span class="n">✨</span><div><b>持ち主の光</b>：マスの周り、金色の加点輪より外側が<b>白く光る輪なら白</b>、<b>黒い輪にうっすら白い光なら黒</b>の石です。<br><b>✨ヒント</b>：宝石とレアの左下、暗い丸の中に出る色付き✨は、<b>数が「あと何個」</b>、<b>色が元素</b>（<b>Cr=ピンク／Fe=黄／Ti=青</b>、原石の色と同じ）を表します。宝石の✨はレア化までに必要な自分の原石の数です。レア化はどの元素でもできますが、✨の色は元の宝石の<b>主元素のおすすめ</b>で、その色で足すとレアの主元素と揃ってスーパーを狙いやすくなります。カラーチェンジだけは主元素がないので、あと2個なら<b>Tiを2個</b>、あと1個なら<b>三角形に既に入っている自分の原石と同じ色</b>がおすすめです（どちらもレアの主元素と揃います）。レアの✨は、スーパーまでに隣へ必要な主元素の原石の数です（達成済みは「+5」、隣が埋まって届かないレアには✨は出ません）。配置・吸収・バナーの演出中は✨は出ず、盤が落ち着いてから出ます。相手の✨も見えるので、狙いを読んで止めに行けます。</div></div>
     <div class="step"><span class="n">7</span><div><b>盤が満杯になったらその時点で終了</b>（後攻が置けなくても終了）。余った手持ちは点数になりません。宝石の点＋下の加点で競い、<b>同点は後手の勝ち</b>です。対局中の点数は、今の盤面での見込みです。</div></div>
     <h3>加点（最後の盤面で判定・金色で表示）</h3>
     <div class="step"><span class="n">＋</span><div><b>中央の核 +4</b>：中央が自分の宝石以上（レア含む）。<br><b>同種接続 +4</b>：同じ種類の宝石以上が隣り合うペアごと。</div></div>
@@ -1317,20 +1317,22 @@ function arcPath(cx, cy, rr, a0, a1){
   return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + rr.toFixed(1) + ' ' + rr.toFixed(1) +
     ' 0 ' + large + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
 }
-/* 持ち主の光彩（2026-12-26 梅田さん指示＋破壊チェック修正）:
-   白側=白く光る輪、黒側=黒地に虹色の輪。どちらも「輪」であって円盤ではない
+/* 持ち主の光彩（2026-12-26 梅田さん指示、黒側はA案）:
+   白側=白く光る輪、黒側=黒い輪＋外側へうっすらにじむ白い光彩。
+   どちらも「輪」であって円盤ではない
    （白い円盤だとホワイトサファイアと溶けるため、宝石との間に暗い隙間を残す）。
    輪は金の加点輪（盤上 r=30 の石で半径34〜38）より外側（中心半径41付近）に置く。
    加点輪が付いても持ち主がその外側で読め、金輪に隠されない。
-   白は暗い下地線＋白い芯線＋にじむ白光、黒は黒帯＋6色に分かれた虹で、
-   連続/分割の形の差でも分かる。太さと明るさは白黒で釣り合わせる。
+   白は暗い下地線＋白い芯線＋にじむ白光、黒は太い黒帯を主役にし、
+   白光は黒帯の外側だけに淡く重ねる。白い輪／黒い輪＋にじみ、で区別する。
    小さい表示（手持ち・表のミニ宝石 r=21）では金輪がないので輪を内側へ寄せ、
-   viewBoxからはみ出さない。filter/ぼかしは使わず重ね描きだけで光らせる。 */
-const RAINBOW = ['#FF3B5C', '#FF9500', '#FFD60A', '#32D74B', '#0A84FF', '#BF5AF2'];
+   viewBoxからはみ出さない。黒は白光彩が輪の外へにじむ分、ミニでは
+   輪を少し内側（中心半径25.2）に置き、外側の光彩も細めて外縁29.5に収める
+   （盤上は白と同じ中心半径41のまま）。filter/ぼかしは使わず重ね描きだけで光らせる。 */
 function ownerAuraSVG(owner, cx, cy, r, uid){
   const white = owner === 0;
   const board = r >= 28;                 /* 盤上（金輪の外）か、ミニ表示か */
-  const ar = board ? r * 1.367 : r * 1.25;   /* 輪の中心半径（盤上41 / ミニ26.3） */
+  const ar = board ? r * 1.367 : r * (white ? 1.25 : 1.20);   /* 輪の中心半径（盤上41 / ミニ白26.3・黒25.2） */
   const f = v => v.toFixed(1);
   const ring = (rr, stroke, w, extra) =>
     '<circle cx="' + cx + '" cy="' + cy + '" r="' + f(rr) + '" fill="none" stroke="' +
@@ -1345,16 +1347,12 @@ function ownerAuraSVG(owner, cx, cy, r, uid){
     s += ring(ar, '#FFFFFF', Math.max(2.2, r * 0.14));
     s += ring(ar, 'rgba(255,255,255,.95)', Math.max(1, r * 0.05));
   } else {
-    /* 薄い紫のにじみ → 黒帯 → 虹の弧。白の輪と同じ中心半径・近い太さ。 */
-    s += ring(ar, 'rgba(150,130,255,.18)', Math.max(3, r * 0.30));
+    /* A案: 黒リング＋うっすら白光彩。白光は黒帯の外側だけに淡くにじませ、
+       細い白縁（B案）のような硬い線にはしない。盤上は白の輪と同じ中心半径。 */
+    s += ring(ar + r * 0.075, 'rgba(255,255,255,.10)',
+              Math.max(4.2, r * (board ? 0.34 : 0.26)));
+    s += ring(ar + r * 0.045, 'rgba(255,255,255,.18)', Math.max(3.2, r * 0.24));
     s += ring(ar, '#05050C', Math.max(3.4, r * 0.23));
-    for (let i = 0; i < 6; i++) {
-      const a0 = -Math.PI / 2 + i * Math.PI / 3 + 0.065;
-      const a1 = -Math.PI / 2 + (i + 1) * Math.PI / 3 - 0.065;
-      s += '<path d="' + arcPath(cx, cy, ar, a0, a1) + '" fill="none" stroke="' +
-           RAINBOW[i] + '" stroke-width="' + Math.max(2.2, r * 0.13).toFixed(1) +
-           '" stroke-linecap="round"/>';
-    }
   }
   return s + '</g>';
 }
@@ -3172,7 +3170,7 @@ $('board').addEventListener('pointerdown', e => {
 </script>
 <script>
 /* ===== オンライン（Supabase Realtime broadcast+presence、既存作方式） =====
-   部屋を作った人=player0・白光 / 入った人=player1・黒虹（再戦で先後交代）。
+   部屋を作った人=player0・白光 / 入った人=player1・黒光（再戦で先後交代）。
    初期手持ち・発掘2色はホストが決めて同期し、配置・発掘の解決もホストが検証・配信。
    発掘の同時選択はコミット方式: ハッシュを先に送り合い、両者揃ったら公開する
    （公開後に選択を変えられない）。15分無操作で部屋失効。 */
