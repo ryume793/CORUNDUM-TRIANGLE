@@ -133,7 +133,7 @@ h1.title{
 .rimdot{width:17px;height:17px;border-radius:50%;flex:none}
 .rimdot.w{background:#FAF8F3;border:2.5px solid #14102E;box-shadow:0 0 0 1.5px rgba(250,248,243,.7),0 0 8px rgba(255,255,255,.5)}
 .rimdot.b{background:#100E18;border:2.5px solid #FAF8F3;box-shadow:0 0 8px rgba(255,255,255,.35)}
-.pname{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pname{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:1.7em}
 .ppts{margin-left:auto;font-weight:800;font-size:21px;white-space:nowrap;color:var(--gold-soft)}
 .ppts small{font-size:12px;color:var(--faint)}
 .phand{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}
@@ -141,33 +141,38 @@ h1.title{
 .pbonus{background:#171233;color:var(--gold-soft);border:1.5px solid var(--gold);border-radius:999px;
   font-size:11.5px;font-weight:800;padding:1px 6px;white-space:nowrap}
 #msg{min-height:30px;font-size:clamp(15px,4.8vw,18.5px);font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center;padding:2px 4px;
+  width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   text-shadow:0 0 12px rgba(170,180,255,.55)}
 #boardWrap{position:relative;width:min(96vw,calc(100dvh - 290px),440px);min-width:260px;aspect-ratio:1;margin:auto}
 #board{width:100%;height:100%;display:block;touch-action:none}
 #fusionBanner{
   position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.8);opacity:0;
   background:rgba(18,14,44,.94);color:var(--gold-soft);border:2px solid var(--gold);border-radius:18px;
-  padding:10px 14px;font-size:min(26px,6.4vw);font-weight:800;white-space:nowrap;max-width:97%;pointer-events:none;
+  padding:10px 14px;font-size:min(25px,5.9vw);font-weight:800;white-space:nowrap;
+  width:max-content;max-width:min(94vw,460px);pointer-events:none;
   transition:opacity .18s,transform .18s;z-index:5;text-align:center;
   box-shadow:0 0 26px rgba(255,201,60,.45),0 8px 28px rgba(0,0,0,.5);
 }
+#fusionBanner .fb-name{display:block}
 #fusionBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #fusionBanner small{display:block;font-size:15px;color:#fff}
 #resultPanel{
-  position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:92%;z-index:6;
-  max-height:94%;overflow-y:auto;
+  position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);width:min(94vw,430px);z-index:18;
+  max-height:92dvh;overflow-y:auto;
   background:rgba(14,16,40,.97);border:2px solid rgba(255,201,60,.65);border-radius:20px;
   padding:14px;text-align:center;box-shadow:0 0 30px rgba(255,201,60,.25),0 10px 34px rgba(0,0,0,.55);
 }
-#resultTitle{font-size:27px;font-weight:800;margin-bottom:2px;color:#FFF9FF;
+#resultTitle{font-size:min(27px,6.8vw);font-weight:800;margin-bottom:2px;color:#FFF9FF;
   text-shadow:0 0 16px rgba(255,201,60,.55)}
-#resultSub{font-size:17px;color:var(--gold-soft);font-weight:800;margin-bottom:7px;white-space:pre-line}
+#resultSub{font-size:17px;color:var(--gold-soft);font-weight:800;margin-bottom:7px;white-space:pre-line;word-break:keep-all}
 #resultDetail{display:flex;gap:8px;margin-bottom:11px;text-align:left}
 .result-col{flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(150,160,255,.3);border-radius:13px;padding:7px 9px;min-width:0}
 .result-col h3{font-size:15px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .result-line{display:flex;justify-content:space-between;gap:6px;font-size:13.5px;font-weight:700;line-height:1.45;color:var(--muted)}
 .result-line span:first-child{min-width:0}
 .result-line b{white-space:nowrap;color:var(--gold-soft)}
+.result-sub{font-size:11.5px;line-height:1.35}
 .result-total{border-top:1.5px solid rgba(150,160,255,.3);margin-top:4px;padding-top:3px;font-size:15px;color:var(--ink)}
 #resultPanel .row{display:flex;gap:9px}
 #resultPanel .btn{flex:1}
@@ -188,7 +193,7 @@ h1.title{
 .cand-badge{cursor:pointer}
 .cand-pulse{animation:candpulse 1.6s ease-in-out infinite}
 @keyframes candpulse{0%,100%{opacity:.95}50%{opacity:.62}}
-/* ===== 完成宝石の回転・きらめき（Lv2/Lv3のみ。バッジ・元素記号は回転外） =====
+/* ===== 完成宝石の回転・きらめき（宝石/レアのみ。バッジ・元素記号は回転外） =====
    既定は停止。BGM ON・表示中・reduced-motionでないときだけ body.gems-spin が付く。
    周期はJS（GEM_BPM等）がCSS変数へ、位相はGemMotionが各アニメーションの
    currentTime へ直接流し込む（animation-delay方式は盤再描画で位相が跳ぶため不使用）。
@@ -341,8 +346,8 @@ input::placeholder{color:var(--faint)}
 .fuse-table .pts{text-align:right;font-weight:800;font-size:17px;white-space:nowrap;color:var(--gold-soft)}
 .mini-gem{display:inline-block;vertical-align:-7px}
 @media (max-width:430px), (max-height:700px){
-  #resultPanel{bottom:2%;width:96%;padding:10px}
-  #resultTitle{font-size:23px}
+  #resultPanel{padding:10px}
+  #resultTitle{font-size:min(23px,6.4vw)}
   #resultSub{font-size:15px;margin-bottom:5px}
   #resultDetail{gap:6px;margin-bottom:8px}
   .result-col{padding:5px 7px}
@@ -352,11 +357,13 @@ input::placeholder{color:var(--faint)}
   #resultPanel .btn{padding:10px 8px;font-size:17px}
 }
 @media (max-width:430px){
-  .pchip{padding:4px 7px;gap:5px}
-  .rimdot{width:14px;height:14px}
-  .pname{font-size:14px}
+  .pchip{padding:4px 5px;gap:3px}
+  .rimdot{width:12px;height:12px}
+  .pname{font-size:13.5px;min-width:1.7em}
   .phand{font-size:11px}
-  .ppts{font-size:18px}
+  .phand svg{width:15px;height:15px}
+  .pbonus{font-size:10px;padding:1px 4px}
+  .ppts{font-size:16px}
 }
 @media (max-height:500px){
   #gateBoard{width:min(34dvh,300px)}
@@ -530,18 +537,19 @@ input::placeholder{color:var(--faint)}
     <div class="step"><span class="n">1</span><div>最初に、各自<b>ランダムな原石1個</b>を手持ちにします。毎ラウンド、3色（<b>Cr・Fe・Ti</b>）から<b>異なる2色が発掘</b>されます。2人同時に、どちらか1色を選んでください。</div></div>
     <div class="step"><span class="n">2</span><div>選んだ色が<b>別々ならその色</b>、同じ色を選んで<b>バッティングしたら残りの1色</b>を、各自1個ずつ手持ちに加えます。バッティングで来る残りの色も、画面に大きく出ます。</div></div>
     <div class="step"><span class="n">3</span><div>先に置く人は<b>ラウンドごとに交代</b>（最初のラウンドは先手）。手持ち2個から1個選んで、空き穴へ<b>必ず置きます</b>。残り1個は次のラウンドへ<b>持ち越し</b>です。相手の手持ちも見えます。</div></div>
-    <div class="step"><span class="n">4</span><div>自分の宝石で<b>小さい三角形</b>が完成したら配合！ 3個が吸い込まれて、今置いた宝石が色の決まった <b>Lv2</b> になります（他の2個は消えます）。三角形が複数できたら、光る候補から1つ選びます。配合で空きができたら対局は続きます。</div></div>
-    <div class="step"><span class="n">5</span><div>Lv2を含む三角形ができたら、そのLv2が <b>Lv3（12点）</b> に。Lv2が2個、またはLv3を含む三角形は配合できません。Lv3も元の種類で称号・同種接続に数えます。</div></div>
-    <div class="step"><span class="n">6</span><div><b>盤が満杯になったらその時点で終了</b>（後攻が置けなくても終了）。余った手持ちは点数になりません。宝石の点＋下の加点で競い、<b>同点は後手の勝ち</b>です。対局中の点数は、今の盤面での見込みです。</div></div>
+    <div class="step"><span class="n">4</span><div>自分の<b>原石3個</b>で小さい三角形が完成したら配合！ 原石が吸い込まれて、今置いた場所に色の決まった<b>宝石（5点）</b>が生まれます。配合の組み合わせによらず、宝石は<b>一律5点</b>です。三角形が複数できたら、光る候補から1つ選びます（配合は必須）。配合で空きができたら対局は続きます。</div></div>
+    <div class="step"><span class="n">5</span><div>自分の<b>宝石＋原石2個</b>で小さい三角形が完成したら<b>レア化</b>！ 原石2個（置いた石も含む）が宝石へ吸い込まれ、その宝石の場所で<b>レア宝石（10点）</b>に変身します。名前は元の宝石＋足した2個の<b>合計5元素</b>で決まります。宝石2個＋原石、レアを含む三角形は配合できません。</div></div>
+    <div class="step"><span class="n">6</span><div><b>スーパーレア +5</b>：終了時にレアの隣へ、レアの<b>主元素</b>（合計5元素で一番多い元素。同数なら元の宝石の主元素）の自分の原石が<b>2個以上</b>あれば、そのレアはスーパーレアで合計15点。条件を満たしたレアには<b>「+5」</b>、あと1個のレアには<b>「元素あと1」</b>が光って出ます。相手に隣を埋められると止められるので注意！</div></div>
+    <div class="step"><span class="n">7</span><div><b>盤が満杯になったらその時点で終了</b>（後攻が置けなくても終了）。余った手持ちは点数になりません。宝石の点＋下の加点で競い、<b>同点は後手の勝ち</b>です。対局中の点数は、今の盤面での見込みです。</div></div>
     <h3>加点（最後の盤面で判定・金色で表示）</h3>
-    <div class="step"><span class="n">＋</span><div><b>中央の核 +4</b>：中央が自分のLv2以上。<br><b>同種接続 +4</b>：同じ種類のLv2以上が隣り合うペアごと。</div></div>
-    <div class="step"><span class="n">冠</span><div><b>ピジョン・ブラッド +6</b>：ルビーの周りに自分のCr原石2個以上。<br><b>コーンフラワーブルー +5</b>：ブルーサファイアの周りに自分のTi原石1個以上。<br><b>ルビー判定 +4</b>：ピンクサファイアの周りに自分のCr原石2個以上。</div></div>
-    <div class="step"><span class="n">★</span><div><b>スター発動 +6</b>：元の宝石がルビー／ブルーサファイアのLv3で、周りに自分の宝石3個以上。スタールビー／スターサファイアになります。</div></div>
-    <div class="step"><span class="n">幻</span><div><b>幻の大技 +6</b>：自分のLv2以上3個で連続3マスの直線、または小さい三角形を作るごと。加点は重なった分だけ全部積みます。</div></div>
-    <h3>配合表（覚え方：同じ3つ=4点、2+1=5〜7点、全部ちがう=8点）</h3>
+    <div class="step"><span class="n">＋</span><div><b>中央の核 +4</b>：中央が自分の宝石以上（レア含む）。<br><b>同種接続 +4</b>：同じ種類の宝石以上が隣り合うペアごと。</div></div>
+    <div class="step"><span class="n">冠</span><div>レアの名前（合計5元素）：<b>Cr4個以上＝ピジョン・ブラッド</b>／<b>Ti3個以上＋Fe1個以上＝コーンフラワーブルー</b>／<b>Cr3個＋Tiあり＝ルビー判定</b>／3元素すべて含む＝<b>カラーチェンジ系</b>／それ以外は元の宝石のレア版。点数はどれも10点です。</div></div>
+    <div class="step"><span class="n">★</span><div>スーパーレアの名前：ピジョン・ブラッド／コーンフラワーブルーはそのまま最高位。それ以外は<b>スタールビー／スターサファイア</b>など「スター＋宝石名」になります。</div></div>
+    <div class="step"><span class="n">幻</span><div><b>幻の大技 +6</b>：自分の宝石以上3個で連続3マスの直線、または小さい三角形を作るごと。原石は1点。加点は重なった分だけ全部積みます。</div></div>
+    <h3>配合表（宝石は組み合わせによらず一律5点／レア化は10点）</h3>
     <table class="fuse-table" id="fuseTable"></table>
     <h3>コツ</h3>
-    <div class="step"><div>発掘は読み合い。相手が欲しそうな色に合わせてバッティングし、残りの色を取りに行くのも手です。持ち越しの1個と合わせて配合の色を計画しましょう。中央は8個の三角形に属する要所。称号の周りの原石は、配合で消えると加点も消えます。</div></div>
+    <div class="step"><div>発掘は読み合い。相手が欲しそうな色に合わせてバッティングし、残りの色を取りに行くのも手です。持ち越しの1個と合わせて配合の色を計画しましょう。中央は8個の三角形に属する要所。レアの隣に主元素の原石を2個残せばスーパー+5。相手の「あと1」が光ったら、隣を埋めて止めに行くのも手です。</div></div>
     <button class="btn primary" id="helpClose" style="width:100%">とじる</button>
   </div>
 </div>
@@ -556,7 +564,7 @@ const store = {
 };
 
 /*LOGIC_START*/
-/* ===== ルール核（B案「配合トライアングル」＋発掘ドラフト） =====
+/* ===== ルール核（推奨ルール2026-12-26: 宝石一律5点・レア10点・スーパー+5＋発掘ドラフト） =====
    盤13穴 3-2-3-2-3 / 接続28本 / 小三角形16個
    穴番号:  0 1 2 / 3 4 / 5 6 7 / 8 9 / 10 11 12   (中央=6)
    発掘: 開始時各自ランダム原石1個。毎ラウンド異なる2色を同時選択し、
@@ -596,18 +604,90 @@ const L = (() => {
   const ELEMENTS = ['Cr','Fe','Ti'];
   /* 配合表: 材料マルチセット（ソート済みキー）→ 宝石 */
   const FUSION = {
-    'Cr,Cr,Cr': {kind:'ruby',        name:'ルビー',                 pts:4, color:'#C8102E'},
-    'Fe,Fe,Fe': {kind:'golden',      name:'ゴールデンサファイア',   pts:4, color:'#E79A12'},
-    'Ti,Ti,Ti': {kind:'white',       name:'ホワイトサファイア',     pts:4, color:'#E9F0F6'},
-    'Cr,Cr,Fe': {kind:'padparadscha',name:'パパラチア',             pts:7, color:'#FF7E5F'},
-    'Fe,Ti,Ti': {kind:'blue',        name:'ブルーサファイア',       pts:7, color:'#1D4FB8'},
-    'Cr,Ti,Ti': {kind:'purple',      name:'パープルサファイア',     pts:6, color:'#7B2CBF'},
+    'Cr,Cr,Cr': {kind:'ruby',        name:'ルビー',                 pts:5, color:'#C8102E'},
+    'Fe,Fe,Fe': {kind:'golden',      name:'ゴールデンサファイア',   pts:5, color:'#E79A12'},
+    'Ti,Ti,Ti': {kind:'white',       name:'ホワイトサファイア',     pts:5, color:'#E9F0F6'},
+    'Cr,Cr,Fe': {kind:'padparadscha',name:'パパラチア',             pts:5, color:'#FF7E5F'},
+    'Fe,Ti,Ti': {kind:'blue',        name:'ブルーサファイア',       pts:5, color:'#1D4FB8'},
+    'Cr,Ti,Ti': {kind:'purple',      name:'パープルサファイア',     pts:5, color:'#7B2CBF'},
     'Cr,Cr,Ti': {kind:'pink',        name:'ピンクサファイア',       pts:5, color:'#E84393'},
     'Cr,Fe,Fe': {kind:'orange',      name:'オレンジサファイア',     pts:5, color:'#F97316'},
     'Fe,Fe,Ti': {kind:'green',       name:'グリーンサファイア',     pts:5, color:'#15976B'},
-    'Cr,Fe,Ti': {kind:'colorchange', name:'カラーチェンジサファイア', pts:8, color:'#0E9594', color2:'#6D28D9'},
+    'Cr,Fe,Ti': {kind:'colorchange', name:'カラーチェンジサファイア', pts:5, color:'#0E9594', color2:'#6D28D9'},
   };
-  const STAR = {kind:'star', name:'大結晶', pts:12};
+  const GEM_PTS = 5, RARE_PTS = 10, SUPER_PTS = 5;
+  /* 種類 → 元の配合（3元素）。レアの合計5元素・主元素の算出と検証に使う。 */
+  const KIND_ELS = {}, KIND_INFO = {};
+  for (const [key, f] of Object.entries(FUSION)) {
+    KIND_ELS[f.kind] = key.split(',');
+    KIND_INFO[f.kind] = f;
+  }
+  const RARE_NAME = {
+    ruby:'レアルビー', golden:'レアゴールデンサファイア',
+    white:'レアホワイトサファイア', padparadscha:'レアパパラチア',
+    blue:'レアブルーサファイア', purple:'レアパープルサファイア',
+    pink:'レアピンクサファイア', orange:'レアオレンジサファイア',
+    green:'レアグリーンサファイア', colorchange:'レアカラーチェンジサファイア',
+  };
+  const SUPER_NAME = {
+    ruby:'スタールビー', golden:'スターゴールデンサファイア',
+    white:'スターホワイトサファイア', padparadscha:'スターパパラチア',
+    blue:'スターサファイア', purple:'スターパープルサファイア',
+    pink:'スターピンクサファイア', orange:'スターオレンジサファイア',
+    green:'スターグリーンサファイア', colorchange:'スターカラーチェンジサファイア',
+  };
+  const elCounts = els => {
+    const c = {Cr:0, Fe:0, Ti:0};
+    for (const el of els || []) if (el in c) c[el]++;
+    return c;
+  };
+  /* 主元素: 合計で最多。同数なら元の宝石の主元素。
+     元の宝石が3元素全部入り（主元素なし）の同数は Cr→Fe→Ti の順で決める。 */
+  function mainElement(els, baseEls){
+    const c = elCounts(els);
+    const max = Math.max(c.Cr, c.Fe, c.Ti);
+    const tied = ELEMENTS.filter(el => c[el] === max);
+    if (tied.length === 1) return tied[0];
+    const bc = elCounts(baseEls);
+    const bMax = Math.max(bc.Cr, bc.Fe, bc.Ti);
+    const baseMain = ELEMENTS.filter(el => bc[el] === bMax);
+    if (baseMain.length === 1 && tied.includes(baseMain[0])) return baseMain[0];
+    return tied[0];
+  }
+  /* レアの名前・種類・色を合計5元素で決める。
+     優先順: ピジョン・ブラッド > コーンフラワーブルー > ルビー判定 >
+     カラーチェンジ系 > 元の宝石のレア版。kind は同種接続に使う実効種類。 */
+  function rareInfo(baseKind, els){
+    const c = elCounts(els);
+    const base = KIND_INFO[baseKind] || {};
+    if (c.Cr >= 4)
+      return {rareType:'pigeon', name:'ピジョン・ブラッド', kind:'ruby',
+        color:'#8E0E2E', color2:null};
+    if (c.Ti >= 3 && c.Fe >= 1)
+      return {rareType:'cornflower', name:'コーンフラワーブルー', kind:'blue',
+        color:'#7FA8D9', color2:null};
+    if (c.Cr === 3 && c.Ti >= 1)
+      return {rareType:'rubyJudge', name:'ルビー判定', kind:'ruby',
+        color:'#C8102E', color2:null};
+    if (c.Cr >= 1 && c.Fe >= 1 && c.Ti >= 1)
+      return {rareType:'colorchange', name:'レアカラーチェンジサファイア',
+        kind:'colorchange', color:'#0E9594', color2:'#6D28D9'};
+    return {rareType:'rare', name:RARE_NAME[baseKind] || ('レア' + (base.name || '')),
+      kind:baseKind, color:base.color || '#B6AFD6',
+      color2:base.color2 || null};
+  }
+  /* スーパーレアの名前。ピジョン/コーンフラワーはそのまま最高位。 */
+  function superName(g){
+    if (!g || g.lv !== 3) return null;
+    if (g.rareType === 'pigeon' || g.rareType === 'cornflower') return g.name;
+    return SUPER_NAME[g.kind] || ('スター' + (g.name || ''));
+  }
+  const elsOfGem = g => {
+    if (!g) return null;
+    if (Array.isArray(g.els)) return g.els.slice();
+    if (g.lv === 2 && KIND_ELS[g.kind]) return KIND_ELS[g.kind].slice();
+    return null;
+  };
   const EL_COLOR = {Cr:'#F48FB1', Fe:'#F6D365', Ti:'#8FD3F4'};
   const EL_NAME = {Cr:'クロム', Fe:'鉄', Ti:'チタン'};
 
@@ -639,8 +719,8 @@ const L = (() => {
       ? {hands:[opts.hands[0].slice(), opts.hands[1].slice()], offer:opts.offer.slice()}
       : randomInit(opts.rng);
     return {
-      board: Array(13).fill(null),           /* {owner,lv,el?|kind,name,pts,color} */
-      turn: first, first, over:false, winner:null, moves:0, ruleVersion:3,
+      board: Array(13).fill(null),           /* lv1原石 / lv2宝石(els3) / lv3レア(els5,baseKind,mainEl) */
+      turn: first, first, over:false, winner:null, moves:0, ruleVersion:4,
       hands: init.hands, offer: init.offer,
       phase:'draft',                          /* 'draft' | 'place' | 'over' */
       round: 0, placedInRound: 0, lastDraft: null,
@@ -675,12 +755,45 @@ const L = (() => {
   const emptyHoles = s => s.board.map((g,i) => g ? -1 : i).filter(i => i >= 0);
   const baseScore = (s,p) =>
     s.board.reduce((a,g) => a + (g && g.owner === p ? g.pts : 0), 0);
-  const gemKind = g => g && (g.lv === 3 ? (g.baseKind || null) : g.kind);
-  /* 最終盤面判定の加点。対局中は「今の盤面なら」の見込みとして同じ計算を使う。
-     items: {type,label,pts,holes}（表示・内訳・CPU評価で共通） */
+  /* 同種接続の種類: 宝石はその種類、レアは名前で決まる実効種類
+     （ピジョン/ルビー判定=ルビー、コーンフラワー=ブルー等）。 */
+  const gemKind = g => g && g.lv >= 2 ? (g.kind || null) : null;
+  /* レアのスーパー条件: 隣に主元素の自分の原石が何個あるか。
+     count>=2 でスーパー+5（見込み）、count==1 で「あと1個」。 */
+  function superStatus(s, hole){
+    const g = s.board[hole];
+    if (!g || g.lv !== 3) return null;
+    const els = elsOfGem(g);
+    const mainEl = g.mainEl && isEl(g.mainEl) ? g.mainEl
+      : (els ? mainElement(els, KIND_ELS[g.baseKind]) : null);
+    if (!mainEl) return null;
+    const nb = [...adj[hole]];
+    const count = nb.filter(n => {
+      const o = s.board[n];
+      return o && o.owner === g.owner && o.lv === 1 && o.el === mainEl;
+    }).length;
+    const emptyNb = nb.filter(n => !s.board[n]).length;
+    return {hole, owner:g.owner, mainEl, count, emptyNb,
+      isSuper:count >= 2, near:count === 1, name:g.name,
+      superName:superName(g)};
+  }
+  const superStatuses = s => s.board
+    .map((g,h) => g && g.lv === 3 ? superStatus(s,h) : null)
+    .filter(Boolean);
+  /* 最終盤面判定の加点。対局中は「今の盤面なら」の見込みとして同じ計算を使う
+     （スーパー+5見込みを含む）。items: {type,label,pts,holes}。
+     内訳用に rawPts/gemPts/rarePts と個数も返す。 */
   function scoreDetail(s,p){
     const items = [];
     const base = baseScore(s,p);
+    let rawPts = 0, gemPts = 0, rarePts = 0;
+    let rawCount = 0, gemCount = 0, rareCount = 0;
+    for (const g of s.board) {
+      if (!g || g.owner !== p) continue;
+      if (g.lv === 1) { rawPts += g.pts; rawCount++; }
+      else if (g.lv === 2) { gemPts += g.pts; gemCount++; }
+      else if (g.lv === 3) { rarePts += g.pts; rareCount++; }
+    }
     const add = (type,label,pts,holes) => items.push({type,label,pts,holes:holes.slice()});
     const center = s.board[6];
     if (center && center.owner === p && center.lv >= 2)
@@ -692,18 +805,10 @@ const L = (() => {
         add('pair','同種接続',4,[a,b]);
     }
     s.board.forEach((g,h) => {
-      if (!g || g.owner !== p || g.lv < 2) return;
-      const ownNb = [...adj[h]].filter(n => s.board[n] && s.board[n].owner === p);
-      const raw = el => ownNb.filter(n => s.board[n].lv === 1 && s.board[n].el === el).length;
-      const kind = gemKind(g);
-      if (kind === 'ruby' && raw('Cr') >= 2)
-        add('title','ピジョン・ブラッド',6,[h]);
-      else if (kind === 'blue' && raw('Ti') >= 1)
-        add('title','コーンフラワーブルー',5,[h]);
-      else if (kind === 'pink' && raw('Cr') >= 2)
-        add('title','ルビー判定',4,[h]);
-      if (g.lv === 3 && ownNb.length >= 3 && (kind === 'ruby' || kind === 'blue'))
-        add('star', kind === 'ruby' ? 'スタールビー' : 'スターサファイア',6,[h]);
+      if (!g || g.owner !== p || g.lv !== 3) return;
+      const st = superStatus(s,h);
+      if (st && st.isSuper)
+        add('super','スーパーレア（' + st.superName + '）',SUPER_PTS,[h]);
     });
     const isOwnHi = h => {
       const g = s.board[h];
@@ -714,18 +819,19 @@ const L = (() => {
     for (const tri of TRIANGLES)
       if (tri.every(isOwnHi)) add('triangle','幻の大技・三角',6,tri);
     const bonus = items.reduce((a,i) => a + i.pts, 0);
-    return {base, bonus, total:base + bonus, items};
+    return {base, bonus, total:base + bonus, items,
+      rawPts, gemPts, rarePts, rawCount, gemCount, rareCount};
   }
   function score(s,p){ return scoreDetail(s,p).total; }
-  /* 置いた穴を含む、自分の宝石だけの三角形のうち配合できるもの。
-     Lv2が2個以上、またはLv3を含む三角形は配合不可。 */
+  /* 置いた穴を含む、自分の石だけの小三角形のうち配合できるもの。
+     原石3個=宝石化、宝石1個+原石2個=レア化。それ以外
+     （宝石2個+原石、レアを含む等）は配合不可で三角形はそのまま残る。 */
   function candidates(s, hole, p){
     return TRIS_OF[hole].filter(t => {
       const gs = t.map(h => s.board[h]);
       if (gs.some(g => !g || g.owner !== p)) return false;
-      const lv2 = gs.filter(g => g.lv === 2).length;
-      const lv3 = gs.filter(g => g.lv === 3).length;
-      return lv3 === 0 && lv2 <= 1;
+      const tiers = gs.map(g => g.lv).sort().join(',');
+      return tiers === '1,1,1' || tiers === '1,1,2';
     });
   }
   /* 配置のみ（配合は未解決）。候補三角形を返す。 */
@@ -742,31 +848,47 @@ const L = (() => {
     s.moves++;
     return candidates(s, hole, p);
   }
-  /* 選んだ三角形で配合を解決。結果情報を返す。 */
+  /* 選んだ三角形で配合を解決。結果情報を返す。
+     宝石化: 今置いた場所に宝石5点。レア化: 元の宝石の場所にレア10点が残り、
+     原石2個（置いた石を含む）が吸収される。 */
   function resolveFusion(s, p, hole, tri){
     if (!Array.isArray(tri) || tri.length !== 3 || !tri.includes(hole) ||
         new Set(tri).size !== 3 ||
         !tri.every(h => Number.isInteger(h) && h >= 0 && h <= 12)) return null;
+    if (!TRIANGLES.some(t => t.join() === tri.slice().sort((a,b)=>a-b).join()))
+      return null;
     const gs = tri.map(h => s.board[h]);
-    if (gs.some(g => !g || g.owner !== p || g.lv === 3) ||
-        gs.filter(g => g.lv === 2).length > 1) return null;
-    const lv2Idx = gs.findIndex(g => g.lv === 2);
+    if (gs.some(g => !g || g.owner !== p)) return null;
+    const tiers = gs.map(g => g.lv).sort().join(',');
+    if (tiers !== '1,1,1' && tiers !== '1,1,2') return null;
     let survivor, info;
-    if (lv2Idx >= 0) {
-      survivor = tri[lv2Idx];
-      const base = gs[lv2Idx];
-      s.board[survivor] = {owner:p, lv:3, kind:'star', name:'大結晶',
-        pts:STAR.pts, color:base.color, color2:base.color2 || null,
-        baseKind:base.kind, baseName:base.name};
-      info = {lv:3, name:s.board[survivor].name, pts:STAR.pts, survivor};
+    if (tiers === '1,1,2') {
+      const gemIdx = gs.findIndex(g => g.lv === 2);
+      survivor = tri[gemIdx];
+      const base = gs[gemIdx];
+      const baseEls = elsOfGem(base);
+      const added = gs.filter(g => g.lv === 1).map(g => g.el);
+      if (!baseEls || baseEls.length !== 3 || added.length !== 2 ||
+          !baseEls.every(isEl) || !added.every(isEl)) return null;
+      const els = [...baseEls, ...added].sort();
+      const r = rareInfo(base.kind, els);
+      const mainEl = mainElement(els, baseEls);
+      s.board[survivor] = {owner:p, lv:3, kind:r.kind, rareType:r.rareType,
+        name:r.name, pts:RARE_PTS, color:r.color, color2:r.color2,
+        baseKind:base.kind, baseName:base.name, els, mainEl};
+      info = {lv:3, rare:true, name:r.name, pts:RARE_PTS, survivor,
+        kind:r.kind, rareType:r.rareType, els:els.slice(), mainEl,
+        baseKind:base.kind, baseName:base.name,
+        superName:superName(s.board[survivor])};
     } else {
       const key = gs.map(g => g.el).sort().join(',');
       const f = FUSION[key];
       if (!f) return null;
-      survivor = hole;   /* 今置いた宝石がLv2になる */
-      s.board[survivor] = {owner:p, lv:2, kind:f.kind, name:f.name, pts:f.pts,
-        color:f.color, color2:f.color2 || null};
-      info = {lv:2, name:f.name, pts:f.pts, survivor, kind:f.kind};
+      survivor = hole;   /* 今置いた場所に宝石が生まれる */
+      s.board[survivor] = {owner:p, lv:2, kind:f.kind, name:f.name, pts:GEM_PTS,
+        color:f.color, color2:f.color2 || null, els:key.split(',')};
+      info = {lv:2, rare:false, name:f.name, pts:GEM_PTS, survivor,
+        kind:f.kind, els:key.split(',')};
     }
     info.removed = tri.filter(h => h !== survivor);
     info.tri = tri.slice();
@@ -806,7 +928,9 @@ const L = (() => {
     if (cands === null) return null;
     let fusion = null;
     if (cands.length) {
-      const chosen = Array.isArray(tri) && cands.some(t => t.join() === tri.join()) ? tri : cands[0];
+      const triKey = Array.isArray(tri)
+        ? tri.slice().sort((a,b) => a - b).join() : null;
+      const chosen = cands.find(t => t.join() === triKey) || cands[0];
       fusion = resolveFusion(s, p, hole, chosen);
     }
     const adv = advance(s, rng);
@@ -815,7 +939,8 @@ const L = (() => {
 
   /* ===== CPU ===== */
   function bonusPotential(s, p){
-    /* 加点・称号への布石。evaluateで相手分を引くため、相手の狙いを塞ぐ手も評価される。
+    /* スーパー・中央・同種接続・幻の大技への布石。evaluateで相手分を引くため、
+       相手のスーパー条件の隣を埋めて止める手・相手の布石を潰す手も評価される。
        すでに付いている加点はscore側で数えるので、ここでは未達成の近さだけを見る。 */
     let v = 0;
     const center = s.board[6];
@@ -825,24 +950,26 @@ const L = (() => {
       const nb = [...adj[h]];
       const ownNb = nb.filter(n => s.board[n] && s.board[n].owner === p);
       const emptyNb = nb.filter(n => !s.board[n]).length;
-      const raw = el => ownNb.filter(n => s.board[n].lv === 1 && s.board[n].el === el).length;
+      if (g.lv === 3) {
+        const st = superStatus(s,h);
+        if (st && !st.isSuper) {
+          if (st.count === 1) v += emptyNb ? 3.6 : 0.2;
+          else if (emptyNb >= 2) v += 1.3;
+          else if (emptyNb === 1) v += 0.4;
+        }
+      }
+      /* 同種接続の芽: まだ同種ペアでない宝石以上 */
       const kind = gemKind(g);
-      if (kind === 'ruby' && raw('Cr') < 2)
-        v += raw('Cr') === 1 ? (emptyNb ? 3.4 : 0.4) : (emptyNb >= 2 ? 1.0 : 0);
-      else if (kind === 'blue' && raw('Ti') === 0 && emptyNb) v += 2.2;
-      else if (kind === 'pink' && raw('Cr') < 2)
-        v += raw('Cr') === 1 ? (emptyNb ? 2.6 : 0.3) : (emptyNb >= 2 ? 0.7 : 0);
-      if (g.lv === 3 && (kind === 'ruby' || kind === 'blue') && ownNb.length < 3)
-        v += ownNb.length === 2 ? (emptyNb ? 3.2 : 0.3) : ownNb.length * 0.7;
-      /* 同種接続の芽: 隣に自分の原石/空きがあるLv2以上 */
       const hasPair = nb.some(n => {
         const o = s.board[n];
         return o && o.owner === p && o.lv >= 2 && gemKind(o) === kind;
       });
       if (!hasPair) {
-        if (ownNb.some(n => s.board[n].lv === 1)) v += 0.45;
-        else if (emptyNb) v += 0.18;
+        /* 隣の自分の原石が宝石化すれば同種になりうる／空きがあれば狙える */
+        if (ownNb.some(n => s.board[n].lv === 1)) v += 0.5;
+        else if (emptyNb) v += 0.2;
       }
+      if (h !== 6 && nb.includes(6) && !center) v += 0.15;
     });
     /* 幻の大技の芽（直線・三角とも。重なりは上限で抑える） */
     let formation = 0;
@@ -858,7 +985,8 @@ const L = (() => {
     return v + Math.min(6, formation);
   }
   function potential(s, p){
-    /* 三角形の布石評価: 自分2+空き1（配合リーチ）/ 自分1+空き2 / 相手リーチ阻止 */
+    /* 三角形の布石評価: 宝石化/レア化リーチ、自分1+空き2、相手リーチ阻止。
+       レア化リーチ（宝石+原石+空き）を宝石化リーチより高く見る。 */
     let v = 0;
     for (const t of TRIANGLES) {
       const gs = t.map(h => s.board[h]);
@@ -866,17 +994,28 @@ const L = (() => {
       const opp = gs.filter(g => g && g.owner !== p);
       const empty = gs.filter(g => !g).length;
       if (opp.length === 0) {
-        if (mine.length === 2 && empty === 1 &&
-            mine.filter(g => g.lv >= 2).length <= 1) v += 1.6;
-        else if (mine.length === 1 && empty === 2) v += 0.22;
-      } else if (mine.length === 0 && opp.length === 2 && empty === 1) v -= 0.9;
+        if (mine.length === 2 && empty === 1) {
+          const tiers = mine.map(g => g.lv).sort().join(',');
+          if (tiers === '1,2') v += 3.0;          /* レア化リーチ */
+          else if (tiers === '1,1') v += 1.7;     /* 宝石化リーチ */
+          else if (tiers === '2,2') v += 0.3;     /* 配合不可だが大技の芽 */
+        } else if (mine.length === 1 && empty === 2) {
+          v += mine[0].lv === 2 ? 0.55 : mine[0].lv === 3 ? 0.25 : 0.22;
+        }
+      } else if (mine.length === 0 && opp.length === 2 && empty === 1) {
+        const tiers = opp.map(g => g.lv).sort().join(',');
+        if (tiers === '1,2') v -= 1.8;            /* 相手レア化を止めたい */
+        else if (tiers === '1,1') v -= 1.0;
+      }
     }
     if (s.board[6] && s.board[6].owner === p) v += 0.5;   /* 中央 */
     return v + bonusPotential(s,p);
   }
   /* その色を手持ちに残したときの布石価値（次ラウンド以降に効く分）。
-     配合リーチの材料になる色、称号の周りに置きたい色を高く見る。 */
+     配合リーチの材料になる色、スーパー条件の主元素を高く見る。 */
   function handSetupValue(s, p, el){
+    /* その色を手持ちに残したときの布石価値（次ラウンド以降に効く分）。
+       レア化の材料、スーパー条件の主元素、宝石化の材料を高く見る。 */
     let v = 0;
     for (const t of TRIANGLES) {
       const gs = t.map(h => s.board[h]);
@@ -884,25 +1023,30 @@ const L = (() => {
       const opp = gs.filter(g => g && g.owner !== p);
       const empty = gs.filter(g => !g).length;
       if (opp.length) continue;
-      if (mine.length === 2 && empty === 1 &&
-          mine.filter(g => g.lv >= 2).length <= 1) {
-        if (mine.some(g => g.lv === 2)) v += 4.5;
-        else {
-          const key = [...mine.map(g => g.el), el].sort().join(',');
-          v += (FUSION[key] ? FUSION[key].pts : 4) * 0.55;
-        }
-      } else if (mine.length === 1 && empty === 2) v += 0.22;
+      if (mine.length === 2 && empty === 1) {
+        const tiers = mine.map(g => g.lv).sort().join(',');
+        if (tiers === '1,2') v += 5.0;            /* レア化の最後の1個 */
+        else if (tiers === '1,1') v += 2.8;       /* 宝石化の最後の1個（一律5点） */
+      } else if (mine.length === 1 && empty === 2) {
+        v += mine[0].lv === 2 ? 0.6 : 0.22;
+      }
     }
     s.board.forEach((g,h) => {
-      if (!g || g.owner !== p || g.lv < 2) return;
-      const kind = gemKind(g);
-      const need = (kind === 'ruby' || kind === 'pink') ? 'Cr'
-        : kind === 'blue' ? 'Ti' : null;
-      if (need !== el) return;
+      if (!g || g.owner !== p) return;
       const nb = [...adj[h]];
-      if (nb.some(n => !s.board[n])) v += 2.0;
+      const emptyNb = nb.some(n => !s.board[n]);
+      if (!emptyNb) return;
+      if (g.lv === 3) {
+        const st = superStatus(s,h);
+        if (st && !st.isSuper && st.mainEl === el)
+          v += st.count === 1 ? 4.2 : 1.8;        /* スーパー条件の主元素 */
+      } else if (g.lv === 2 && h === 6) {
+        v += 0.3;
+      }
     });
-    return Math.min(9, v);
+    /* 中央が空いていればどの色でも中央布石になる */
+    if (!s.board[6]) v += 0.35;
+    return Math.min(10, v);
   }
   function handValue(s, p){
     /* 持ち越しの選択肢: 色の散り＋残る石の布石価値（重複は割り引く） */
@@ -1036,10 +1180,14 @@ const L = (() => {
     return scored[0].m;
   }
 
-  return {HOLES, EDGES, TRIANGLES, TRIS_OF, LINES, ELEMENTS, FUSION, STAR, EL_COLOR, EL_NAME,
+  return {HOLES, EDGES, TRIANGLES, TRIS_OF, LINES, ELEMENTS, FUSION,
+    GEM_PTS, RARE_PTS, SUPER_PTS, KIND_ELS, KIND_INFO, RARE_NAME, SUPER_NAME,
+    EL_COLOR, EL_NAME,
     isEl, validOffer, validInit, randomEl, randomOffer, randomInit,
     newGame, roundStarter, thirdEl, resolveDraft, applyDraft,
-    clone, emptyHoles, baseScore, scoreDetail, score, candidates, place, resolveFusion,
+    clone, emptyHoles, baseScore, gemKind, elCounts, mainElement, rareInfo,
+    superName, elsOfGem, superStatus, superStatuses,
+    scoreDetail, score, candidates, place, resolveFusion,
     advance, applyMove, bonusPotential, handSetupValue, handValue, evaluate, allMoves, cpuMove,
     colorValue, cpuDraftPick};
 })();
@@ -1103,9 +1251,13 @@ const GEM_LOOK = {
   green:       {deep:'#04402E', base:'#10B981', light:'#A9F5D8', glow:'16,185,129'},
   colorchange: {deep:'#05303C', base:'#0E9594', light:'#9FF2E8', glow:'40,200,195',
                 alt:{deep:'#20084A', base:'#6D28D9', light:'#D8CCFF'}},
+  pigeon:      {deep:'#2A0008', base:'#8E0E2E', light:'#FF7A96', glow:'190,20,60'},
+  cornflower:  {deep:'#274B73', base:'#7FA8D9', light:'#EAF3FF', glow:'140,180,235'},
 };
 function gemLook(gem){
-  const key = gem.lv === 1 ? gem.el : (gem.baseKind || gem.kind);
+  const key = gem.lv === 1 ? gem.el
+    : (gem.rareType === 'pigeon' || gem.rareType === 'cornflower'
+        ? gem.rareType : (gem.kind || gem.baseKind));
   if (GEM_LOOK[key]) return GEM_LOOK[key];
   const base = gem.color || '#B6AFD6';
   return {deep:shade(base, 0.45), base, light:shade(base, 1.55), glow:'190,200,255'};
@@ -1136,9 +1288,9 @@ let gemUid = 0;
    opts: {label:false, spin:false（回転・きらめきなし）, spark:false}
    段階の形の差（実寸でも一目で分かること）:
    - Lv1 原石: 不揃いな多角形シルエット＋大きな面＋マットな質感・内包物。星型ハイライトなし。
-   - Lv2 ブリリアント: 円いガードル＋平らなテーブル面＋強い明暗のクラウン面。
+   - 宝石 ブリリアント: 円いガードル＋平らなテーブル面＋強い明暗のクラウン面。
      テーブル越しにパビリオンの反射（カイト面・暗い芯）が透ける。
-   - Lv3 カボション: 滑らかなドーム＋光源側へ寄った6条スター。
+   - レア カボション: 滑らかなドーム＋光源側へ寄った6条スター。
    回転するのは面だけ。光源固定の照り返し・スペキュラ・縁・バッジは回転外。
    回転が目に見えるよう、面の模様は回転対称にしない（白く光る面と暗い面を1つずつ仕込む）。 */
 function gemSVG(gem, cx, cy, r, opts){
@@ -1149,7 +1301,7 @@ function gemSVG(gem, cx, cy, r, opts){
   const rimOpp = gem.owner === 0 ? '#14102E' : '#FAF8F3';
   const done = gem.lv >= 2;                       /* 完成宝石 */
   const spin = done && opts.spin !== false;
-  const keyStr = String(gem.lv === 1 ? gem.el : (gem.baseKind || gem.kind || ''));
+  const keyStr = String(gem.lv === 1 ? gem.el : (gem.rareType || gem.kind || gem.baseKind || ''));
   let seed = 0;
   for (let i = 0; i < keyStr.length; i++) seed += keyStr.charCodeAt(i) * (i + 3);
   const rnd = k => { const x = Math.sin(k * 127.1 + seed * 31.7) * 43758.5453;
@@ -1175,7 +1327,7 @@ function gemSVG(gem, cx, cy, r, opts){
        '" stroke="' + rimOpp + '" stroke-width="' + Math.max(1.1, r * 0.045).toFixed(1) + '"/>';
   /* ===== ここから回転する面（完成宝石のみ） ===== */
   const rotOff = -(((Math.round(cx) + Math.round(cy)) % GEM_BARS_PER_REV) * GEM_BAR_PERIOD_S);
-  let spinOpen = spin && gem.lv !== 3;   /* Lv3はドームを描いてから星条だけ回す */
+  let spinOpen = spin && gem.lv !== 3;   /* レアはドームを描いてから星条だけ回す */
   if (spinOpen) s += '<g class="gem-rot" style="--rot-off:' + rotOff.toFixed(3) + 's">';
   let clipId = null;   /* 光源固定の照り返しを宝石の形に切り抜くためのクリップ */
   if (gem.lv === 3) {
@@ -1292,7 +1444,7 @@ function gemSVG(gem, cx, cy, r, opts){
     s += poly(outer, 'none', ' stroke="' + shade(look.deep, 0.7) +
       '" stroke-width="' + Math.max(0.9, r * 0.035).toFixed(1) + '" stroke-opacity=".7"');
   } else {
-    /* Lv2 ブリリアント: ガードル＋クラウン面＋平らなテーブル。
+    /* 宝石 ブリリアント: ガードル＋クラウン面＋平らなテーブル。
        カラーチェンジは面の角度でティール⇄紫へ移る */
     const n = 12;
     const rot = -Math.PI / 2 + 0.13;
@@ -1496,7 +1648,8 @@ function bonusBadge(x,y,pts){
     '<text x="' + x + '" y="' + (y+4.5) + '" text-anchor="middle" font-size="12.5" ' +
     'font-weight="800" fill="#FFE9B8">+' + pts + '</text></g>';
 }
-/* view: {board, glowTris:[], candTris:[], bonusItems:[], hintHoles:bool, hidden:Set, popHole} */
+/* view: {board, glowTris, candTris, bonusItems, superNear:[{hole,mainEl}],
+   hintHoles:bool, hidden:Set, popHole} */
 function renderBoard(svgEl, view){
   let s = boardBaseSVG();
   /* 加点の形（同種接続・幻の大技）は宝石の下に金の光線で（filterなしの二重線） */
@@ -1537,9 +1690,9 @@ function renderBoard(svgEl, view){
      同じ宝石に重なる単独加点は合計して1つのバッジにする） */
   const singleBonus = new Map();
   for (const item of (view.bonusItems || []))
-    if (item.holes.length === 1)
+    if (item.holes.length === 1 && item.type !== 'super')
       singleBonus.set(item.holes[0], (singleBonus.get(item.holes[0]) || 0) + item.pts);
-  const singleBadgeXY = [];
+  const singleBadgeXY = [];   /* 形バッジが避ける既存バッジ位置（単独・スーパー・あと1） */
   for (const [hole, pts] of singleBonus) {
     const [x,y] = HOLE_XY[hole];
     singleBadgeXY.push([x - 27, y - 27]);
@@ -1548,6 +1701,32 @@ function renderBoard(svgEl, view){
     s += '<circle cx="' + x + '" cy="' + y + '" r="36" fill="none" stroke="#FFC93C" ' +
          'stroke-width="2.6" style="pointer-events:none"/>';
     s += bonusBadge(x - 27, y - 27, pts);
+  }
+  /* スーパーレア見込み: 金の二重輪＋右上「+5」バッジ（中央の核と混ざらない位置） */
+  for (const item of (view.bonusItems || [])) {
+    if (item.type !== 'super') continue;
+    const [x,y] = HOLE_XY[item.holes[0]];
+    s += '<circle cx="' + x + '" cy="' + y + '" r="38.5" fill="none" ' +
+         'stroke="rgba(255,217,112,.55)" stroke-width="2" stroke-dasharray="4 5" ' +
+         'style="pointer-events:none"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="35" fill="none" ' +
+         'stroke="#FFD970" stroke-width="3.2" style="pointer-events:none"/>';
+    singleBadgeXY.push([Math.min(378, x + 28), Math.max(22, y - 28)]);
+    s += bonusBadge(Math.min(378, x + 28), Math.max(22, y - 28), item.pts);
+  }
+  /* スーパーまであと1個: 光る破線輪＋「主元素あと1」ピル（相手が止めに行ける表示） */
+  for (const st of (view.superNear || [])) {
+    const [x,y] = HOLE_XY[st.hole];
+    s += '<circle class="cand-pulse" cx="' + x + '" cy="' + y + '" r="37" fill="none" ' +
+         'stroke="#FFE9B8" stroke-width="3" stroke-dasharray="7 6" ' +
+         'style="pointer-events:none"/>';
+    const px = Math.max(30, Math.min(370, x)), py = Math.min(386, y + 43);
+    singleBadgeXY.push([px, py]);
+    s += '<g style="pointer-events:none">' +
+      '<rect x="' + (px - 29) + '" y="' + (py - 10) + '" width="58" height="20" rx="10" ' +
+      'fill="#171233" stroke="#FFC93C" stroke-width="2"/>' +
+      '<text x="' + px + '" y="' + (py + 4.5) + '" text-anchor="middle" font-size="12" ' +
+      'font-weight="800" fill="#FFE9B8">' + st.mainEl + ' あと1</text></g>';
   }
   /* 形バッジは単独バッジ・宝石中心と重ならない候補位置を選ぶ */
   const shapeBadgeXY = [];
@@ -1605,14 +1784,14 @@ function renderBoard(svgEl, view){
 // 使い方:
 //   const se = createCorundumSE(audioCtx);   // 最初のタップ後に生成/resume
 //   se.select('Cr'); se.place('Ti', 1);      // player: 0=左寄り / 1=右寄り
-//   se.fusion(7);                            // 4〜7点。8点/12点もこれで可
-//   se.fusion(8);  // カラーチェンジ（特別）
-//   se.fusion(12); // スター（特別）
+//   se.fusion(5);                            // 宝石化（一律5点）
+//   se.fusion(5, 'colorchange');             // カラーチェンジ宝石（特別）
+//   se.fusion(10);                           // レア化（特別）
 //   se.error(); se.win(); se.lose(); se.draw();
 //   se.setMuted(true);
 //
 // 音色方針: BGMと同じクリスタルベル（基音＋弱く短い倍音、低域フィルタ）。
-// 派手な山場（8点/12点）でも高音は小さく・立ち上がりは丸く、耳に刺さらない。
+// 派手な山場（レア化）でも高音は小さく・立ち上がりは丸く、耳に刺さらない。
 
 const mf = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -1823,15 +2002,15 @@ function createCorundumSE(ctx, { masterVolume = 0.9 } = {}) {
       softTone(55, { at: 0.11, dur: 0.22, vol: 0.10 });       // G3 196Hz
     },
 
-    // 配合。points で音程と豪華さが上がる。8=カラーチェンジ、12=スター。
+    // 配合。宝石5点／レア10点。kind='colorchange' の宝石は特別音。
     // アニメ同期目安: 吸収 0〜0.35s → 色が決まる瞬間 0.30s に上昇音開始。
-    fusion(points) {
-      absorbWhoosh(0, points >= 8 ? 0.06 : 0.045);
-      if (points >= 12) return api.star();
-      if (points === 8) return api.colorChange();
-      // 4点=3音、5点=4音、6点=5音、7点=6音（Dペンタトニック上昇）
+    fusion(points, kind) {
+      absorbWhoosh(0, points >= 10 ? 0.06 : 0.045);
+      if (points >= 10) return api.star();
+      if (kind === 'colorchange') return api.colorChange();
+      // 宝石化=4音（Dペンタトニック上昇）
       const scale = [74, 78, 81, 83, 86, 88]; // D5 F#5 A5 B5 D6 E6
-      const count = Math.max(3, Math.min(6, points - 1));
+      const count = 4;
       const step = 0.085;
       for (let i = 0; i < count; i++) {
         bell(scale[i], { at: 0.30 + i * step, dur: 0.95,
@@ -1839,11 +2018,10 @@ function createCorundumSE(ctx, { masterVolume = 0.9 } = {}) {
                          pan: -0.35 + (0.7 * i) / Math.max(1, count - 1) });
       }
       const land = 0.30 + count * step + 0.04;
-      chordBloom(land, 0.055 + (points - 4) * 0.012, 1.3);
-      if (points >= 7) bell(93, { at: land, dur: 1.4, vol: 0.035, pan: 0.4, attack: 0.06 });
+      chordBloom(land, 0.07, 1.3);
     },
 
-    // 8点カラーチェンジ: 3元素の音が滑って入れ替わり（色が変わる）、
+    // カラーチェンジ宝石: 3元素の音が滑って入れ替わり（色が変わる）、
     // 虹のアルペジオが左右へ流れる。BGMダッキング推奨（se-spec.md参照）。
     colorChange() {
       // Cr F#5→A5 / Fe A5→D6 / Ti D6→F#6（0.45秒かけて滑る）
@@ -1860,7 +2038,7 @@ function createCorundumSE(ctx, { masterVolume = 0.9 } = {}) {
       bell(93, { at: 1.52, dur: 1.6, vol: 0.032, pan: 0.45, attack: 0.08 });  // A6
     },
 
-    // 12点スター: 低い鐘＋Dmaj9が開き、星屑が駆け上がる。最上位の山場。
+    // レア化: 低い鐘＋Dmaj9が開き、星屑が駆け上がる。最上位の山場。
     star() {
       softTone(50, { at: 0.28, dur: 1.9, vol: 0.16, type: 'sine', cutoff: 600 }); // D3
       bell(62, { at: 0.28, dur: 2.2, vol: 0.13, wet: 0.8 });                       // D4
@@ -2031,7 +2209,7 @@ const AudioSys = (() => {
     duckFactor = 0.55; applyVolumes();
     clearTimeout(duckTimer);
     duckTimer = setTimeout(() => { duckFactor = 1; applyVolumes(); },
-                           points >= 12 ? 1800 : 1200);
+                           points >= 10 ? 1800 : 1200);
   }
   function seCall(name, ...args){
     if (!seOn || !se || !ctx || ctx.state !== 'running') return;
@@ -2163,6 +2341,7 @@ let draftResendTimer = null;
 function show(id){
   for (const s of ['gate','menu','online','game'])
     $(s).classList.toggle('hidden', s !== id);
+  if (id !== 'game') $('resultPanel').classList.add('hidden');
 }
 function isHumanTurn(){
   if (!state || state.over || state.phase !== 'place') return false;
@@ -2192,6 +2371,11 @@ function bonusItemsFor(board){
   return [0,1].flatMap(p =>
     L.scoreDetail(tmp,p).items.filter(i => i.holes.length));
 }
+/* スーパーまであと1個のレア（主元素の自分の原石が隣に1個） */
+function superNearFor(board){
+  const tmp = {board};
+  return L.superStatuses(tmp).filter(st => st.near);
+}
 
 function render(){
   if (!state) return;
@@ -2201,7 +2385,7 @@ function render(){
     $('pts' + p).textContent = d.total;
     $('hand' + p).innerHTML = handMinis(p, 22);
     const bb = $('bonus' + p);
-    bb.textContent = d.bonus ? '加点+' + d.bonus : '';
+    bb.textContent = d.bonus ? '+' + d.bonus : '';   /* 加点見込み（名前が消えないよう短く） */
     bb.classList.toggle('hidden', !d.bonus);
     $('chip' + p).classList.toggle('turn',
       !state.over && (state.phase === 'draft' || state.turn === p));
@@ -2210,6 +2394,7 @@ function render(){
   renderBoard($('board'), {
     board,
     bonusItems: bonusItemsFor(board),
+    superNear: superNearFor(board),
     glowTris: pendingChoice ? pendingChoice.cands : (glowTri ? [glowTri] : []),
     candTris: pendingChoice ? pendingChoice.cands : [],
     hintHoles: isHumanTurn() && !busy && !pendingChoice,
@@ -2478,17 +2663,21 @@ async function animateMove(pre, player, el, hole, fusion, gen){
   placedBoard[hole] = {owner:player, lv:1, el, pts:1, color:L.EL_COLOR[el]};
   renderBoard($('board'), {board: placedBoard, popHole: hole,
     bonusItems: bonusItemsFor(placedBoard),
+    superNear: superNearFor(placedBoard),
     glowTris: fusion ? [fusion.tri] : []});
   AudioSys.se('place', el, player);
   if (!fusion) { await sleep(340); return; }
   await sleep(400);
   if (gen !== matchGen) return;
-  /* 吸い込み: 他の2個が生存者へ */
-  AudioSys.se('fusion', fusion.pts);
-  if (fusion.pts >= 8) AudioSys.duck(fusion.pts);
+  /* 吸い込み: 他の2個が生存者へ。レア化は原石2個（置いた石含む）が
+     元の宝石へ吸い込まれる様子を長く・強く見せる（渦巻き＋収束リング）。 */
+  const rare = fusion.lv === 3;
+  AudioSys.se('fusion', fusion.pts, fusion.kind);
+  if (rare || fusion.kind === 'colorchange') AudioSys.duck(fusion.pts);
   const hidden = new Set(fusion.removed);
   renderBoard($('board'), {board: placedBoard, hidden, glowTris:[fusion.tri],
-    bonusItems: bonusItemsFor(placedBoard)});
+    bonusItems: bonusItemsFor(placedBoard),
+    superNear: superNearFor(placedBoard)});
   const layer = $('board').querySelector('#animLayer');
   const [tx, ty] = HOLE_XY[fusion.survivor];
   const ghosts = fusion.removed.map((h,i) => {
@@ -2497,17 +2686,38 @@ async function animateMove(pre, player, el, hole, fusion, gen){
     layer.appendChild(g);
     return {g, from: HOLE_XY[h]};
   });
-  const t0 = performance.now(), DUR = 340;
+  let ring = null;
+  if (rare) {
+    ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ring.setAttribute('cx', tx); ring.setAttribute('cy', ty);
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', '#FFD970');
+    ring.setAttribute('style', 'pointer-events:none');
+    layer.appendChild(ring);
+  }
+  const t0 = performance.now(), DUR = rare ? 680 : 340;
   await new Promise(res => {
     const step = now => {
       const t = Math.min(1, (now - t0) / DUR);
       const e = t * t * (3 - 2 * t);
-      for (const {g, from} of ghosts) {
-        const x = from[0] + (tx - from[0]) * e;
-        const y = from[1] + (ty - from[1]) * e;
-        const sc = 1 - 0.75 * e;
+      ghosts.forEach(({g, from}, i) => {
+        let x = from[0] + (tx - from[0]) * e;
+        let y = from[1] + (ty - from[1]) * e;
+        if (rare) {
+          /* 渦巻きながら吸い込まれる（2個が逆回転） */
+          const swirl = Math.sin(e * Math.PI) * 16 * (i === 0 ? 1 : -1);
+          const dx = tx - from[0], dy = ty - from[1];
+          const len = Math.hypot(dx, dy) || 1;
+          x += -dy / len * swirl; y += dx / len * swirl;
+        }
+        const sc = 1 - (rare ? 0.88 : 0.75) * e;
         g.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + sc + ')');
-        g.setAttribute('opacity', String(1 - 0.35 * e));
+        g.setAttribute('opacity', String(1 - (rare ? 0.55 : 0.35) * e));
+      });
+      if (ring) {
+        ring.setAttribute('r', String(64 - 30 * e));
+        ring.setAttribute('stroke-width', String(2 + 3.5 * e));
+        ring.setAttribute('opacity', String(0.25 + 0.75 * e));
       }
       if (t < 1 && gen === matchGen) requestAnimationFrame(step); else res();
     };
@@ -2517,12 +2727,18 @@ async function animateMove(pre, player, el, hole, fusion, gen){
   /* 色が決まる瞬間 */
   glowTri = fusion.tri;
   renderBoard($('board'), {board: state.board, glowTris:[fusion.tri], popHole: fusion.survivor,
-    bonusItems: bonusItemsFor(state.board)});
+    bonusItems: bonusItemsFor(state.board),
+    superNear: superNearFor(state.board)});
   const banner = $('fusionBanner');
-  banner.innerHTML = fusion.name + '<small>' + fusion.pts + '点！</small>';
+  banner.innerHTML = (rare ? '✨ レア化！' : '') +
+    '<span class="fb-name">' + fusion.name + '</span>' +
+    '<small>' + fusion.pts + '点！' +
+    (rare ? '（原石2個を吸収・主元素 ' + (fusion.mainEl || '') + '）' : '') + '</small>';
   banner.classList.add('show');
-  msg(names[player] + '：' + fusion.name + ' ' + fusion.pts + '点！');
-  await sleep(950);
+  /* 名前はバナーで大きく見せる。msgは1行に収め、盤の位置をずらさない */
+  msg(names[player] + '：' + (rare ? 'レア化！ ' + fusion.pts + '点！'
+      : fusion.name + ' ' + fusion.pts + '点！'));
+  await sleep(rare ? 1250 : 950);
   banner.classList.remove('show');
   glowTri = null;
 }
@@ -2561,7 +2777,8 @@ async function scheduleCpu(){
   const gen = matchGen;
   busy = true; render();
   await sleep(620);
-  if (gen !== matchGen || !state || state.over || state.phase !== 'place' ||
+  if (gen !== matchGen) return;   /* 旧局のタイマーで新局のbusyを消さない */
+  if (!state || state.over || state.phase !== 'place' ||
       state.turn !== cpuPlayer) { busy = false; return; }
   const m = L.cpuMove(state, cpuPlayer, cpuLevel);
   busy = false;
@@ -2588,19 +2805,32 @@ function endMatch(){
     names[0] + ' ' + a + '点　対　' + names[1] + ' ' + b + '点' +
     (tie ? '\n同点は後手の勝ち' : '');
   $('resultDetail').innerHTML = details.map((d,p) => {
-    const grouped = new Map();
-    for (const item of d.items) {
-      const cur = grouped.get(item.label) || {pts:0, count:0};
-      cur.pts += item.pts; cur.count++;
-      grouped.set(item.label, cur);
-    }
-    const lines = [...grouped.entries()]
-      .map(([label,g]) =>
-        '<div class="result-line"><span>' + label +
-        (g.count > 1 ? ' ×' + g.count : '') + '</span><b>+' + g.pts + '</b></div>')
-      .join('');
-    return '<div class="result-col"><h3>' + names[p] + '</h3>' +
-      '<div class="result-line"><span>宝石</span><b>' + d.base + '</b></div>' + lines +
+    const sum = type => d.items.filter(i => i.type === type)
+      .reduce((a,i) => ({pts:a.pts + i.pts, count:a.count + 1}), {pts:0, count:0});
+    const superNames = d.items.filter(i => i.type === 'super')
+      .map(i => i.label.replace(/^スーパーレア（|）$/g, ''));
+    const rows = [];
+    const row = (label, pts, plus) => {
+      if (pts) rows.push('<div class="result-line"><span>' + label +
+        '</span><b>' + (plus ? '+' : '') + pts + '</b></div>');
+    };
+    row('原石' + (d.rawCount > 1 ? ' ×' + d.rawCount : ''), d.rawPts);
+    row('宝石' + (d.gemCount > 1 ? ' ×' + d.gemCount : ''), d.gemPts);
+    row('レア' + (d.rareCount > 1 ? ' ×' + d.rareCount : ''), d.rarePts);
+    const sup = sum('super');
+    row('スーパーレア', sup.pts, true);
+    if (superNames.length)
+      rows.push('<div class="result-line result-sub"><span>' +
+        (sup.count > 1 ? '×' + sup.count + ' ' : '') +
+        superNames.join('・') + '</span></div>');
+    row('中央の核', sum('center').pts, true);
+    const pair = sum('pair');
+    row('同種接続' + (pair.count > 1 ? ' ×' + pair.count : ''), pair.pts, true);
+    const phantom = {pts:sum('line').pts + sum('triangle').pts,
+      count:sum('line').count + sum('triangle').count};
+    row('幻の大技' + (phantom.count > 1 ? ' ×' + phantom.count : ''),
+        phantom.pts, true);
+    return '<div class="result-col"><h3>' + names[p] + '</h3>' + rows.join('') +
       '<div class="result-line result-total"><span>合計</span><b>' + d.total + '点</b></div></div>';
   }).join('');
   $('btnRematch').textContent = 'もう一局';
@@ -2720,7 +2950,7 @@ $('board').addEventListener('pointerdown', e => {
    （公開後に選択を変えられない）。15分無操作で部屋失効。 */
 const SB_URL = 'https://dyclzavipuynrpaqaxje.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
-const RULE_VERSION = 3;
+const RULE_VERSION = 4;
 let NET = null;
 let inviteParams = null;
 try {
@@ -2821,7 +3051,8 @@ function openSocket(net){
             payload:{}, ref:String(++net.ref)})); } catch(err){}
       }, 25000);
       net.retrack = setInterval(() => { if (alive()) trackPresence(net); }, 15000);
-      netSend({type:'hello', name: net.name, ruleVersion: RULE_VERSION});
+      netSend({type:'hello', name: net.name, lastSeq: net.lastSeq,
+        ruleVersion: RULE_VERSION});
       updateOnlineUI();
     } else if (m.event === 'presence_state' || m.event === 'presence_diff') {
       const src = m.event === 'presence_state' ? m.payload
@@ -2873,7 +3104,8 @@ function onPeers(net){
     net.oppInstanceId = opp.instanceId;
     if (opp.ruleVersion !== undefined) net.peerRuleVersion = opp.ruleVersion;
     net.lastActivity = Date.now();
-    netSend({type:'hello', name: net.name, ruleVersion: RULE_VERSION});
+    netSend({type:'hello', name: net.name, lastSeq: net.lastSeq,
+      ruleVersion: RULE_VERSION});
     updateOnlineUI();
   } else if (net.oppName && !net.goneTimer) {
     net.goneTimer = setTimeout(() => {
@@ -2949,25 +3181,44 @@ function maybeSyncState(net){
   net.lastSyncAt = now;
   netBroadcastState({type:'sync'});
 }
-const NET_GEM_KINDS = {};
-for (const f of Object.values(L.FUSION)) NET_GEM_KINDS[f.kind] = f;
-/* 盤上の宝石は正規の値だけ受け付ける（色・名前等の文字列注入や点数改変を防ぐ） */
+/* 盤上の宝石は正規の値だけ受け付ける（色・名前等の文字列注入や点数改変を防ぐ）。
+   宝石は配合3元素、レアは元の宝石＋吸収2個＝合計5元素・名前・主元素まで
+   ロジックで再計算して一致するものだけ通す。 */
+const sameEls = (a,b) => Array.isArray(a) && Array.isArray(b) &&
+  a.length === b.length && a.slice().sort().join() === b.slice().sort().join();
 function validNetGem(g){
   if (!g || typeof g !== 'object') return false;
   if (!(g.owner === 0 || g.owner === 1)) return false;
   if (g.lv === 1)
     return L.isEl(g.el) && g.pts === 1 && g.color === L.EL_COLOR[g.el] &&
-      g.name === g.el && !g.kind && !g.color2 && !g.baseKind;
+      g.name === g.el && !g.kind && !g.color2 && !g.baseKind && !g.els &&
+      !g.rareType && !g.mainEl && !g.baseName;
   if (g.lv === 2) {
-    const f = NET_GEM_KINDS[g.kind];
-    return !!f && g.name === f.name && g.pts === f.pts && g.color === f.color &&
-      (g.color2 || null) === (f.color2 || null) && !g.el && !g.baseKind;
+    const f = L.KIND_INFO[g.kind];
+    return !!f && g.name === f.name && g.pts === L.GEM_PTS &&
+      g.color === f.color && (g.color2 || null) === (f.color2 || null) &&
+      sameEls(g.els, L.KIND_ELS[g.kind]) && !g.el && !g.baseKind && !g.mainEl &&
+      !g.rareType && !g.baseName;
   }
   if (g.lv === 3) {
-    const f = NET_GEM_KINDS[g.baseKind];
-    return g.kind === 'star' && g.name === '大結晶' && g.pts === 12 && !!f &&
-      g.baseName === f.name && g.color === f.color &&
-      (g.color2 || null) === (f.color2 || null) && !g.el;
+    const base = L.KIND_INFO[g.baseKind];
+    if (!base || g.pts !== L.RARE_PTS || g.baseName !== base.name || g.el)
+      return false;
+    if (!Array.isArray(g.els) || g.els.length !== 5 ||
+        !g.els.every(el => L.isEl(el))) return false;
+    /* 合計5元素から元の配合3元素が引けること（吸収した2個が実在しうる） */
+    const rest = g.els.slice();
+    for (const el of L.KIND_ELS[g.baseKind]) {
+      const i = rest.indexOf(el);
+      if (i < 0) return false;
+      rest.splice(i, 1);
+    }
+    if (rest.length !== 2) return false;
+    const r = L.rareInfo(g.baseKind, g.els);
+    return g.kind === r.kind && g.rareType === r.rareType &&
+      g.name === r.name && g.color === r.color &&
+      (g.color2 || null) === (r.color2 || null) &&
+      g.mainEl === L.mainElement(g.els, L.KIND_ELS[g.baseKind]);
   }
   return false;
 }
@@ -2984,6 +3235,12 @@ function validNetState(s){
   if (s.over ? !(s.winner === 0 || s.winner === 1) : s.winner !== null)
     return false;
   if (s.over && s.board.some(g => !g)) return false;
+  if (!s.over && s.board.every(g => g)) return false;   /* 満杯なら終了しているはず */
+  if (s.over) {
+    const a = L.score(s,0), b = L.score(s,1);
+    const expected = a === b ? 1 - s.first : (a > b ? 0 : 1);
+    if (s.winner !== expected) return false;
+  }
   if (!Number.isInteger(s.round) || s.round < 0 || s.round > 200) return false;
   if (!(s.placedInRound === 0 || s.placedInRound === 1)) return false;
   if (!Array.isArray(s.hands) || s.hands.length !== 2 ||
@@ -3062,19 +3319,48 @@ function sanitizeMoveEvent(event, pre){
       !Number.isInteger(hole) || hole < 0 || hole > 12) return null;
   let fusion = null;
   const f = event.fusion;
-  if (f && Array.isArray(f.tri) && f.tri.length === 3 &&
-      new Set(f.tri).size === 3 && f.tri.includes(hole) &&
-      f.tri.every(h => Number.isInteger(h) && h >= 0 && h <= 12) &&
-      f.tri.includes(f.survivor) &&
+  const triOk = f && Array.isArray(f.tri) && f.tri.length === 3 &&
+    new Set(f.tri).size === 3 && f.tri.includes(hole) &&
+    f.tri.every(h => Number.isInteger(h) && h >= 0 && h <= 12) &&
+    L.TRIANGLES.some(t => t.join() === f.tri.slice().sort((x,y)=>x-y).join());
+  if (triOk && f.tri.includes(f.survivor) &&
       Array.isArray(f.removed) && f.removed.length === 2 &&
+      new Set(f.removed).size === 2 &&
       f.removed.every(h => f.tri.includes(h) && h !== f.survivor) &&
       (f.lv === 2 || f.lv === 3) &&
-      [...Object.values(L.FUSION).map(x => x.name), '大結晶'].includes(f.name) &&
-      Number.isInteger(f.pts) && f.pts >= 4 && f.pts <= 12) {
-    const removedGems = f.removed.map(h =>
-      (pre && pre.board[h]) || null);
-    if (removedGems.every(g => g && validNetGem(g)))
-      fusion = {lv:f.lv, name:f.name, pts:f.pts, survivor:f.survivor,
+      f.pts === (f.lv === 2 ? L.GEM_PTS : L.RARE_PTS) &&
+      /* 宝石化は置いた場所、レア化は元の宝石の場所に残る */
+      (f.lv === 2 ? f.survivor === hole
+                  : f.survivor !== hole && f.removed.includes(hole))) {
+    /* 名前・種類・元素がロジックの再計算と一致すること */
+    let nameOk = false;
+    if (f.lv === 2) {
+      const info = L.KIND_INFO[f.kind];
+      nameOk = !!info && f.name === info.name &&
+        sameEls(f.els, L.KIND_ELS[f.kind]);
+    } else if (L.KIND_INFO[f.baseKind] && Array.isArray(f.els) &&
+               f.els.length === 5 && f.els.every(x => L.isEl(x))) {
+      const r = L.rareInfo(f.baseKind, f.els);
+      nameOk = f.name === r.name && f.kind === r.kind &&
+        f.rareType === r.rareType &&
+        f.mainEl === L.mainElement(f.els, L.KIND_ELS[f.baseKind]);
+    }
+    /* 吸収される2個は自分の原石（置いた石はイベントの色から復元）、
+       レア化の生存者は自分の宝石であること */
+    const removedGems = f.removed.map(h => h === hole
+      ? {owner:player, lv:1, el, pts:1, color:L.EL_COLOR[el], name:el}
+      : (pre && pre.board[h]) || null);
+    const survivorGem = pre && pre.board[f.survivor];
+    const boardOk = removedGems.every(g => g && validNetGem(g) &&
+        g.owner === player && g.lv === 1) &&
+      (f.lv === 2 || (survivorGem && validNetGem(survivorGem) &&
+        survivorGem.owner === player && survivorGem.lv === 2 &&
+        survivorGem.kind === f.baseKind));
+    if (nameOk && boardOk)
+      fusion = {lv:f.lv, rare:f.lv === 3, name:f.name, pts:f.pts,
+        kind:f.kind, rareType:f.rareType, mainEl:f.mainEl,
+        baseKind:f.baseKind, els:Array.isArray(f.els) ? f.els.slice() : null,
+        survivor:f.survivor,
         tri:f.tri.slice(), removed:f.removed.slice(), removedGems,
         placed:hole, player};
   }
@@ -3263,6 +3549,14 @@ function onNetMessage(net, m){
         netSend({type:'start', hostName: net.name,
           round: net.lastStart.round, first: net.lastStart.first,
           init: net.lastStart.init, ruleVersion: RULE_VERSION});
+      /* 切断中に配信を取りこぼしたゲストを現在状態へ復元する
+         （相手のlastSeqが遅れているときだけ。最新なら何もしない） */
+      if (net.authority && net.started && net.seq > 0 &&
+          net.peerRuleVersion === RULE_VERSION &&
+          Number.isInteger(m.lastSeq) && m.lastSeq < net.seq) {
+        net.lastSyncAt = 0;
+        maybeSyncState(net);
+      }
       break;
     }
     case 'start': {
@@ -3329,15 +3623,20 @@ function onNetMessage(net, m){
       const p = state.turn;
       const sim = L.clone(state);
       const cands = L.place(sim, p, m.el, m.hole);
-      if (!cands) return;
-      if (cands.length > 1 &&
-          !(Array.isArray(m.tri) && cands.some(t => t.join() === m.tri.join()))) return;
-      doMove(p, m.el, m.hole, m.tri || cands[0] || null);
+      const triKey = Array.isArray(m.tri)
+        ? m.tri.slice().sort((a,b) => a - b).join() : null;
+      const chosen = cands && cands.find(t => t.join() === triKey);
+      if (!cands || (cands.length > 1 && !chosen)) {
+        maybeSyncState(net);   /* 拒否したら現在状態を返してゲストを固まらせない */
+        return;
+      }
+      doMove(p, m.el, m.hole, chosen || cands[0] || null);
       break;
     }
     case 'state': {
       if (net.authority || m.round !== net.round ||
-          m.ruleVersion !== RULE_VERSION || !validNetState(m.state)) return;
+          m.ruleVersion !== RULE_VERSION || !validNetState(m.state) ||
+          m.state.first !== net.first) return;   /* 先手の改変は受け付けない */
       onNetState(net, m);
       break;
     }
@@ -3540,15 +3839,15 @@ document.addEventListener('contextmenu', e => {
     miniGemSVG(lv1(0,'Cr'), 34) + miniGemSVG(lv1(0,'Fe'), 34) + miniGemSVG(lv1(0,'Ti'), 34);
   const board = Array(13).fill(null);
   board[0] = lv1(0,'Cr'); board[1] = lv1(0,'Ti'); board[3] = lv1(0,'Fe');
-  board[6] = {owner:1, lv:2, kind:'padparadscha', name:'パパラチア', pts:7, color:'#FF7E5F'};
+  board[6] = {owner:1, lv:2, kind:'padparadscha', name:'パパラチア', pts:5, color:'#FF7E5F', els:['Cr','Cr','Fe']};
   board[7] = lv1(1,'Fe'); board[11] = lv1(1,'Cr');
-  board[12] = {owner:1, lv:3, kind:'star', baseKind:'blue', name:'大結晶', pts:12, color:'#1D4FB8'};
+  board[12] = {owner:1, lv:3, kind:'blue', rareType:'cornflower', baseKind:'blue', baseName:'ブルーサファイア', name:'コーンフラワーブルー', pts:10, color:'#7FA8D9', els:['Fe','Fe','Ti','Ti','Ti'], mainEl:'Ti'};
   renderBoard($('gateBoard'), {board, glowTris:[[0,1,3]]});
   $('teaser').innerHTML =
     miniGemSVG(lv1(0,'Cr'), 30) + miniGemSVG(lv1(0,'Cr'), 30) + miniGemSVG(lv1(0,'Fe'), 30) +
     '<span>→</span>' +
-    miniGemSVG({owner:0, lv:2, kind:'padparadscha', pts:7, color:'#FF7E5F'}, 36, {spin:true, spark:true}) +
-    '<span>パパラチア 7点</span>';
+    miniGemSVG({owner:0, lv:2, kind:'padparadscha', pts:5, color:'#FF7E5F'}, 36, {spin:true, spark:true}) +
+    '<span>パパラチア 5点</span>';
   const order = ['Cr,Cr,Cr','Fe,Fe,Fe','Ti,Ti,Ti','Cr,Cr,Fe','Fe,Ti,Ti','Cr,Ti,Ti',
                  'Cr,Cr,Ti','Cr,Fe,Fe','Fe,Fe,Ti','Cr,Fe,Ti'];
   let rows = order.map(key => {
@@ -3559,10 +3858,14 @@ document.addEventListener('contextmenu', e => {
       ' ' + f.name + '</td><td class="pts">' + f.pts + '点</td></tr>';
   }).join('');
   rows += '<tr><td class="mats">' +
-    miniGemSVG({owner:0, lv:2, kind:'blue', pts:7, color:'#1D4FB8'}, 26) +
-    miniGemSVG(lv1(0,'Cr'), 26) + miniGemSVG(lv1(0,'Fe'), 26) +
-    '</td><td>' + miniGemSVG({owner:0, lv:3, kind:'star', pts:12, color:'#1D4FB8'}, 30) +
-    ' 大結晶（Lv3）</td><td class="pts">12点</td></tr>';
+    miniGemSVG({owner:0, lv:2, kind:'ruby', pts:5, color:'#C8102E'}, 26) +
+    miniGemSVG(lv1(0,'Cr'), 26) + miniGemSVG(lv1(0,'Cr'), 26) +
+    '</td><td>' + miniGemSVG({owner:0, lv:3, kind:'ruby', rareType:'pigeon', pts:10, color:'#8E0E2E'}, 30) +
+    ' レア化（例：ピジョン・ブラッド）</td><td class="pts">10点</td></tr>';
+  rows += '<tr><td class="mats">' +
+    miniGemSVG({owner:0, lv:3, kind:'ruby', rareType:'pigeon', pts:10, color:'#8E0E2E'}, 26) +
+    miniGemSVG(lv1(0,'Cr'), 26) + miniGemSVG(lv1(0,'Cr'), 26) +
+    '</td><td>隣に主元素の原石2個以上でスーパーレア</td><td class="pts">+5点</td></tr>';
   $('fuseTable').innerHTML = rows;
 })();
 
