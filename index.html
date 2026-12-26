@@ -91,7 +91,10 @@ h1.title{
 .pname{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ppts{margin-left:auto;font-weight:800;font-size:21px;white-space:nowrap}
 .ppts small{font-size:12px;color:#8A6A3B}
-.phand{font-size:12px;color:#8A6A3B;font-weight:700;white-space:nowrap}
+.phand{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}
+.phand svg{display:block}
+.pbonus{background:#3A2A18;color:#FFE9B8;border:1.5px solid #FFC93C;border-radius:999px;
+  font-size:11.5px;font-weight:800;padding:1px 6px;white-space:nowrap}
 #msg{min-height:30px;font-size:clamp(15px,4.8vw,18.5px);font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center;padding:2px 4px}
 #boardWrap{position:relative;width:min(96vw,calc(100dvh - 290px),440px);min-width:260px;aspect-ratio:1;margin:auto}
 #board{width:100%;height:100%;display:block;touch-action:none}
@@ -126,7 +129,7 @@ h1.title{
   padding:5px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:0;
   transition:transform .08s,border-color .08s;
 }
-.handbtn svg{width:46px;height:46px}
+.handbtn svg{width:52px;height:52px}
 .handbtn .hcnt{font-size:16px;font-weight:800}
 .handbtn .hname{font-size:12px;font-weight:700;color:#6B4A26}
 .handbtn.sel{border-color:#C8102E;transform:translateY(-5px);box-shadow:0 5px 14px rgba(200,16,46,.3)}
@@ -137,6 +140,79 @@ h1.title{
 .cand-badge{cursor:pointer}
 .cand-pulse{animation:candpulse .8s ease-in-out infinite}
 @keyframes candpulse{0%,100%{opacity:.95}50%{opacity:.45}}
+/* ===== 発掘ドラフト ===== */
+#draftOverlay{
+  position:fixed;inset:0;background:rgba(58,42,24,.48);z-index:15;
+  display:flex;align-items:center;justify-content:center;padding:10px;
+  transition:background .15s;
+}
+#draftCard{
+  width:min(460px,96vw);max-height:96dvh;overflow-y:auto;text-align:center;
+  background:rgba(255,248,234,.98);border:2.5px solid #B98F57;border-radius:24px;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 10px 34px rgba(58,42,24,.4);transition:opacity .15s;
+}
+#draftOverlay.peek{background:rgba(58,42,24,0)}
+#draftOverlay.peek #draftCard{opacity:.06;pointer-events:none}
+.draft-title{font-size:clamp(24px,7vw,31px);font-weight:800;line-height:1.2}
+.draft-sub{font-size:17px;font-weight:800;color:#6B4A26;margin:2px 0 8px}
+.draft-choices{display:flex;gap:12px}
+.draftbtn{
+  flex:1;background:#FFFDF6;border:3px solid #C7A26B;border-radius:20px;
+  padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:0;
+  transition:transform .08s,border-color .08s;color:#3A2A18;
+}
+.draftbtn svg{width:min(27vw,104px);height:min(27vw,104px)}
+.draftbtn .dname{font-size:19px;font-weight:800}
+.draftbtn:active{transform:translateY(2px)}
+.draftbtn.sel{border-color:#C8102E;box-shadow:0 0 0 3px rgba(200,16,46,.25),0 5px 14px rgba(200,16,46,.3)}
+.draftbtn:disabled{opacity:.55}
+.draft-batting{
+  display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;
+  background:rgba(200,16,46,.08);border:2px dashed #C8102E;border-radius:18px;padding:6px 10px;
+}
+.draft-batting .blabel{font-size:clamp(17px,5vw,21px);font-weight:800;color:#9E0C24;line-height:1.25}
+.draft-batting svg{width:min(19vw,76px);height:min(19vw,76px);display:block}
+.draft-batting>span{text-align:center}
+.draft-batting .bname{font-size:16px;font-weight:800}
+.draft-hands{display:flex;gap:8px;margin-top:10px}
+.draft-hand{flex:1;background:rgba(255,255,255,.55);border:1.5px solid #EAD9B8;border-radius:14px;
+  padding:4px 6px;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+.draft-hand .hlabel{font-size:13.5px;font-weight:800;color:#6B4A26;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.draft-hand svg{display:block}
+.draft-peek{margin-top:10px}
+.reveal-row{display:flex;gap:10px;margin-top:6px}
+.reveal-col{flex:1;background:rgba(255,255,255,.55);border:2px solid #EAD9B8;border-radius:18px;
+  padding:8px 4px 6px;min-width:0}
+.reveal-col .rname{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reveal-col svg{display:block;margin:0 auto}
+.reveal-col .picksvg{width:min(17vw,64px);height:min(17vw,64px)}
+.reveal-col .gotsvg{width:min(23vw,88px);height:min(23vw,88px)}
+.reveal-col .rarrow{font-size:19px;font-weight:800;color:#9E0C24;line-height:1.1}
+.reveal-col .rgot{font-size:16px;font-weight:800}
+.reveal-tap{font-size:13.5px;font-weight:700;color:#8A6A3B;margin-top:8px}
+.handoff-name{font-size:clamp(28px,8vw,36px);font-weight:800;margin:10px 0 4px}
+.wait-gem svg{width:min(24vw,92px);height:min(24vw,92px)}
+@media (max-height:500px){
+  #draftCard{padding:8px 12px}
+  .draft-title{font-size:21px}
+  .draft-sub{font-size:14.5px;margin:0 0 4px}
+  .draftbtn{padding:3px 4px 2px}
+  .draftbtn svg{width:58px;height:58px}
+  .draftbtn .dname{font-size:15px}
+  .draft-batting{margin-top:6px;padding:3px 8px}
+  .draft-batting svg{width:42px;height:42px}
+  .draft-batting .blabel{font-size:16px}
+  .draft-hands{margin-top:6px}
+  .draft-peek{margin-top:6px}
+  .reveal-col{padding:4px}
+  .reveal-col .picksvg{width:40px;height:40px}
+  .reveal-col .gotsvg{width:56px;height:56px}
+  .reveal-col .rname{font-size:15px}
+  .handoff-name{font-size:25px;margin:4px 0 2px}
+  .wait-gem svg{width:56px;height:56px}
+}
 /* ===== オンライン ===== */
 #online{overflow-y:auto}
 input[type=text],input[type=tel]{
@@ -228,7 +304,7 @@ input[type=text],input[type=tel]{
     <div class="en-title">CORUNDUM TRIANGLE</div>
     <div class="ornament" id="ornament"></div>
     <h1 class="title">コランダム<br>トライアングル</h1>
-    <div class="tagline">三角形に元素をそろえて、色を育てる</div>
+    <div class="tagline">発掘で原石を選び合い、三角形に色を育てる</div>
     <svg id="gateBoard" viewBox="0 0 400 400" aria-hidden="true"></svg>
     <div class="tap-prompt">タップしてはじめる</div>
     <div class="count-line" id="gateCount"></div>
@@ -238,7 +314,7 @@ input[type=text],input[type=tel]{
   <section id="menu" class="screen hidden">
     <div class="en-title">CORUNDUM TRIANGLE</div>
     <div class="menu-title">コランダム・トライアングル</div>
-    <div class="menu-sub">三角形に元素をそろえて、色を育てる</div>
+    <div class="menu-sub">発掘で原石を選び合い、三角形に色を育てる</div>
     <div class="teaser" id="teaser"></div>
     <div class="soundrow">
       <button id="bgmBtnMenu">♪ BGM ON</button>
@@ -321,12 +397,12 @@ input[type=text],input[type=tel]{
     <div class="scorebar">
       <div class="pchip" id="chip0">
         <span class="rimdot w"></span><span class="pname" id="name0">白</span>
-        <span class="phand" id="hand0"></span>
+        <span class="phand" id="hand0"></span><span class="pbonus hidden" id="bonus0"></span>
         <span class="ppts"><span id="pts0">0</span><small>点</small></span>
       </div>
       <div class="pchip" id="chip1">
         <span class="rimdot b"></span><span class="pname" id="name1">黒</span>
-        <span class="phand" id="hand1"></span>
+        <span class="phand" id="hand1"></span><span class="pbonus hidden" id="bonus1"></span>
         <span class="ppts"><span id="pts1">0</span><small>点</small></span>
       </div>
     </div>
@@ -353,10 +429,12 @@ input[type=text],input[type=tel]{
 <div id="helpOverlay" class="hidden">
   <div id="helpSheet">
     <h2>📖 あそびかた</h2>
-    <div class="step"><span class="n">1</span><div>原石 <b>Cr・Fe・Ti</b> は何個でも置けます。交互に、空き穴へ1個置きます。</div></div>
-    <div class="step"><span class="n">2</span><div>自分の宝石で<b>小さい三角形</b>が完成したら配合！ 3個が吸い込まれて、今置いた宝石が色の決まった <b>Lv2</b> になります（他の2個は消えます）。三角形が複数できたら、光る候補から1つ選びます。</div></div>
-    <div class="step"><span class="n">3</span><div>Lv2を含む三角形ができたら、そのLv2が <b>Lv3（12点）</b> に。Lv2が2個、またはLv3を含む三角形は配合できません。Lv3も元の種類で称号・同種接続に数えます。</div></div>
-    <div class="step"><span class="n">4</span><div><b>最後のひとマスまで埋まったら終了</b>。宝石の点＋下の加点で競います。<b>後手は+1点</b>、同点も後手の勝ち。Lv1は1点。対局中の点数は、今の盤面での見込みです。</div></div>
+    <div class="step"><span class="n">1</span><div>最初に、各自<b>ランダムな原石1個</b>を手持ちにします。毎ラウンド、3色（<b>Cr・Fe・Ti</b>）から<b>異なる2色が発掘</b>されます。2人同時に、どちらか1色を選んでください。</div></div>
+    <div class="step"><span class="n">2</span><div>選んだ色が<b>別々ならその色</b>、同じ色を選んで<b>バッティングしたら残りの1色</b>を、各自1個ずつ手持ちに加えます。バッティングで来る残りの色も、画面に大きく出ます。</div></div>
+    <div class="step"><span class="n">3</span><div>先に置く人は<b>ラウンドごとに交代</b>（最初のラウンドは先手）。手持ち2個から1個選んで、空き穴へ<b>必ず置きます</b>。残り1個は次のラウンドへ<b>持ち越し</b>です。相手の手持ちも見えます。</div></div>
+    <div class="step"><span class="n">4</span><div>自分の宝石で<b>小さい三角形</b>が完成したら配合！ 3個が吸い込まれて、今置いた宝石が色の決まった <b>Lv2</b> になります（他の2個は消えます）。三角形が複数できたら、光る候補から1つ選びます。配合で空きができたら対局は続きます。</div></div>
+    <div class="step"><span class="n">5</span><div>Lv2を含む三角形ができたら、そのLv2が <b>Lv3（12点）</b> に。Lv2が2個、またはLv3を含む三角形は配合できません。Lv3も元の種類で称号・同種接続に数えます。</div></div>
+    <div class="step"><span class="n">6</span><div><b>盤が満杯になったらその時点で終了</b>（後攻が置けなくても終了）。余った手持ちは点数になりません。宝石の点＋下の加点で競い、<b>同点は後手の勝ち</b>です。対局中の点数は、今の盤面での見込みです。</div></div>
     <h3>加点（最後の盤面で判定・金色で表示）</h3>
     <div class="step"><span class="n">＋</span><div><b>中央の核 +4</b>：中央が自分のLv2以上。<br><b>同種接続 +4</b>：同じ種類のLv2以上が隣り合うペアごと。</div></div>
     <div class="step"><span class="n">冠</span><div><b>ピジョン・ブラッド +6</b>：ルビーの周りに自分のCr原石2個以上。<br><b>コーンフラワーブルー +5</b>：ブルーサファイアの周りに自分のTi原石1個以上。<br><b>ルビー判定 +4</b>：ピンクサファイアの周りに自分のCr原石2個以上。</div></div>
@@ -365,10 +443,11 @@ input[type=text],input[type=tel]{
     <h3>配合表（覚え方：同じ3つ=4点、2+1=5〜7点、全部ちがう=8点）</h3>
     <table class="fuse-table" id="fuseTable"></table>
     <h3>コツ</h3>
-    <div class="step"><div>中央は8個の三角形に属する要所。称号の周りの原石は、配合で消えると加点も消えます。相手の狙いを先に塞ぐのも大事です。</div></div>
+    <div class="step"><div>発掘は読み合い。相手が欲しそうな色に合わせてバッティングし、残りの色を取りに行くのも手です。持ち越しの1個と合わせて配合の色を計画しましょう。中央は8個の三角形に属する要所。称号の周りの原石は、配合で消えると加点も消えます。</div></div>
     <button class="btn primary" id="helpClose" style="width:100%">とじる</button>
   </div>
 </div>
+<div id="draftOverlay" class="hidden"><div id="draftCard"></div></div>
 <div id="toast"></div>
 <script>
 'use strict';
@@ -379,9 +458,13 @@ const store = {
 };
 
 /*LOGIC_START*/
-/* ===== ルール核（B案「配合トライアングル」） =====
+/* ===== ルール核（B案「配合トライアングル」＋発掘ドラフト） =====
    盤13穴 3-2-3-2-3 / 接続28本 / 小三角形16個
-   穴番号:  0 1 2 / 3 4 / 5 6 7 / 8 9 / 10 11 12   (中央=6) */
+   穴番号:  0 1 2 / 3 4 / 5 6 7 / 8 9 / 10 11 12   (中央=6)
+   発掘: 開始時各自ランダム原石1個。毎ラウンド異なる2色を同時選択し、
+   別々なら選んだ色、バッティングなら残りの色を各自1個手持ちへ。
+   先置きはラウンドごと交代（初回は先手）。手持ち2個から1個必須配置、残り持ち越し。
+   満杯で即終了。後手+1なし、同点は後手勝ち。 */
 const L = (() => {
   const HOLES = [
     [0,0],[2,0],[4,0],
@@ -430,11 +513,65 @@ const L = (() => {
   const EL_COLOR = {Cr:'#F48FB1', Fe:'#F6D365', Ti:'#8FD3F4'};
   const EL_NAME = {Cr:'クロム', Fe:'鉄', Ti:'チタン'};
 
-  function newGame(first){
+  const isEl = el => ELEMENTS.includes(el);
+  const validOffer = o => Array.isArray(o) && o.length === 2 &&
+    isEl(o[0]) && isEl(o[1]) && o[0] !== o[1];
+  const validInit = init => !!init && validOffer(init.offer) &&
+    Array.isArray(init.hands) && init.hands.length === 2 &&
+    init.hands.every(h => Array.isArray(h) && h.length === 1 && isEl(h[0]));
+  function randomEl(rng){
+    rng = rng || Math.random;
+    return ELEMENTS[Math.min(2, Math.floor(rng() * 3))];
+  }
+  function randomOffer(rng){
+    rng = rng || Math.random;
+    const pool = ELEMENTS.slice();
+    const a = pool.splice(Math.min(2, Math.floor(rng() * 3)), 1)[0];
+    const b = pool.splice(Math.min(1, Math.floor(rng() * 2)), 1)[0];
+    return [a, b];
+  }
+  function randomInit(rng){
+    return {hands:[[randomEl(rng)], [randomEl(rng)]], offer:randomOffer(rng)};
+  }
+  /* first: 先手player。opts: rng関数 or {rng, hands, offer}（オンラインはホスト配布を渡す） */
+  function newGame(first, opts){
+    if (typeof opts === 'function') opts = {rng:opts};
+    opts = opts || {};
+    const init = validInit(opts)
+      ? {hands:[opts.hands[0].slice(), opts.hands[1].slice()], offer:opts.offer.slice()}
+      : randomInit(opts.rng);
     return {
       board: Array(13).fill(null),           /* {owner,lv,el?|kind,name,pts,color} */
-      turn: first, first, over:false, winner:null, moves:0, ruleVersion:2,
+      turn: first, first, over:false, winner:null, moves:0, ruleVersion:3,
+      hands: init.hands, offer: init.offer,
+      phase:'draft',                          /* 'draft' | 'place' | 'over' */
+      round: 0, placedInRound: 0, lastDraft: null,
     };
+  }
+  const roundStarter = s => (s.round % 2 === 0 ? s.first : 1 - s.first);
+  const thirdEl = offer => ELEMENTS.find(el => !offer.includes(el));
+  /* 同時選択の解決。別々なら選んだ色、バッティングなら残りの色を各自1個。 */
+  function resolveDraft(offer, pick0, pick1){
+    if (!validOffer(offer) || !offer.includes(pick0) || !offer.includes(pick1))
+      return null;
+    const batting = pick0 === pick1;
+    const third = thirdEl(offer);
+    return {offer:offer.slice(), picks:[pick0, pick1],
+      got: batting ? [third, third] : [pick0, pick1], batting};
+  }
+  function applyDraft(s, pick0, pick1){
+    if (!s || s.over || s.phase !== 'draft') return null;
+    const r = resolveDraft(s.offer, pick0, pick1);
+    if (!r) return null;
+    r.round = s.round;
+    s.hands[0].push(r.got[0]);
+    s.hands[1].push(r.got[1]);
+    s.lastDraft = r;
+    s.offer = null;
+    s.phase = 'place';
+    s.placedInRound = 0;
+    s.turn = roundStarter(s);
+    return r;
   }
   const clone = s => JSON.parse(JSON.stringify(s));
   const emptyHoles = s => s.board.map((g,i) => g ? -1 : i).filter(i => i >= 0);
@@ -447,7 +584,6 @@ const L = (() => {
     const items = [];
     const base = baseScore(s,p);
     const add = (type,label,pts,holes) => items.push({type,label,pts,holes:holes.slice()});
-    if (p !== s.first) add('second','後手ボーナス',1,[]);
     const center = s.board[6];
     if (center && center.owner === p && center.lv >= 2)
       add('center','中央の核',4,[6]);
@@ -496,16 +632,23 @@ const L = (() => {
   }
   /* 配置のみ（配合は未解決）。候補三角形を返す。 */
   function place(s, p, el, hole){
-    if (s.over || (p !== 0 && p !== 1) || s.turn !== p) return null;
-    if (!ELEMENTS.includes(el)) return null;   /* 原石は無制限 */
+    if (!s || s.over || s.phase !== 'place' || (p !== 0 && p !== 1) || s.turn !== p)
+      return null;
+    if (!isEl(el)) return null;
     if (!Number.isInteger(hole) || hole < 0 || hole > 12 || s.board[hole]) return null;
+    const hand = s.hands && s.hands[p];
+    const idx = Array.isArray(hand) ? hand.indexOf(el) : -1;
+    if (idx < 0) return null;                  /* 手持ちにある色だけ置ける */
+    hand.splice(idx, 1);                       /* 残り1個は持ち越し */
     s.board[hole] = {owner:p, lv:1, el, pts:1, color:EL_COLOR[el], name:el};
     s.moves++;
     return candidates(s, hole, p);
   }
   /* 選んだ三角形で配合を解決。結果情報を返す。 */
   function resolveFusion(s, p, hole, tri){
-    if (!Array.isArray(tri) || tri.length !== 3 || !tri.includes(hole)) return null;
+    if (!Array.isArray(tri) || tri.length !== 3 || !tri.includes(hole) ||
+        new Set(tri).size !== 3 ||
+        !tri.every(h => Number.isInteger(h) && h >= 0 && h <= 12)) return null;
     const gs = tri.map(h => s.board[h]);
     if (gs.some(g => !g || g.owner !== p || g.lv === 3) ||
         gs.filter(g => g.lv === 2).length > 1) return null;
@@ -521,6 +664,7 @@ const L = (() => {
     } else {
       const key = gs.map(g => g.el).sort().join(',');
       const f = FUSION[key];
+      if (!f) return null;
       survivor = hole;   /* 今置いた宝石がLv2になる */
       s.board[survivor] = {owner:p, lv:2, kind:f.kind, name:f.name, pts:f.pts,
         color:f.color, color2:f.color2 || null};
@@ -534,20 +678,32 @@ const L = (() => {
     info.removed.forEach(h => { s.board[h] = null; });
     return info;
   }
-  /* 手番交代・終了判定。最後のひとマスまで埋まったら終了（配合で空けば続く）。 */
-  function advance(s){
+  /* 配置後の進行。満杯なら即終了（後攻が置けなくても終了、余った手持ちは無得点。
+     配合で空けば続く）。ラウンドの2人目が置いたら次ラウンドの発掘へ。 */
+  function advance(s, rng){
     if (emptyHoles(s).length === 0) {
       s.over = true;
+      s.phase = 'over';
+      s.offer = null;
       const a = score(s,0), b = score(s,1);
       s.winner = a === b ? 1 - s.first : (a > b ? 0 : 1);   /* 同点は後手勝ち */
-      return {over:true, pass:null};
+      return {over:true, phase:s.phase};
     }
-    s.turn = 1 - s.turn;
-    return {over:false, pass:null};
+    if (s.placedInRound === 0) {
+      s.placedInRound = 1;
+      s.turn = 1 - s.turn;
+    } else {
+      s.round++;
+      s.placedInRound = 0;
+      s.phase = 'draft';
+      s.offer = randomOffer(rng);
+      s.turn = roundStarter(s);
+    }
+    return {over:false, phase:s.phase};
   }
-  /* 1手まるごと（配置→候補からtri選択→交代）。tri=null は配合なし希望だが
-     候補がある場合は必ず配合するルールなので tri 必須。 */
-  function applyMove(s, p, el, hole, tri){
+  /* 1手まるごと（配置→候補からtri選択→進行）。候補がある場合は必ず配合する。
+     rng は次ラウンドの発掘2色用（オンラインはホストだけが生成して同期する）。 */
+  function applyMove(s, p, el, hole, tri, rng){
     const cands = place(s, p, el, hole);
     if (cands === null) return null;
     let fusion = null;
@@ -555,8 +711,8 @@ const L = (() => {
       const chosen = Array.isArray(tri) && cands.some(t => t.join() === tri.join()) ? tri : cands[0];
       fusion = resolveFusion(s, p, hole, chosen);
     }
-    const adv = advance(s);
-    return {fusion, over:adv.over, pass:adv.pass, candidates:cands};
+    const adv = advance(s, rng);
+    return {fusion, over:adv.over, phase:adv.phase, candidates:cands};
   }
 
   /* ===== CPU ===== */
@@ -620,13 +776,56 @@ const L = (() => {
     if (s.board[6] && s.board[6].owner === p) v += 0.5;   /* 中央 */
     return v + bonusPotential(s,p);
   }
+  /* その色を手持ちに残したときの布石価値（次ラウンド以降に効く分）。
+     配合リーチの材料になる色、称号の周りに置きたい色を高く見る。 */
+  function handSetupValue(s, p, el){
+    let v = 0;
+    for (const t of TRIANGLES) {
+      const gs = t.map(h => s.board[h]);
+      const mine = gs.filter(g => g && g.owner === p);
+      const opp = gs.filter(g => g && g.owner !== p);
+      const empty = gs.filter(g => !g).length;
+      if (opp.length) continue;
+      if (mine.length === 2 && empty === 1 &&
+          mine.filter(g => g.lv >= 2).length <= 1) {
+        if (mine.some(g => g.lv === 2)) v += 4.5;
+        else {
+          const key = [...mine.map(g => g.el), el].sort().join(',');
+          v += (FUSION[key] ? FUSION[key].pts : 4) * 0.55;
+        }
+      } else if (mine.length === 1 && empty === 2) v += 0.22;
+    }
+    s.board.forEach((g,h) => {
+      if (!g || g.owner !== p || g.lv < 2) return;
+      const kind = gemKind(g);
+      const need = (kind === 'ruby' || kind === 'pink') ? 'Cr'
+        : kind === 'blue' ? 'Ti' : null;
+      if (need !== el) return;
+      const nb = [...adj[h]];
+      if (nb.some(n => !s.board[n])) v += 2.0;
+    });
+    return Math.min(9, v);
+  }
+  function handValue(s, p){
+    /* 持ち越しの選択肢: 色の散り＋残る石の布石価値（重複は割り引く） */
+    const h = (s.hands && s.hands[p]) || [];
+    let v = new Set(h).size * 0.45 + h.length * 0.08;
+    const seen = new Set();
+    for (const el of h) {
+      v += handSetupValue(s, p, el) * (seen.has(el) ? 0.3 : 1);
+      seen.add(el);
+    }
+    return v;
+  }
   function evaluate(s, p){
-    /* scoreは加点見込み＋後手+1込み。終局時は実際の最終点そのもの。 */
-    return (score(s,p) - score(s,1-p)) * 10 + potential(s,p) - potential(s,1-p);
+    /* scoreは加点見込み込み（後手+1なし）。終局時は実際の最終点そのもの。 */
+    return (score(s,p) - score(s,1-p)) * 10 + potential(s,p) - potential(s,1-p) +
+      handValue(s,p) - handValue(s,1-p);
   }
   function allMoves(s, p){
     const out = [];
-    for (const el of ELEMENTS) {
+    if (!s || s.over || s.phase !== 'place' || s.turn !== p) return out;
+    for (const el of [...new Set((s.hands && s.hands[p]) || [])]) {
       for (const hole of emptyHoles(s)) {
         const c = clone(s);
         const cands = place(c, p, el, hole);
@@ -639,7 +838,7 @@ const L = (() => {
   }
   function simMove(s, p, m){
     const c = clone(s);
-    applyMove(c, p, m.el, m.hole, m.tri);
+    applyMove(c, p, m.el, m.hole, m.tri, () => 0);
     return c;
   }
   function bestReplyValue(s, p){
@@ -651,6 +850,65 @@ const L = (() => {
       if (v > best) best = v;
     }
     return best === -Infinity ? evaluate(s, p) : best;
+  }
+  /* その色を入手したときの価値: 手持ちに加えて最善に置いた後の評価。
+     配置順（先置き/後置き）と持ち越しの色の散りも evaluate 経由で見る。 */
+  function colorValue(s, p, el){
+    if (!s || s.over || !isEl(el)) return -999;
+    const c = clone(s);
+    c.phase = 'place'; c.turn = p; c.offer = null;
+    c.hands[p] = [...((c.hands && c.hands[p]) || []), el];
+    c.placedInRound = p === roundStarter(c) ? 0 : 1;
+    const moves = allMoves(c, p);
+    if (!moves.length) return evaluate(c, p);
+    let best = -Infinity;
+    for (const m of moves) {
+      const after = simMove(c, p, m);
+      let v = evaluate(after, p);
+      if (after.over) v += after.winner === p ? 500 : -500;
+      if (v > best) best = v;
+    }
+    /* 空き1マスで後置きなら、先置きが埋めて置けないかもしれない分を割り引く */
+    if (emptyHoles(s).length === 1 && p !== roundStarter(s)) {
+      const now = evaluate(s, p);
+      best = now + (best - now) * 0.25;
+    }
+    return best;
+  }
+  /* 発掘の読み合い。入手色の期待値＋相手の欲しい色の予測で、合わせる/ずらすを選ぶ。
+     弱: ランダム寄り。中: 相手予測は緩め。強: 予測が鋭く、相手に渡る色も強く嫌い、
+     僅差では時々ブラフ（次善を選んで読まれにくくする）。 */
+  function cpuDraftPick(s, p, level, rng){
+    rng = rng || Math.random;
+    if (!s || s.over || s.phase !== 'draft' || !validOffer(s.offer)) return null;
+    const offer = s.offer, third = thirdEl(offer);
+    if (level === 0) {
+      if (rng() < 0.6) return offer[Math.min(1, Math.floor(rng() * 2))];
+      return colorValue(s, p, offer[0]) >= colorValue(s, p, offer[1])
+        ? offer[0] : offer[1];
+    }
+    const myVal = {}, oppVal = {};
+    for (const el of ELEMENTS) {
+      myVal[el] = colorValue(s, p, el);
+      oppVal[el] = colorValue(s, 1 - p, el);
+    }
+    const temp = level === 2 ? 4 : 8;         /* 相手予測の鋭さ */
+    const deny = level === 2 ? 0.8 : 0.55;    /* 相手に良い色を渡す嫌さ */
+    const d = oppVal[offer[0]] - oppVal[offer[1]];
+    let q0 = 1 / (1 + Math.exp(-d / temp));   /* 相手が offer[0] を選ぶ確率の予測 */
+    q0 = Math.max(0.05, Math.min(0.95, q0));
+    const q = [q0, 1 - q0];
+    const U = offer.map((x, i) => {
+      const other = offer[1 - i];
+      /* 相手と合えば残りの色、ずれれば選んだ色（相手はもう一方） */
+      return q[i] * (myVal[third] - deny * oppVal[third]) +
+             (1 - q[i]) * (myVal[x] - deny * oppVal[other]);
+    });
+    if (level === 2 && Math.abs(U[0] - U[1]) < 6 && rng() < 0.16)
+      return offer[U[0] >= U[1] ? 1 : 0];     /* ブラフ */
+    const noise = level === 2 ? 1.2 : 3;
+    const scored = U.map(u => u + rng() * noise);
+    return offer[scored[0] >= scored[1] ? 0 : 1];
   }
   function cpuMove(s, p, level, rng){
     rng = rng || Math.random;
@@ -665,7 +923,7 @@ const L = (() => {
     const scored = moves.map(m => {
       const after = simMove(s, p, m);
       let v;
-      if (level === 2 && !after.over && after.turn !== p) {
+      if (level === 2 && !after.over && after.phase === 'place' && after.turn !== p) {
         /* 強: 相手の最善応手まで読む */
         v = -bestReplyValue(after, 1 - p) + evaluate(after, p) * 0.15;
       } else {
@@ -681,8 +939,11 @@ const L = (() => {
   }
 
   return {HOLES, EDGES, TRIANGLES, TRIS_OF, LINES, ELEMENTS, FUSION, STAR, EL_COLOR, EL_NAME,
-    newGame, clone, emptyHoles, baseScore, scoreDetail, score, candidates, place, resolveFusion,
-    advance, applyMove, bonusPotential, evaluate, allMoves, cpuMove};
+    isEl, validOffer, validInit, randomEl, randomOffer, randomInit,
+    newGame, roundStarter, thirdEl, resolveDraft, applyDraft,
+    clone, emptyHoles, baseScore, scoreDetail, score, candidates, place, resolveFusion,
+    advance, applyMove, bonusPotential, handSetupValue, handValue, evaluate, allMoves, cpuMove,
+    colorValue, cpuDraftPick};
 })();
 /*LOGIC_END*/
 
@@ -1315,18 +1576,23 @@ let state = null;
 let names = ['白', '黒'];
 let cpuLevel = 1, cpuPlayer = 1;
 let selEl = 'Cr';
+let selIdx = 0;                /* 手持ちの何個目を選んでいるか */
 let busy = false;
-let pendingChoice = null;      /* {cands, hole, player, displayBoard} */
+let pendingChoice = null;      /* {cands, hole, player, el, displayBoard} */
 let glowTri = null;
 let matchGen = 0;
 let rematchFirst = 1;
+let draftUI = null;            /* {stage:'handoff'|'pick'|'waiting'|'reveal', picker, picks, cpuPick, reveal, done} */
+let draftTimer = null;
+let revealDoneAt = 0;          /* 公開を閉じた直後の連打で盤に置かないための時刻 */
+let draftResendTimer = null;
 
 function show(id){
   for (const s of ['gate','menu','online','game'])
     $(s).classList.toggle('hidden', s !== id);
 }
 function isHumanTurn(){
-  if (!state || state.over) return false;
+  if (!state || state.over || state.phase !== 'place') return false;
   if (mode === '2p') return true;
   if (mode === 'cpu') return state.turn !== cpuPlayer;
   if (mode === 'online') return !!NET && NET.started && state.turn === NET.myIndex;
@@ -1335,12 +1601,21 @@ function isHumanTurn(){
 function handPlayer(){
   if (mode === 'cpu') return 1 - cpuPlayer;
   if (mode === 'online' && NET) return NET.myIndex;
+  if (draftUI && draftUI.picker !== undefined && draftUI.picker !== null)
+    return draftUI.picker;
   return state ? state.turn : 0;
 }
 function msg(t){ $('msg').textContent = t; }
-/* 表示中の盤面での加点見込み（両者分。後手+1は盤に印なし） */
+function handMinis(p, size){
+  const hand = (state && state.hands && state.hands[p]) || [];
+  if (!hand.length) return '<span style="font-size:11px;color:#8A6A3B;font-weight:700">手持ちなし</span>';
+  return hand.map(el => miniGemSVG(
+    {owner:p, lv:1, el, pts:1, color:L.EL_COLOR[el]}, size || 22)).join('');
+}
+/* 表示中の盤面での加点見込み（両者分） */
 function bonusItemsFor(board){
-  const tmp = {board, first: state ? state.first : 0};
+  const tmp = {board, first: state ? state.first : 0,
+    hands:[[],[]], phase:'place', round:0};
   return [0,1].flatMap(p =>
     L.scoreDetail(tmp,p).items.filter(i => i.holes.length));
 }
@@ -1351,10 +1626,12 @@ function render(){
     const d = L.scoreDetail(state, p);
     $('name' + p).textContent = names[p];
     $('pts' + p).textContent = d.total;
-    const boardBonus = d.bonus - (p === state.first ? 0 : 1);
-    $('hand' + p).textContent =
-      boardBonus ? '加点+' + boardBonus : (p === state.first ? '先手' : '後手+1');
-    $('chip' + p).classList.toggle('turn', !state.over && state.turn === p);
+    $('hand' + p).innerHTML = handMinis(p, 22);
+    const bb = $('bonus' + p);
+    bb.textContent = d.bonus ? '加点+' + d.bonus : '';
+    bb.classList.toggle('hidden', !d.bonus);
+    $('chip' + p).classList.toggle('turn',
+      !state.over && (state.phase === 'draft' || state.turn === p));
   }
   const board = pendingChoice ? pendingChoice.displayBoard : state.board;
   renderBoard($('board'), {
@@ -1368,28 +1645,258 @@ function render(){
 }
 function renderHand(){
   const p = handPlayer();
+  const hand = (state && state.hands && state.hands[p]) || [];
+  if (selIdx >= hand.length) selIdx = Math.max(0, hand.length - 1);
+  selEl = hand[selIdx] || selEl;
   const row = $('handRow');
-  row.innerHTML = L.ELEMENTS.map(el => {
+  row.innerHTML = hand.map((el, i) => {
     const gem = {owner:p, lv:1, el, pts:1, color:L.EL_COLOR[el]};
-    return '<button class="handbtn' + (selEl === el ? ' sel' : '') + '" data-el="' + el + '"' +
+    return '<button class="handbtn' + (i === selIdx ? ' sel' : '') +
+      '" data-el="' + el + '" data-idx="' + i + '"' +
       (!isHumanTurn() || busy || pendingChoice ? ' disabled' : '') + '>' +
       '<svg viewBox="0 0 60 60">' + gemSVG(gem, 30, 30, 21) + '</svg>' +
-      '<span class="hcnt">∞</span><span class="hname">' + el + ' ' + L.EL_NAME[el] + '</span></button>';
-  }).join('');
+      '<span class="hname">' + el + ' ' + L.EL_NAME[el] + '</span></button>';
+  }).join('') || '<div style="flex:1;text-align:center;font-weight:700;color:#6B4A26;padding:14px">手持ちなし</div>';
   row.querySelectorAll('.handbtn').forEach(b => b.onclick = () => {
-    if (selEl !== b.dataset.el) { selEl = b.dataset.el; AudioSys.se('select', selEl); }
+    const i = Number(b.dataset.idx);
+    if (selIdx !== i) { selIdx = i; selEl = b.dataset.el; AudioSys.se('select', selEl); }
     renderHand();
   });
-  $('handHint').textContent = state.over ? '' :
+  $('handHint').textContent = !state || state.over ? '' :
     pendingChoice ? '光る三角形をタップして配合！' :
-    isHumanTurn() ? '宝石を選んで、空き穴をタップ' :
+    state.phase === 'draft' ? (
+      draftUI && draftUI.stage === 'handoff' ? names[draftUI.picker] + 'へ渡してね' :
+      draftUI && draftUI.stage === 'waiting' ? '相手の選択待ち…' :
+      draftUI && draftUI.stage === 'reveal' ? '' :
+      '発掘！ どちらを選ぶ？') :
+    isHumanTurn() ? '手持ちから選んで、空き穴をタップ' :
     mode === 'cpu' ? 'CPUが考えています…' : '相手の番です…';
 }
 function turnMsg(){
-  if (state.over) return '';
-  if (mode === 'cpu') return state.turn === cpuPlayer ? 'CPUの番' : 'あなたの番';
+  if (!state || state.over) return '';
+  if (state.phase === 'draft') return '発掘！ 同時に選ぼう';
+  if (mode === 'cpu') return state.turn === cpuPlayer ? 'CPUが置く番' : 'あなたの番';
   if (mode === 'online') return state.turn === NET.myIndex ? 'あなたの番' : names[state.turn] + 'さんの番';
-  return names[state.turn] + 'の番';
+  return names[state.turn] + 'が置く番';
+}
+
+/* ===== 発掘ドラフト画面 ===== */
+function draftGem(el, owner, cls){
+  return '<svg class="' + (cls || '') + '" viewBox="0 0 60 60">' +
+    gemSVG({owner, lv:1, el, pts:1, color:L.EL_COLOR[el]}, 30, 30, 21) + '</svg>';
+}
+function offerHTML(picker, selected, disabled){
+  return '<div class="draft-choices">' + state.offer.map(el =>
+    '<button class="draftbtn' + (selected === el ? ' sel' : '') +
+    '" data-draft-el="' + el + '"' + (disabled ? ' disabled' : '') + '>' +
+    draftGem(el, picker) +
+    '<span class="dname">' + el + ' ' + L.EL_NAME[el] + '</span></button>'
+  ).join('') + '</div>';
+}
+function battingHTML(picker){
+  const third = L.thirdEl(state.offer);
+  return '<div class="draft-batting"><span class="blabel">バッティング<br>→ 残りの色</span>' +
+    '<span>' + draftGem(third, picker) +
+    '<span class="bname">' + third + ' ' + L.EL_NAME[third] + '</span></span></div>';
+}
+function draftHandsHTML(picker){
+  const opp = 1 - picker;
+  const label = p => mode === '2p' ? names[p] :
+    (p === picker ? 'あなた' : names[p]);
+  return '<div class="draft-hands">' +
+    '<div class="draft-hand"><span class="hlabel">' + label(picker) + 'の手持ち</span>' +
+      handMinis(picker, 30) + '</div>' +
+    '<div class="draft-hand"><span class="hlabel">' + label(opp) + 'の手持ち</span>' +
+      handMinis(opp, 30) + '</div></div>';
+}
+function hideDraft(){
+  clearTimeout(draftTimer); draftTimer = null;
+  clearTimeout(draftResendTimer); draftResendTimer = null;
+  draftUI = null;
+  const ov = $('draftOverlay');
+  ov.classList.add('hidden');
+  ov.classList.remove('peek');
+}
+function renderDraft(){
+  const ov = $('draftOverlay'), card = $('draftCard');
+  if (!draftUI || !state) { ov.classList.add('hidden'); return; }
+  ov.classList.remove('hidden');
+  const st = draftUI.stage, picker = draftUI.picker;
+  if (st === 'handoff') {
+    card.innerHTML =
+      '<div class="draft-sub">発掘の選択は内緒だよ</div>' +
+      '<div class="handoff-name">' + (picker === 0 ? '○ ' : '● ') + names[picker] + 'の番</div>' +
+      '<div class="draft-sub">スマホを渡してね</div>' +
+      '<button class="btn primary" id="draftHandoffBtn" style="width:100%">' +
+        names[picker] + 'の選択へ</button>' +
+      '<button class="btn small draft-peek" id="draftHomeBtn">← ホーム</button> ' +
+      '<button class="btn small draft-peek" id="draftHelpBtn">📖</button>';
+    wireDraftHome();
+    $('draftHandoffBtn').onclick = () => {
+      /* 選択直後の連打・配置タップの勢いで受け渡しを飛ばさない */
+      if (Date.now() - (draftUI.handoffAt || 0) < 500) return;
+      AudioSys.se('select', 'Fe');
+      draftUI.stage = 'pick';
+      draftUI.shownAt = Date.now();
+      renderDraft(); renderHand();
+    };
+  } else if (st === 'pick') {
+    const who = mode === '2p' ? names[picker] + '、' : '';
+    card.innerHTML =
+      '<div class="draft-title">⛏️ 発掘！</div>' +
+      '<div class="draft-sub">' + who + 'どちらを選ぶ？</div>' +
+      offerHTML(picker, null, false) +
+      battingHTML(picker) +
+      draftHandsHTML(picker) +
+      '<button class="btn small draft-peek" id="draftPeek">👁 押している間、盤を見る</button> ' +
+      '<button class="btn small draft-peek" id="draftHomeBtn">← ホーム</button> ' +
+      '<button class="btn small draft-peek" id="draftHelpBtn">📖</button>';
+    wireDraftHome();
+    card.querySelectorAll('[data-draft-el]').forEach(b =>
+      b.onclick = () => {
+        /* 画面が切り替わった直後の連打が選択に化けないようにする */
+        if (Date.now() - (draftUI.shownAt || 0) < 280) return;
+        pickDraft(b.dataset.draftEl);
+      });
+    wirePeek();
+  } else if (st === 'waiting') {
+    const d = (mode === 'online' && NET) ? NET.draft : null;
+    const oppDone = d && d.commits && d.commits[1 - NET.myIndex];
+    card.innerHTML =
+      '<div class="draft-title">⛏️ 発掘！</div>' +
+      '<div class="draft-sub">' + (oppDone ? '相手も選んだよ！ 公開待ち…' : '相手の選択待ち…') + '</div>' +
+      offerHTML(picker, draftUI.myPick, true) +
+      battingHTML(picker) +
+      draftHandsHTML(picker) +
+      '<button class="btn small draft-peek" id="draftPeek">👁 押している間、盤を見る</button> ' +
+      '<button class="btn small draft-peek" id="draftHomeBtn">← ホーム</button> ' +
+      '<button class="btn small draft-peek" id="draftHelpBtn">📖</button>';
+    wireDraftHome();
+    wirePeek();
+  } else if (st === 'reveal') {
+    const r = draftUI.reveal;
+    card.innerHTML =
+      '<div class="draft-title">' + (r.batting ? '💥 バッティング！' : '✨ 別々にゲット！') + '</div>' +
+      '<div class="reveal-row">' + [0,1].map(p =>
+        '<div class="reveal-col"><div class="rname">' +
+          (p === 0 ? '○ ' : '● ') + names[p] + '</div>' +
+          draftGem(r.picks[p], p, 'picksvg') +
+          '<div class="rarrow">↓ 入手</div>' +
+          draftGem(r.got[p], p, 'gotsvg') +
+          '<div class="rgot">' + r.got[p] + ' ' + L.EL_NAME[r.got[p]] + '</div></div>'
+      ).join('') + '</div>' +
+      '<div class="reveal-tap">タップで進む</div>';
+    /* 選択タップのクリックが届いて即閉じないよう少し待ってからタップ有効 */
+    card.onclick = () => {
+      if (Date.now() - draftUI.revealAt > 450) finishReveal();
+    };
+  }
+  if (st !== 'reveal') card.onclick = null;
+}
+function wireDraftHome(){
+  const btn = $('draftHomeBtn');
+  if (btn) btn.onclick = () => $('btnHome').click();
+  const help = $('draftHelpBtn');
+  if (help) help.onclick = () => {
+    $('helpOverlay').classList.remove('hidden');
+    AudioSys.se('select','Fe');
+  };
+}
+function wirePeek(){
+  const btn = $('draftPeek');
+  if (!btn) return;
+  const ov = $('draftOverlay');
+  const on = e => { e.preventDefault(); ov.classList.add('peek'); };
+  const off = () => ov.classList.remove('peek');
+  btn.addEventListener('pointerdown', on);
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+}
+function beginDraft(){
+  if (!state || state.over || state.phase !== 'draft') { hideDraft(); return; }
+  clearTimeout(draftTimer); draftTimer = null;
+  busy = false; pendingChoice = null;
+  selIdx = 0;
+  if (mode === 'cpu') {
+    /* CPUの選択は人間の選択を見る前に決める（同時選択） */
+    draftUI = {stage:'pick', picker:1 - cpuPlayer, picks:{}, shownAt:Date.now(),
+      cpuPick: L.cpuDraftPick(state, cpuPlayer, cpuLevel)};
+  } else if (mode === '2p') {
+    const firstPicker = L.roundStarter(state);
+    draftUI = {stage:'handoff', picker:firstPicker, firstPicker, picks:{},
+      handoffAt:Date.now()};
+  } else if (mode === 'online' && NET) {
+    const d = ensureNetDraft();
+    draftUI = {stage: d.myPick ? 'waiting' : 'pick', picker:NET.myIndex,
+      myPick:d.myPick || null, shownAt:Date.now()};
+    if (d.myPick) scheduleDraftResend();
+  } else { hideDraft(); return; }
+  msg(turnMsg());
+  render();
+  renderDraft();
+  if (mode === 'online') tryOnlineDraftProgress();
+}
+function pickDraft(el){
+  if (!draftUI || draftUI.stage !== 'pick' || !state ||
+      state.phase !== 'draft' || !state.offer.includes(el)) return;
+  AudioSys.unlock();
+  /* 同端末2Pでは色ごとに音程を変えると先の選択が音で漏れるので中立音にする */
+  AudioSys.se('select', mode === '2p' ? 'Fe' : el);
+  if (mode === 'cpu') {
+    const picks = [];
+    picks[1 - cpuPlayer] = el;
+    picks[cpuPlayer] = draftUI.cpuPick;
+    applyLocalDraft(picks[0], picks[1]);
+  } else if (mode === '2p') {
+    draftUI.picks[draftUI.picker] = el;
+    if (draftUI.picker === draftUI.firstPicker) {
+      draftUI.picker = 1 - draftUI.picker;
+      draftUI.stage = 'handoff';
+      draftUI.handoffAt = Date.now();
+      selIdx = 0;
+      render(); renderDraft();
+    } else {
+      applyLocalDraft(draftUI.picks[0], draftUI.picks[1]);
+    }
+  } else if (mode === 'online' && NET) {
+    draftUI.myPick = el;
+    draftUI.stage = 'waiting';
+    render(); renderDraft();
+    commitOnlineDraft(el);
+    scheduleDraftResend();
+  }
+}
+function applyLocalDraft(pick0, pick1){
+  const res = L.applyDraft(state, pick0, pick1);
+  if (!res) return;
+  showReveal(res, afterDraftReveal);
+}
+function showReveal(res, done){
+  const gen = matchGen;
+  draftUI = {stage:'reveal', picker:null, reveal:res, done, revealAt:Date.now()};
+  busy = true;
+  selIdx = 0;
+  AudioSys.se(res.batting ? 'prompt' : 'select', res.got[0]);
+  msg(res.batting ? 'バッティング！ 残りの色を入手' : '別々にゲット！');
+  render();
+  renderDraft();
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => { if (gen === matchGen) finishReveal(); }, 1750);
+}
+function finishReveal(){
+  if (!draftUI || draftUI.stage !== 'reveal') return;
+  const done = draftUI.done;
+  revealDoneAt = Date.now();
+  hideDraft();
+  busy = false;
+  if (done) done();
+}
+function afterDraftReveal(){
+  render();
+  msg(turnMsg());
+  if (mode === 'cpu' && state && !state.over &&
+      state.phase === 'place' && state.turn === cpuPlayer) scheduleCpu();
 }
 
 async function animateMove(pre, player, el, hole, fusion, gen){
@@ -1461,8 +1968,9 @@ async function doMoveInner(player, el, hole, tri, gen){
   const pre = L.clone(state);
   const res = L.applyMove(state, player, el, hole, tri);
   if (!res) { busy = false; render(); return null; }
+  selIdx = 0;
   if (mode === 'online' && NET && NET.authority)
-    netBroadcastState({player, el, hole, fusion: res.fusion});
+    netBroadcastState({type:'move', player, el, hole, fusion: res.fusion});
   await animateMove(pre, player, el, hole, res.fusion, gen);
   if (gen !== matchGen) return res;
   busy = false;
@@ -1472,6 +1980,7 @@ async function doMoveInner(player, el, hole, tri, gen){
 function afterMove(res){
   render();
   if (state.over) { endMatch(); return; }
+  if (state.phase === 'draft') { beginDraft(); return; }
   msg(turnMsg());
   if (mode === 'cpu' && state.turn === cpuPlayer) scheduleCpu();
 }
@@ -1479,12 +1988,15 @@ async function scheduleCpu(){
   const gen = matchGen;
   busy = true; render();
   await sleep(620);
-  if (gen !== matchGen || !state || state.over) return;
+  if (gen !== matchGen || !state || state.over || state.phase !== 'place' ||
+      state.turn !== cpuPlayer) { busy = false; return; }
   const m = L.cpuMove(state, cpuPlayer, cpuLevel);
   busy = false;
   if (m) doMove(cpuPlayer, m.el, m.hole, m.tri);
+  else render();
 }
 function endMatch(){
+  hideDraft();
   AudioSys.stopAll();   /* 終了でBGM停止（蘇らない） */
   const details = [L.scoreDetail(state,0), L.scoreDetail(state,1)];
   const a = details[0].total, b = details[1].total;
@@ -1505,12 +2017,11 @@ function endMatch(){
   $('resultDetail').innerHTML = details.map((d,p) => {
     const grouped = new Map();
     for (const item of d.items) {
-      const cur = grouped.get(item.label) || {pts:0, count:0, second:item.type === 'second'};
+      const cur = grouped.get(item.label) || {pts:0, count:0};
       cur.pts += item.pts; cur.count++;
       grouped.set(item.label, cur);
     }
     const lines = [...grouped.entries()]
-      .sort((x,y) => Number(x[1].second) - Number(y[1].second))
       .map(([label,g]) =>
         '<div class="result-line"><span>' + label +
         (g.count > 1 ? ' ×' + g.count : '') + '</span><b>+' + g.pts + '</b></div>')
@@ -1524,18 +2035,19 @@ function endMatch(){
   msg('対局終了');
   render();
 }
-function startMatch(first){
+function startMatch(first, init){
   matchGen++;
-  state = L.newGame(first);
+  state = L.newGame(first, init);
   rematchFirst = 1 - first;
-  busy = false; pendingChoice = null; glowTri = null; selEl = 'Cr';
+  busy = false; pendingChoice = null; glowTri = null; selIdx = 0;
+  hideDraft();
   $('resultPanel').classList.add('hidden');
   $('fusionBanner').classList.remove('show');
   show('game');
   AudioSys.setScene('game');
   render();
-  msg(turnMsg());
-  if (mode === 'cpu' && state.turn === cpuPlayer) scheduleCpu();
+  if (state.phase === 'draft') beginDraft();
+  else msg(turnMsg());
 }
 
 /* 人間の配置（候補が複数なら選択UIへ） */
@@ -1543,6 +2055,9 @@ function humanPlace(hole){
   if (!isHumanTurn() || busy || pendingChoice) return;
   const p = state.turn;
   if (state.board[hole]) { AudioSys.se('error'); toast('そこにはもう宝石があるよ'); return; }
+  const hand = state.hands[p] || [];
+  if (!hand.includes(selEl)) { selIdx = 0; selEl = hand[0]; renderHand(); }
+  if (!selEl) { AudioSys.se('error'); return; }
   const sim = L.clone(state);
   const cands = L.place(sim, p, selEl, hole);
   if (!cands) { AudioSys.se('error'); return; }
@@ -1567,12 +2082,14 @@ function commitHuman(el, hole, tri){
     }
     busy = true; render();
     const gen = matchGen, round = NET.round;
-    netSend({type:'intent', el, hole, tri, round, ruleVersion: RULE_VERSION});
+    netSend({type:'intent', el, hole, tri, round,
+      draft: state ? state.round : -1, ruleVersion: RULE_VERSION});
     msg('相手に送っています…');
     clearTimeout(intentTimer);
     intentTimer = setTimeout(() => {
       if (gen !== matchGen || !NET || NET.round !== round || !busy) return;
-      if (state && !state.over && state.turn === NET.myIndex) {
+      if (state && !state.over && state.phase === 'place' &&
+          state.turn === NET.myIndex) {
         busy = false;
         toast('届かなかったみたい。もう一度置いてね');
         render(); msg(turnMsg());
@@ -1584,6 +2101,9 @@ function commitHuman(el, hole, tri){
 }
 $('board').addEventListener('pointerdown', e => {
   AudioSys.unlock();
+  if (draftUI) return;
+  /* 公開カードを閉じる連打がそのまま配置にならないようにする */
+  if (Date.now() - revealDoneAt < 320) return;
   const rect = $('board').getBoundingClientRect();
   const x = (e.clientX - rect.left) / rect.width * 400;
   const y = (e.clientY - rect.top) / rect.height * 400;
@@ -1621,11 +2141,13 @@ $('board').addEventListener('pointerdown', e => {
 </script>
 <script>
 /* ===== オンライン（Supabase Realtime broadcast+presence、既存作方式） =====
-   部屋を作った人=player0・白縁・先手 / 入った人=player1・黒縁。
-   手はホストが検証して状態を配信する。15分無操作で部屋失効。 */
+   部屋を作った人=player0・白縁 / 入った人=player1・黒縁（再戦で先後交代）。
+   初期手持ち・発掘2色はホストが決めて同期し、配置・発掘の解決もホストが検証・配信。
+   発掘の同時選択はコミット方式: ハッシュを先に送り合い、両者揃ったら公開する
+   （公開後に選択を変えられない）。15分無操作で部屋失効。 */
 const SB_URL = 'https://dyclzavipuynrpaqaxje.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
-const RULE_VERSION = 2;
+const RULE_VERSION = 3;
 let NET = null;
 let inviteParams = null;
 try {
@@ -1683,7 +2205,8 @@ function connectRoom(code, role){
     topic: 'realtime:corundum-triangle-room-' + code,
     ref:0, joinRef:null, joined:false, peers:{}, oppInstanceId:null,
     peerRuleVersion: undefined, started:false, round:0, seq:0, lastSeq:-1,
-    rematch:[false,false], first:0, goneTimer:null,
+    rematch:[false,false], first:0, goneTimer:null, draft:null,
+    lastStart:null, lastSyncAt:0,
     lastActivity: Date.now(), heartbeat:null, retrack:null, expiry:null,
     reconnects:0, intentional:false};
   const net = NET;
@@ -1789,6 +2312,8 @@ function onPeers(net){
 function opponentLeft(net){
   if (NET !== net) return;
   net.oppName = ''; net.oppInstanceId = null; net.peerRuleVersion = undefined;
+  net.draft = null;
+  hideDraft();
   matchGen++;
   if (!net.started) {
     /* 開始前にホストが退出したら残った側がホストになる */
@@ -1821,83 +2346,412 @@ function netSend(m){
   return true;
 }
 function startOnlineGame(first){
-  const net = NET; if (!net) return;
+  const net = NET; if (!net || !net.authority) return;
   net.started = true;
   net.rematch = [false,false];
   net.seq = 0; net.lastSeq = -1;
   net.round = (net.round || 0) + 1;
   net.first = first;
+  net.draft = null;
   mode = 'online';
-  names = [
-    net.authority ? net.name : (net.oppName || '相手'),
-    net.authority ? (net.oppName || '相手') : net.name,
-  ];
-  if (net.authority)
-    netSend({type:'start', hostName: net.name, round: net.round, first,
-      ruleVersion: RULE_VERSION});
-  startMatch(first);
+  names = [net.name, net.oppName || '相手'];
+  /* 初期手持ち・最初の発掘はホストが決めて同期（ゲストは改変できない） */
+  const init = L.randomInit();
+  net.lastStart = {round: net.round, first,
+    init: JSON.parse(JSON.stringify(init))};
+  netSend({type:'start', hostName: net.name, round: net.round, first,
+    init, ruleVersion: RULE_VERSION});
+  startMatch(first, init);
 }
 function netBroadcastState(event){
   const net = NET; if (!net) return;
   netSend({type:'state', round: net.round, seq: ++net.seq,
     state, event, ruleVersion: RULE_VERSION});
 }
+/* 相手が解決/配置の配信を取りこぼしていたら現在状態を再送して同期し直す */
+function maybeSyncState(net){
+  if (!net || !net.authority || !net.started || !state) return;
+  const now = Date.now();
+  if (now - (net.lastSyncAt || 0) < 2000) return;
+  net.lastSyncAt = now;
+  netBroadcastState({type:'sync'});
+}
+const NET_GEM_KINDS = {};
+for (const f of Object.values(L.FUSION)) NET_GEM_KINDS[f.kind] = f;
+/* 盤上の宝石は正規の値だけ受け付ける（色・名前等の文字列注入や点数改変を防ぐ） */
+function validNetGem(g){
+  if (!g || typeof g !== 'object') return false;
+  if (!(g.owner === 0 || g.owner === 1)) return false;
+  if (g.lv === 1)
+    return L.isEl(g.el) && g.pts === 1 && g.color === L.EL_COLOR[g.el] &&
+      g.name === g.el && !g.kind && !g.color2 && !g.baseKind;
+  if (g.lv === 2) {
+    const f = NET_GEM_KINDS[g.kind];
+    return !!f && g.name === f.name && g.pts === f.pts && g.color === f.color &&
+      (g.color2 || null) === (f.color2 || null) && !g.el && !g.baseKind;
+  }
+  if (g.lv === 3) {
+    const f = NET_GEM_KINDS[g.baseKind];
+    return g.kind === 'star' && g.name === '大結晶' && g.pts === 12 && !!f &&
+      g.baseName === f.name && g.color === f.color &&
+      (g.color2 || null) === (f.color2 || null) && !g.el;
+  }
+  return false;
+}
 function validNetState(s){
-  return !!s && s.ruleVersion === RULE_VERSION &&
-    Array.isArray(s.board) && s.board.length === 13 &&
-    s.board.every(g => g === null || (!!g &&
-      (g.owner === 0 || g.owner === 1) &&
-      (g.lv === 1 || g.lv === 2 || g.lv === 3) &&
-      Number.isFinite(g.pts) && typeof g.color === 'string')) &&
-    (s.turn === 0 || s.turn === 1) && (s.first === 0 || s.first === 1) &&
-    typeof s.over === 'boolean' && Number.isFinite(s.moves);
+  if (!s || typeof s !== 'object' || s.ruleVersion !== RULE_VERSION) return false;
+  if (!Array.isArray(s.board) || s.board.length !== 13) return false;
+  if (!s.board.every(g => g === null || validNetGem(g))) return false;
+  if (!(s.turn === 0 || s.turn === 1) || !(s.first === 0 || s.first === 1))
+    return false;
+  if (typeof s.over !== 'boolean' ||
+      !Number.isInteger(s.moves) || s.moves < 0 || s.moves > 200) return false;
+  if (!['draft','place','over'].includes(s.phase)) return false;
+  if (s.over !== (s.phase === 'over')) return false;
+  if (s.over ? !(s.winner === 0 || s.winner === 1) : s.winner !== null)
+    return false;
+  if (s.over && s.board.some(g => !g)) return false;
+  if (!Number.isInteger(s.round) || s.round < 0 || s.round > 200) return false;
+  if (!(s.placedInRound === 0 || s.placedInRound === 1)) return false;
+  if (!Array.isArray(s.hands) || s.hands.length !== 2 ||
+      !s.hands.every(h => Array.isArray(h) && h.length <= 2 &&
+        h.every(el => L.isEl(el)))) return false;
+  if (s.phase === 'draft' ? !L.validOffer(s.offer) : s.offer !== null)
+    return false;
+  /* フェーズ・先置き・手持ち数・手番の整合（壊れた/改変された状態を弾く） */
+  const starter = L.roundStarter(s), other = 1 - starter;
+  const handLens = s.hands.map(h => h.length);
+  if (s.phase === 'draft') {
+    if (s.placedInRound !== 0 || s.turn !== starter ||
+        handLens[0] !== 1 || handLens[1] !== 1) return false;
+  } else if (s.phase === 'place' && s.placedInRound === 0) {
+    if (s.turn !== starter || handLens[0] !== 2 || handLens[1] !== 2)
+      return false;
+  } else if (s.phase === 'place') {
+    if (s.turn !== other || handLens[starter] !== 1 || handLens[other] !== 2)
+      return false;
+  } else if (s.placedInRound === 0) {
+    if (s.turn !== starter || handLens[starter] !== 1 || handLens[other] !== 2)
+      return false;
+  } else {
+    if (s.turn !== other || handLens[0] !== 1 || handLens[1] !== 1)
+      return false;
+  }
+  const ld = s.lastDraft;
+  if (ld === null) return s.phase === 'draft' && s.round === 0;
+  if (!ld || typeof ld !== 'object' || !L.validOffer(ld.offer) ||
+      !Array.isArray(ld.picks) || ld.picks.length !== 2 ||
+      !Array.isArray(ld.got) || ld.got.length !== 2 ||
+      !Number.isInteger(ld.round) || ld.round < 0 || ld.round > s.round)
+    return false;
+  const resolved = L.resolveDraft(ld.offer, ld.picks[0], ld.picks[1]);
+  if (!resolved || resolved.batting !== ld.batting ||
+      resolved.got[0] !== ld.got[0] || resolved.got[1] !== ld.got[1])
+    return false;
+  if (s.phase !== 'draft' && ld.round !== s.round) return false;
+  return true;
+}
+/* ホストの発掘解決が、コミット済みの選択（自分の選択・検証済みの相手公開）と
+   食い違っていたら受け付けない。pre は解決前の自分の状態。 */
+function draftStateConsistent(net, pre, next, event){
+  if (!pre || pre.phase !== 'draft' || next.phase !== 'place' ||
+      next.placedInRound !== 0 || next.round !== pre.round) return true;
+  const d = net.draft, me = net.myIndex, opp = 1 - me;
+  const myPick = d && (d.myPick || (d.reveals && d.reveals[me]));
+  const oppPick = d && d.verified && d.verified[opp] && d.reveals[opp];
+  const ld = next.lastDraft;
+  if (!ld || ld.offer.join() !== pre.offer.join()) return false;
+  if (myPick && ld.picks[me] !== myPick) return false;
+  if (oppPick && ld.picks[opp] !== oppPick) return false;
+  if (event && event.type === 'draft') {
+    const ev = event.draft;
+    if (!ev || !Array.isArray(ev.picks) || !Array.isArray(ev.got) ||
+        ev.picks.join() !== ld.picks.join() || ev.got.join() !== ld.got.join() ||
+        ev.batting !== ld.batting || !L.validOffer(ev.offer) ||
+        ev.offer.join() !== pre.offer.join()) return false;
+  }
+  if (myPick && oppPick) {
+    const picks = []; picks[me] = myPick; picks[opp] = oppPick;
+    const r = L.resolveDraft(pre.offer, picks[0], picks[1]);
+    if (!r) return false;
+    for (const p of [0,1]) {
+      const expected = [...pre.hands[p], r.got[p]].join();
+      if (next.hands[p].join() !== expected) return false;
+    }
+  }
+  return true;
+}
+/* 演出用イベントは形を検証してから使う（壊れたイベントで固まらない・注入しない） */
+function sanitizeMoveEvent(event, pre){
+  if (!event || event.type !== 'move') return null;
+  const {player, el, hole} = event;
+  if (!(player === 0 || player === 1) || !L.isEl(el) ||
+      !Number.isInteger(hole) || hole < 0 || hole > 12) return null;
+  let fusion = null;
+  const f = event.fusion;
+  if (f && Array.isArray(f.tri) && f.tri.length === 3 &&
+      new Set(f.tri).size === 3 && f.tri.includes(hole) &&
+      f.tri.every(h => Number.isInteger(h) && h >= 0 && h <= 12) &&
+      f.tri.includes(f.survivor) &&
+      Array.isArray(f.removed) && f.removed.length === 2 &&
+      f.removed.every(h => f.tri.includes(h) && h !== f.survivor) &&
+      (f.lv === 2 || f.lv === 3) &&
+      [...Object.values(L.FUSION).map(x => x.name), '大結晶'].includes(f.name) &&
+      Number.isInteger(f.pts) && f.pts >= 4 && f.pts <= 12) {
+    const removedGems = f.removed.map(h =>
+      (pre && pre.board[h]) || null);
+    if (removedGems.every(g => g && validNetGem(g)))
+      fusion = {lv:f.lv, name:f.name, pts:f.pts, survivor:f.survivor,
+        tri:f.tri.slice(), removed:f.removed.slice(), removedGems,
+        placed:hole, player};
+  }
+  return {player, el, hole, fusion};
 }
 let netStateChain = Promise.resolve();
 function onNetState(net, m){
-  if (m.seq <= net.lastSeq) return;
+  if (!Number.isInteger(m.seq) || m.seq < 0 || m.seq > 1000000 ||
+      m.seq <= net.lastSeq) return;
   net.lastSeq = m.seq;
   clearTimeout(intentTimer);
   const gen = matchGen;
   const run = async () => {
     if (gen !== matchGen) return;
     const pre = state ? L.clone(state) : null;
+    if (!draftStateConsistent(net, pre, m.state, m.event)) {
+      toast('発掘解決が公開と合いません');
+      busy = false;
+      if (draftUI && draftUI.stage === 'waiting') renderDraft();
+      return;
+    }
     state = m.state;
-    busy = true; pendingChoice = null;
-    if (pre && m.event)
-      await animateMove(pre, m.event.player, m.event.el, m.event.hole, m.event.fusion, gen);
-    if (gen !== matchGen) return;
-    busy = false;
-    afterMove(null);
+    busy = true; pendingChoice = null; selIdx = 0;
+    try {
+      if (m.event && m.event.type === 'draft' && m.event.draft) {
+        showReveal(m.state.lastDraft, afterDraftReveal);
+        return;
+      }
+      const mv = sanitizeMoveEvent(m.event, pre);
+      if (pre && mv)
+        await animateMove(pre, mv.player, mv.el, mv.hole, mv.fusion, gen);
+      if (gen !== matchGen) return;
+      busy = false;
+      if (state.phase !== 'draft') hideDraft();
+      afterMove(null);
+    } catch(e) {
+      if (gen !== matchGen) return;
+      busy = false;
+      if (state && state.phase !== 'draft') hideDraft();
+      render();
+      afterMove(null);
+    }
   };
   netStateChain = netStateChain.then(run, run).catch(() => {});
 }
+
+/* ===== 発掘コミット＆公開 ===== */
+async function sha256Hex(str){
+  try {
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      const buf = await crypto.subtle.digest('SHA-256',
+        new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)]
+        .map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+  } catch(e){}
+  /* 非セキュア環境向けフォールバック（cyrb53×4で64桁hex） */
+  let out = '';
+  for (let seed = 0; seed < 4; seed++) {
+    let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    out += (h2 >>> 0).toString(16).padStart(8,'0') +
+           (h1 >>> 0).toString(16).padStart(8,'0');
+  }
+  return out;
+}
+function randomNonce(){
+  try {
+    const a = new Uint8Array(16);
+    crypto.getRandomValues(a);
+    return [...a].map(b => b.toString(16).padStart(2,'0')).join('');
+  } catch(e){
+    return Array.from({length:32}, () =>
+      Math.floor(Math.random() * 16).toString(16)).join('');
+  }
+}
+const draftCommitString = (key, player, el, nonce) =>
+  'corundum-draft:' + key + ':' + player + ':' + el + ':' + nonce;
+function ensureNetDraft(){
+  const key = NET.round + ':' + (state ? state.round : -1);
+  if (!NET.draft || NET.draft.key !== key) {
+    NET.draft = {key, myPick:null, nonce:null, myHash:null,
+      commits:{}, reveals:{}, verified:{}, pendingReveal:null,
+      sentReveal:false, applied:false, lastResend:0};
+  }
+  return NET.draft;
+}
+async function commitOnlineDraft(el){
+  const net = NET, gen = matchGen;
+  const d = ensureNetDraft();
+  if (d.myPick && d.myPick !== el) return;   /* 一度選んだら変えられない */
+  d.myPick = el;
+  if (!d.nonce) d.nonce = randomNonce();
+  const hash = await sha256Hex(
+    draftCommitString(d.key, net.myIndex, el, d.nonce));
+  if (NET !== net || gen !== matchGen || net.draft !== d) return;
+  d.myHash = hash;
+  d.commits[net.myIndex] = hash;
+  netSend({type:'draft-commit', round:net.round,
+    draft:state ? state.round : -1, hash, ruleVersion:RULE_VERSION});
+  tryOnlineDraftProgress();
+}
+function scheduleDraftResend(){
+  clearTimeout(draftResendTimer);
+  const gen = matchGen;
+  draftResendTimer = setTimeout(() => {
+    if (gen !== matchGen || !NET || !state || state.phase !== 'draft' ||
+        !draftUI || draftUI.stage !== 'waiting') return;
+    resendDraftMessages(true);
+    scheduleDraftResend();
+  }, 4000);
+}
+function resendDraftMessages(force){
+  if (!NET || !NET.draft || !state || state.phase !== 'draft') return;
+  const d = NET.draft, now = Date.now();
+  if (!force && now - d.lastResend < 3000) return;
+  d.lastResend = now;
+  if (d.myHash)
+    netSend({type:'draft-commit', round:NET.round, draft:state.round,
+      hash:d.myHash, ruleVersion:RULE_VERSION});
+  if (d.sentReveal && d.myPick && d.nonce)
+    netSend({type:'draft-reveal', round:NET.round, draft:state.round,
+      el:d.myPick, nonce:d.nonce, ruleVersion:RULE_VERSION});
+}
+async function verifyOppReveal(){
+  const net = NET;
+  if (!net || !state || state.phase !== 'draft') return;
+  const d = ensureNetDraft(), opp = 1 - net.myIndex;
+  const pend = d.pendingReveal;
+  if (!pend || !d.commits[opp] || d.verified[opp]) return;
+  const hash = await sha256Hex(
+    draftCommitString(d.key, opp, pend.el, pend.nonce));
+  if (NET !== net || net.draft !== d) return;
+  if (hash !== d.commits[opp]) { d.pendingReveal = null; return; }
+  d.reveals[opp] = pend.el;
+  d.verified[opp] = true;
+  d.pendingReveal = null;
+  tryOnlineDraftProgress();
+}
+function tryOnlineDraftProgress(){
+  const net = NET;
+  if (!net || !net.started || !state || state.over ||
+      state.phase !== 'draft') return;
+  const d = ensureNetDraft(), opp = 1 - net.myIndex;
+  /* 両者のコミットが揃ったら公開する（相手はもう変えられない） */
+  if (d.myHash && d.myPick && d.commits[opp] && !d.sentReveal) {
+    d.sentReveal = true;
+    d.reveals[net.myIndex] = d.myPick;
+    d.verified[net.myIndex] = true;
+    netSend({type:'draft-reveal', round:net.round, draft:state.round,
+      el:d.myPick, nonce:d.nonce, ruleVersion:RULE_VERSION});
+  }
+  if (draftUI && draftUI.stage === 'waiting') renderDraft();
+  /* ホストが両者の公開を検証して解決・配信する */
+  if (net.authority && !d.applied && d.verified[0] && d.verified[1] &&
+      d.reveals[0] && d.reveals[1]) {
+    d.applied = true;
+    const res = L.applyDraft(state, d.reveals[0], d.reveals[1]);
+    if (!res) return;
+    netBroadcastState({type:'draft', draft:res});
+    showReveal(res, afterDraftReveal);
+  }
+}
 function onNetMessage(net, m){
+  if (!m || typeof m !== 'object' || typeof m.type !== 'string') return;
   if (m.from === net.instanceId) return;
+  /* 相手が特定できている間は、部屋にいる第三者のメッセージを受け付けない */
+  if (net.oppInstanceId && m.from !== net.oppInstanceId) return;
   net.lastActivity = Date.now();
   switch (m.type) {
     case 'hello': {
       net.oppName = cleanName(m.name) || net.oppName || '相手';
       if (m.ruleVersion !== undefined) net.peerRuleVersion = m.ruleVersion;
       updateOnlineUI();
+      resendDraftMessages(false);
+      /* 開始/再戦の配布を取りこぼした相手へ同じ配布を再送する
+         （受け取った側は同じ局の再送を無視する） */
+      if (net.authority && net.started && net.lastStart &&
+          net.peerRuleVersion === RULE_VERSION)
+        netSend({type:'start', hostName: net.name,
+          round: net.lastStart.round, first: net.lastStart.first,
+          init: net.lastStart.init, ruleVersion: RULE_VERSION});
       break;
     }
     case 'start': {
       if (net.authority || m.ruleVersion !== RULE_VERSION) return;
+      if (!Number.isInteger(m.round) || m.round < 1 || m.round > 100000 ||
+          !L.validInit(m.init)) return;
+      if (net.started && m.round === net.round) return;   /* 再送は無視 */
       net.round = m.round;
       net.first = m.first === 1 ? 1 : 0;
       net.oppName = cleanName(m.hostName) || net.oppName;
       net.started = true;
       net.rematch = [false,false];
       net.lastSeq = -1;
+      net.draft = null;
       mode = 'online';
       names = [net.oppName || '相手', net.name];
-      startMatch(m.first === 1 ? 1 : 0);
+      startMatch(net.first, m.init);
+      break;
+    }
+    case 'draft-commit': {
+      if (!net.started || m.round !== net.round ||
+          m.ruleVersion !== RULE_VERSION || !state) return;
+      if (state.phase !== 'draft') {
+        /* 解決済みなのに相手がまだ待っている＝配信の取りこぼし。再同期する */
+        if (m.draft === state.round) maybeSyncState(net);
+        return;
+      }
+      if (m.draft !== state.round) return;
+      if (typeof m.hash !== 'string' || !/^[0-9a-f]{64}$/.test(m.hash)) return;
+      const d = ensureNetDraft(), opp = 1 - net.myIndex;
+      if (d.commits[opp] && d.commits[opp] !== m.hash) return;
+      d.commits[opp] = m.hash;
+      verifyOppReveal();
+      tryOnlineDraftProgress();
+      break;
+    }
+    case 'draft-reveal': {
+      if (!net.started || m.round !== net.round ||
+          m.ruleVersion !== RULE_VERSION || !state) return;
+      if (state.phase !== 'draft') {
+        if (m.draft === state.round) maybeSyncState(net);
+        return;
+      }
+      if (m.draft !== state.round) return;
+      if (!state.offer.includes(m.el) ||
+          typeof m.nonce !== 'string' ||
+          !/^[0-9a-f]{16,64}$/.test(m.nonce)) return;
+      const d = ensureNetDraft(), opp = 1 - net.myIndex;
+      if (d.verified[opp]) return;
+      d.pendingReveal = {el:m.el, nonce:m.nonce};
+      verifyOppReveal();
       break;
     }
     case 'intent': {
       if (!net.authority || !net.started || m.round !== net.round ||
           m.ruleVersion !== RULE_VERSION) return;
-      if (!state || state.over || state.turn !== 1 - net.myIndex) return;
+      if (!state || state.over || state.phase !== 'place' ||
+          state.turn !== 1 - net.myIndex || m.draft !== state.round) {
+        /* 遅れて届いた/重複した意図。相手の状態がずれていたら再同期する */
+        maybeSyncState(net);
+        return;
+      }
       /* ホストが検証して適用・配信 */
       const p = state.turn;
       const sim = L.clone(state);
@@ -1935,6 +2789,7 @@ function onNetMessage(net, m){
   }
 }
 function leaveRoom(silent){
+  hideDraft();
   if (!NET) return;
   const net = NET; NET = null; net.intentional = true;
   clearInterval(net.heartbeat); clearInterval(net.retrack);
@@ -2004,6 +2859,7 @@ $('btnCopyInvite').onclick = async () => {
 function goHome(){
   matchGen++;
   busy = false; pendingChoice = null;
+  hideDraft();
   if (mode === 'online' && NET && NET.started) { /* 対局中ホーム=退出扱い */ }
   mode = null;
   AudioSys.setScene('title');
@@ -2094,6 +2950,7 @@ document.addEventListener('touchmove', e => {
   if (e.target.closest && (e.target.closest('#helpSheet') ||
       e.target.closest('#menu') || e.target.closest('#online') ||
       e.target.closest('#resultPanel') ||
+      e.target.closest('#draftCard') ||
       e.target.closest('input'))) return;
   e.preventDefault();
 }, {passive:false});
