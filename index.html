@@ -3,195 +3,288 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#DEC49E">
+<meta name="theme-color" content="#070818">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>コランダム・トライアングル</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
+/* ===== 宇宙テーマ（2026-12-26 梅田さん指示: スパイダーみたいに宇宙空間に光る線、
+   宝石は写実的に、完成したら音楽に合わせてゆっくり回転＋キラキラ） =====
+   背景の星屑・星雲はCSSグラデーションの静的焼き込み（粒子アニメなし）。
+   回転周期の正はJS側の GEM_BPM / GEM_BARS_PER_REV（下の値はその初期値）。 */
+:root{
+  --ink:#F4F0FF; --muted:#B6AFD6; --faint:#8E88B8;
+  --gold:#FFC93C; --gold-soft:#FFE9B8; --ruby:#E0113A;
+  --panel:rgba(16,18,42,.78); --panel-line:rgba(150,160,255,.34);
+  --gem-rot-period:16.000s;   /* 60BPM・4/4・4小節でゆっくり1回転 */
+  --gem-bar-period:4.000s;    /* 60BPM・4/4・1小節（きらめき周期） */
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
 body{
   font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
-  background:linear-gradient(180deg,#EFDCB8 0%,#DEC49E 55%,#D3B586 100%);
-  color:#3A2A18;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  background:
+    radial-gradient(120% 70% at 50% -10%, #1B1440 0%, rgba(27,20,64,0) 60%),
+    radial-gradient(90% 60% at 85% 110%, #2A0E2E 0%, rgba(42,14,46,0) 55%),
+    linear-gradient(180deg,#070818 0%,#0A0C26 55%,#05060F 100%);
+  color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+/* 星屑（静的タイル。アニメーションさせない） */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 24px 38px, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
+    radial-gradient(1.1px 1.1px at 148px 96px, rgba(205,215,255,.8), rgba(205,215,255,0) 70%),
+    radial-gradient(1.3px 1.3px at 226px 24px, rgba(255,233,184,.85), rgba(255,233,184,0) 70%),
+    radial-gradient(1px 1px at 84px 178px, rgba(255,255,255,.65), rgba(255,255,255,0) 70%),
+    radial-gradient(1.8px 1.8px at 196px 150px, rgba(255,255,255,.9), rgba(255,255,255,0) 70%),
+    radial-gradient(1px 1px at 40px 238px, rgba(190,200,255,.7), rgba(190,200,255,0) 70%),
+    radial-gradient(1.2px 1.2px at 262px 212px, rgba(255,205,220,.8), rgba(255,205,220,0) 70%),
+    radial-gradient(1px 1px at 120px 268px, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+    radial-gradient(1.4px 1.4px at 310px 70px, rgba(255,255,255,.85), rgba(255,255,255,0) 70%),
+    radial-gradient(1px 1px at 340px 300px, rgba(205,215,255,.6), rgba(205,215,255,0) 70%),
+    radial-gradient(1.1px 1.1px at 60px 330px, rgba(255,255,255,.7), rgba(255,255,255,0) 70%),
+    radial-gradient(1.5px 1.5px at 170px 356px, rgba(190,225,255,.85), rgba(190,225,255,0) 70%);
+  background-size:384px 384px;
+}
+/* 星雲（宝石の色が映えるよう淡く。紫・青緑・ルビー） */
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(560px 380px at 12% -6%, rgba(124,58,237,.30), rgba(124,58,237,0) 70%),
+    radial-gradient(520px 420px at 96% 22%, rgba(14,149,148,.20), rgba(14,149,148,0) 70%),
+    radial-gradient(640px 460px at 50% 112%, rgba(200,16,46,.20), rgba(200,16,46,0) 70%),
+    radial-gradient(420px 320px at 82% 88%, rgba(29,79,184,.22), rgba(29,79,184,0) 70%);
+}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .screen{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 14px;min-height:0;touch-action:none}
 #menu,#online{touch-action:pan-y}
 .hidden{display:none!important}
 button{font-family:inherit;cursor:pointer;border:none}
 .btn{
-  background:#FFF8EA;color:#3A2A18;border:2px solid #B98F57;border-radius:16px;
-  font-size:19px;font-weight:700;padding:13px 18px;box-shadow:0 3px 0 #B98F57;
+  background:rgba(22,24,54,.85);color:var(--ink);border:1.6px solid rgba(190,198,255,.55);border-radius:16px;
+  font-size:19px;font-weight:700;padding:13px 18px;box-shadow:0 0 14px rgba(130,150,255,.14) inset,0 4px 14px rgba(0,0,0,.35);
   transition:transform .06s;
 }
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #B98F57}
-.btn.primary{background:linear-gradient(180deg,#C8102E,#9E0C24);color:#FFF8EA;border-color:#7A0A1D;box-shadow:0 3px 0 #7A0A1D}
-.btn.primary:active{box-shadow:0 1px 0 #7A0A1D}
+.btn:active{transform:translateY(2px)}
+.btn.primary{background:linear-gradient(180deg,#E0113A,#9E0C24);color:#FFF6F8;border-color:rgba(255,180,195,.65);
+  box-shadow:0 0 20px rgba(224,17,58,.38),0 4px 14px rgba(0,0,0,.4)}
 .btn.small{font-size:15px;padding:9px 14px;border-radius:13px}
-.btn:disabled{opacity:.45}
+.btn:disabled{opacity:.4}
 .seg{display:flex;gap:6px}
 .seg button{
-  background:#FFF8EA;border:2px solid #B98F57;border-radius:12px;color:#3A2A18;
+  background:rgba(22,24,54,.85);border:1.6px solid rgba(190,198,255,.45);border-radius:12px;color:var(--ink);
   font-size:16px;font-weight:700;padding:8px 14px;
 }
-.seg button.on{background:#3A2A18;color:#FFE9B8;border-color:#3A2A18}
+.seg button.on{background:#F4F0FF;color:#14102E;border-color:#F4F0FF;box-shadow:0 0 14px rgba(220,228,255,.45)}
 /* ===== ゲート ===== */
 #gate{justify-content:center;gap:2px;text-align:center;cursor:pointer}
-.en-title{letter-spacing:.42em;font-size:12.5px;font-weight:700;color:#8A6A3B;margin-left:.42em}
+.en-title{letter-spacing:.42em;font-size:12.5px;font-weight:700;color:#C9C2EE;margin-left:.42em;
+  text-shadow:0 0 12px rgba(170,180,255,.8)}
 .ornament{display:flex;gap:10px;align-items:center;margin:6px 0 2px}
 h1.title{
   font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
-  font-size:clamp(38px,11vw,50px);line-height:1.16;margin:2px 0;font-weight:800;color:#402E16;
+  font-size:clamp(38px,11vw,50px);line-height:1.16;margin:2px 0;font-weight:800;color:#FFF9FF;
+  text-shadow:0 0 18px rgba(255,170,205,.55),0 0 44px rgba(150,160,255,.45),0 2px 10px rgba(0,0,0,.6);
 }
-.tagline{font-size:14.5px;color:#6B4A26;margin:4px 0 8px;font-weight:600}
+.tagline{font-size:14.5px;color:var(--muted);margin:4px 0 8px;font-weight:600}
 #gateBoard{width:min(72vw,300px);aspect-ratio:1}
-.tap-prompt{font-size:19px;font-weight:800;color:#9E0C24;margin-top:10px;animation:pulse 1.5s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.97)}}
-.count-line{font-size:13px;color:#8A6A3B;margin-top:6px}
+.tap-prompt{font-size:19px;font-weight:800;color:var(--gold-soft);margin-top:10px;
+  text-shadow:0 0 14px rgba(255,201,60,.65);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.98)}}
+.count-line{font-size:13px;color:var(--faint);margin-top:6px}
 /* ===== メニュー ===== */
 #menu{overflow-y:auto}
-.menu-title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(21px,6.9vw,27px);white-space:nowrap;font-weight:800;margin:6px 0 0;text-align:center;line-height:1.25}
-.menu-sub{font-size:13px;color:#6B4A26;margin:2px 0 10px;font-weight:600;text-align:center}
+.menu-title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(21px,6.9vw,27px);white-space:nowrap;font-weight:800;margin:6px 0 0;text-align:center;line-height:1.25;
+  color:#FFF9FF;text-shadow:0 0 16px rgba(255,170,205,.5),0 0 36px rgba(150,160,255,.4)}
+.menu-sub{font-size:13px;color:var(--muted);margin:2px 0 10px;font-weight:600;text-align:center}
 .card{
-  width:100%;background:rgba(255,248,234,.75);border:2px solid #C7A26B;border-radius:18px;
-  padding:12px 14px;margin-bottom:10px;
+  width:100%;background:var(--panel);border:1.6px solid var(--panel-line);border-radius:18px;
+  padding:12px 14px;margin-bottom:10px;box-shadow:0 6px 22px rgba(0,0,0,.35);
 }
 .card h2{font-size:17px;margin:0 0 9px}
 .card .row{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
 .card .row:last-child{margin-bottom:0}
-.card .lbl{font-size:14px;font-weight:700;color:#6B4A26;min-width:52px}
+.card .lbl{font-size:14px;font-weight:700;color:var(--muted);min-width:52px}
 .card .btn{flex:1;white-space:nowrap;font-size:18px;padding:13px 8px}
-.teaser{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px;font-weight:800;color:#6B4A26;font-size:15px}
-.footer{margin-top:auto;padding:10px 0 4px;text-align:center;font-size:12.5px;color:#8A6A3B;line-height:1.9}
-.footer a{color:#8A6A3B}
-.copybtn{background:#FFF8EA;border:1.5px solid #B98F57;border-radius:8px;font-size:11.5px;padding:2px 8px;color:#3A2A18;font-weight:700}
+.teaser{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px;font-weight:800;color:var(--ink);font-size:15px}
+.footer{margin-top:auto;padding:10px 0 4px;text-align:center;font-size:12.5px;color:var(--faint);line-height:1.9}
+.footer a{color:var(--muted)}
+.copybtn{background:rgba(22,24,54,.9);border:1.5px solid rgba(190,198,255,.45);border-radius:8px;font-size:11.5px;padding:2px 8px;color:var(--ink);font-weight:700}
 .soundrow{display:flex;gap:8px;justify-content:center;margin:2px 0 8px}
-.soundrow button{background:rgba(255,248,234,.85);border:2px solid #B98F57;border-radius:999px;font-size:14px;font-weight:700;padding:6px 14px;color:#3A2A18}
-.soundrow button.off{opacity:.5}
+.soundrow button{background:rgba(22,24,54,.85);border:1.6px solid rgba(190,198,255,.45);border-radius:999px;font-size:14px;font-weight:700;padding:6px 14px;color:var(--ink)}
+.soundrow button.off{opacity:.45}
 /* ===== 対局 ===== */
 #game{padding:8px 10px}
 .topbar{width:100%;display:flex;align-items:center;gap:8px}
 .topbar .sp{flex:1}
-.iconbtn{background:rgba(255,248,234,.9);border:2px solid #B98F57;border-radius:12px;font-size:15px;font-weight:700;padding:6px 11px;color:#3A2A18}
-.iconbtn.off{opacity:.5}
+.iconbtn{background:rgba(22,24,54,.85);border:1.6px solid rgba(190,198,255,.45);border-radius:12px;font-size:15px;font-weight:700;padding:6px 11px;color:var(--ink)}
+.iconbtn.off{opacity:.45}
 .scorebar{width:100%;display:flex;gap:8px;margin:7px 0 2px}
 .pchip{
-  flex:1;background:rgba(255,248,234,.8);border:2.5px solid #C7A26B;border-radius:15px;
+  flex:1;background:var(--panel);border:2px solid var(--panel-line);border-radius:15px;
   padding:5px 10px;display:flex;align-items:center;gap:8px;min-width:0;
 }
-.pchip.turn{border-color:#C8102E;box-shadow:0 0 0 2px rgba(200,16,46,.25),0 0 14px rgba(255,201,60,.55)}
+.pchip.turn{border-color:var(--gold);box-shadow:0 0 0 1.5px rgba(255,201,60,.5),0 0 16px rgba(255,201,60,.4)}
 .rimdot{width:17px;height:17px;border-radius:50%;flex:none}
-.rimdot.w{background:#FAF8F3;border:2.5px solid #3A2A18}
-.rimdot.b{background:#18161C;border:2.5px solid #FAF8F3;box-shadow:0 0 0 1.5px #3A2A18}
+.rimdot.w{background:#FAF8F3;border:2.5px solid #14102E;box-shadow:0 0 0 1.5px rgba(250,248,243,.7),0 0 8px rgba(255,255,255,.5)}
+.rimdot.b{background:#100E18;border:2.5px solid #FAF8F3;box-shadow:0 0 8px rgba(255,255,255,.35)}
 .pname{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ppts{margin-left:auto;font-weight:800;font-size:21px;white-space:nowrap}
-.ppts small{font-size:12px;color:#8A6A3B}
+.ppts{margin-left:auto;font-weight:800;font-size:21px;white-space:nowrap;color:var(--gold-soft)}
+.ppts small{font-size:12px;color:var(--faint)}
 .phand{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}
 .phand svg{display:block}
-.pbonus{background:#3A2A18;color:#FFE9B8;border:1.5px solid #FFC93C;border-radius:999px;
+.pbonus{background:#171233;color:var(--gold-soft);border:1.5px solid var(--gold);border-radius:999px;
   font-size:11.5px;font-weight:800;padding:1px 6px;white-space:nowrap}
-#msg{min-height:30px;font-size:clamp(15px,4.8vw,18.5px);font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center;padding:2px 4px}
+#msg{min-height:30px;font-size:clamp(15px,4.8vw,18.5px);font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center;padding:2px 4px;
+  text-shadow:0 0 12px rgba(170,180,255,.55)}
 #boardWrap{position:relative;width:min(96vw,calc(100dvh - 290px),440px);min-width:260px;aspect-ratio:1;margin:auto}
 #board{width:100%;height:100%;display:block;touch-action:none}
 #fusionBanner{
   position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.8);opacity:0;
-  background:rgba(58,42,24,.92);color:#FFE9B8;border:2px solid #FFC93C;border-radius:18px;
+  background:rgba(18,14,44,.94);color:var(--gold-soft);border:2px solid var(--gold);border-radius:18px;
   padding:10px 14px;font-size:min(26px,6.4vw);font-weight:800;white-space:nowrap;max-width:97%;pointer-events:none;
   transition:opacity .18s,transform .18s;z-index:5;text-align:center;
+  box-shadow:0 0 26px rgba(255,201,60,.45),0 8px 28px rgba(0,0,0,.5);
 }
 #fusionBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #fusionBanner small{display:block;font-size:15px;color:#fff}
 #resultPanel{
   position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:92%;z-index:6;
   max-height:94%;overflow-y:auto;
-  background:rgba(255,248,234,.97);border:2.5px solid #B98F57;border-radius:20px;
-  padding:14px;text-align:center;box-shadow:0 8px 28px rgba(58,42,24,.35);
+  background:rgba(14,16,40,.97);border:2px solid rgba(255,201,60,.65);border-radius:20px;
+  padding:14px;text-align:center;box-shadow:0 0 30px rgba(255,201,60,.25),0 10px 34px rgba(0,0,0,.55);
 }
-#resultTitle{font-size:27px;font-weight:800;margin-bottom:2px}
-#resultSub{font-size:17px;color:#6B4A26;font-weight:800;margin-bottom:7px;white-space:pre-line}
+#resultTitle{font-size:27px;font-weight:800;margin-bottom:2px;color:#FFF9FF;
+  text-shadow:0 0 16px rgba(255,201,60,.55)}
+#resultSub{font-size:17px;color:var(--gold-soft);font-weight:800;margin-bottom:7px;white-space:pre-line}
 #resultDetail{display:flex;gap:8px;margin-bottom:11px;text-align:left}
-.result-col{flex:1;background:rgba(255,255,255,.55);border:1.5px solid #EAD9B8;border-radius:13px;padding:7px 9px;min-width:0}
+.result-col{flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(150,160,255,.3);border-radius:13px;padding:7px 9px;min-width:0}
 .result-col h3{font-size:15px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.result-line{display:flex;justify-content:space-between;gap:6px;font-size:13.5px;font-weight:700;line-height:1.45}
+.result-line{display:flex;justify-content:space-between;gap:6px;font-size:13.5px;font-weight:700;line-height:1.45;color:var(--muted)}
 .result-line span:first-child{min-width:0}
-.result-line b{white-space:nowrap;color:#9E0C24}
-.result-total{border-top:1.5px solid #EAD9B8;margin-top:4px;padding-top:3px;font-size:15px}
+.result-line b{white-space:nowrap;color:var(--gold-soft)}
+.result-total{border-top:1.5px solid rgba(150,160,255,.3);margin-top:4px;padding-top:3px;font-size:15px;color:var(--ink)}
 #resultPanel .row{display:flex;gap:9px}
 #resultPanel .btn{flex:1}
 #handRow{width:100%;display:flex;gap:9px;margin-top:8px}
 .handbtn{
-  flex:1;background:rgba(255,248,234,.85);border:2.5px solid #C7A26B;border-radius:17px;
-  padding:5px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:0;
+  flex:1;background:var(--panel);border:2px solid var(--panel-line);border-radius:17px;
+  padding:5px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:0;color:var(--ink);
   transition:transform .08s,border-color .08s;
 }
 .handbtn svg{width:52px;height:52px}
 .handbtn .hcnt{font-size:16px;font-weight:800}
-.handbtn .hname{font-size:12px;font-weight:700;color:#6B4A26}
-.handbtn.sel{border-color:#C8102E;transform:translateY(-5px);box-shadow:0 5px 14px rgba(200,16,46,.3)}
+.handbtn .hname{font-size:12px;font-weight:700;color:var(--muted)}
+.handbtn.sel{border-color:var(--gold);transform:translateY(-5px);box-shadow:0 0 18px rgba(255,201,60,.45)}
 .handbtn:disabled{opacity:.38}
-#handHint{font-size:13.5px;color:#6B4A26;font-weight:700;text-align:center;min-height:19px;margin-top:5px}
+#handHint{font-size:13.5px;color:var(--muted);font-weight:700;text-align:center;min-height:19px;margin-top:5px}
 .gem-pop{transform-box:fill-box;transform-origin:center;animation:pop .28s ease-out}
 @keyframes pop{0%{transform:scale(1.45)}60%{transform:scale(.92)}100%{transform:scale(1)}}
 .cand-badge{cursor:pointer}
-.cand-pulse{animation:candpulse .8s ease-in-out infinite}
-@keyframes candpulse{0%,100%{opacity:.95}50%{opacity:.45}}
+.cand-pulse{animation:candpulse 1.6s ease-in-out infinite}
+@keyframes candpulse{0%,100%{opacity:.95}50%{opacity:.62}}
+/* ===== 完成宝石の回転・きらめき（Lv2/Lv3のみ。バッジ・元素記号は回転外） =====
+   既定は停止。BGM ON・表示中・reduced-motionでないときだけ body.gems-spin が付く。
+   周期はJS（GEM_BPM等）がCSS変数へ、位相はGemMotionが各アニメーションの
+   currentTime へ直接流し込む（animation-delay方式は盤再描画で位相が跳ぶため不使用）。
+   --rot-off/--spark-off は宝石ごとの位相ずらし量（JSが読む）。 */
+.gem-rot{
+  transform-box:fill-box;transform-origin:center;
+  animation:gem-spin var(--gem-rot-period) linear infinite;
+  animation-play-state:paused;
+}
+body.gems-spin .gem-rot{animation-play-state:running}
+@keyframes gem-spin{to{transform:rotate(360deg)}}
+.gem-spark{
+  transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none;
+  animation:gem-twinkle var(--gem-bar-period) ease-in-out infinite;
+  animation-play-state:paused;
+}
+body.gems-spin .gem-spark{animation-play-state:running}
+@keyframes gem-twinkle{
+  0%,100%{opacity:0;transform:scale(.55) rotate(0deg)}
+  18%{opacity:.95;transform:scale(1) rotate(20deg)}
+  38%{opacity:.14;transform:scale(.7) rotate(38deg)}
+  55%{opacity:.55;transform:scale(.88) rotate(55deg)}
+  75%{opacity:.05;transform:scale(.6) rotate(75deg)}
+}
+.gem-halo{
+  animation:gem-halo var(--gem-bar-period) ease-in-out infinite;
+  animation-play-state:paused;
+}
+body.gems-spin .gem-halo{animation-play-state:running}
+@keyframes gem-halo{0%,100%{opacity:.5}50%{opacity:.92}}
+.gem-core{
+  animation:gem-core var(--gem-bar-period) ease-in-out infinite;
+  animation-play-state:paused;
+}
+body.gems-spin .gem-core{animation-play-state:running}
+@keyframes gem-core{0%,100%{opacity:.32}50%{opacity:.6}}
+@media (prefers-reduced-motion: reduce){
+  .gem-rot,.gem-spark,.gem-halo,.gem-core,.cand-pulse,.tap-prompt,.gem-pop{animation:none!important}
+  .gem-spark{opacity:.65}
+  .gem-halo{opacity:.7}
+  .gem-core{opacity:.45}
+}
 /* ===== 発掘ドラフト ===== */
 #draftOverlay{
-  position:fixed;inset:0;background:rgba(58,42,24,.48);z-index:15;
+  position:fixed;inset:0;background:rgba(3,4,16,.68);z-index:15;
   display:flex;align-items:center;justify-content:center;padding:10px;
   transition:background .15s;
 }
 #draftCard{
   width:min(460px,96vw);max-height:96dvh;overflow-y:auto;text-align:center;
-  background:rgba(255,248,234,.98);border:2.5px solid #B98F57;border-radius:24px;
+  background:linear-gradient(180deg,rgba(24,22,58,.98),rgba(12,13,36,.98));
+  border:2px solid rgba(170,180,255,.5);border-radius:24px;color:var(--ink);
   padding:14px 14px calc(14px + env(safe-area-inset-bottom));
-  box-shadow:0 10px 34px rgba(58,42,24,.4);transition:opacity .15s;
+  box-shadow:0 0 34px rgba(130,150,255,.28),0 12px 40px rgba(0,0,0,.6);transition:opacity .15s;
 }
-#draftOverlay.peek{background:rgba(58,42,24,0)}
+#draftOverlay.peek{background:rgba(3,4,16,0)}
 #draftOverlay.peek #draftCard{opacity:.06;pointer-events:none}
-.draft-title{font-size:clamp(24px,7vw,31px);font-weight:800;line-height:1.2}
-.draft-sub{font-size:17px;font-weight:800;color:#6B4A26;margin:2px 0 8px}
+.draft-title{font-size:clamp(24px,7vw,31px);font-weight:800;line-height:1.2;color:#FFF9FF;
+  text-shadow:0 0 16px rgba(255,170,205,.5)}
+.draft-sub{font-size:17px;font-weight:800;color:var(--muted);margin:2px 0 8px}
 .draft-choices{display:flex;gap:12px}
 .draftbtn{
-  flex:1;background:#FFFDF6;border:3px solid #C7A26B;border-radius:20px;
+  flex:1;background:rgba(255,255,255,.05);border:2.5px solid rgba(170,180,255,.45);border-radius:20px;
   padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:0;
-  transition:transform .08s,border-color .08s;color:#3A2A18;
+  transition:transform .08s,border-color .08s;color:var(--ink);
 }
 .draftbtn svg{width:min(27vw,104px);height:min(27vw,104px)}
 .draftbtn .dname{font-size:19px;font-weight:800}
 .draftbtn:active{transform:translateY(2px)}
-.draftbtn.sel{border-color:#C8102E;box-shadow:0 0 0 3px rgba(200,16,46,.25),0 5px 14px rgba(200,16,46,.3)}
+.draftbtn.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,201,60,.45),0 0 22px rgba(255,201,60,.5)}
 .draftbtn:disabled{opacity:.55}
 .draft-batting{
   display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;
-  background:rgba(200,16,46,.08);border:2px dashed #C8102E;border-radius:18px;padding:6px 10px;
+  background:rgba(224,17,58,.14);border:2px dashed rgba(255,110,140,.8);border-radius:18px;padding:6px 10px;
 }
-.draft-batting .blabel{font-size:clamp(17px,5vw,21px);font-weight:800;color:#9E0C24;line-height:1.25}
+.draft-batting .blabel{font-size:clamp(17px,5vw,21px);font-weight:800;color:#FF9DB2;line-height:1.25}
 .draft-batting svg{width:min(19vw,76px);height:min(19vw,76px);display:block}
 .draft-batting>span{text-align:center}
 .draft-batting .bname{font-size:16px;font-weight:800}
 .draft-hands{display:flex;gap:8px;margin-top:10px}
-.draft-hand{flex:1;background:rgba(255,255,255,.55);border:1.5px solid #EAD9B8;border-radius:14px;
+.draft-hand{flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(150,160,255,.3);border-radius:14px;
   padding:4px 6px;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
-.draft-hand .hlabel{font-size:13.5px;font-weight:800;color:#6B4A26;white-space:nowrap;
+.draft-hand .hlabel{font-size:13.5px;font-weight:800;color:var(--muted);white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .draft-hand svg{display:block}
 .draft-peek{margin-top:10px}
 .reveal-row{display:flex;gap:10px;margin-top:6px}
-.reveal-col{flex:1;background:rgba(255,255,255,.55);border:2px solid #EAD9B8;border-radius:18px;
+.reveal-col{flex:1;background:rgba(255,255,255,.06);border:2px solid rgba(150,160,255,.3);border-radius:18px;
   padding:8px 4px 6px;min-width:0}
 .reveal-col .rname{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reveal-col svg{display:block;margin:0 auto}
 .reveal-col .picksvg{width:min(17vw,64px);height:min(17vw,64px)}
 .reveal-col .gotsvg{width:min(23vw,88px);height:min(23vw,88px)}
-.reveal-col .rarrow{font-size:19px;font-weight:800;color:#9E0C24;line-height:1.1}
+.reveal-col .rarrow{font-size:19px;font-weight:800;color:var(--gold);line-height:1.1}
 .reveal-col .rgot{font-size:16px;font-weight:800}
-.reveal-tap{font-size:13.5px;font-weight:700;color:#8A6A3B;margin-top:8px}
+.reveal-tap{font-size:13.5px;font-weight:700;color:var(--faint);margin-top:8px}
 .handoff-name{font-size:clamp(28px,8vw,36px);font-weight:800;margin:10px 0 4px}
 .wait-gem svg{width:min(24vw,92px);height:min(24vw,92px)}
 @media (max-height:500px){
@@ -216,31 +309,36 @@ h1.title{
 /* ===== オンライン ===== */
 #online{overflow-y:auto}
 input[type=text],input[type=tel]{
-  font-family:inherit;font-size:18px;font-weight:700;color:#3A2A18;background:#FFFDF6;
-  border:2px solid #B98F57;border-radius:13px;padding:10px 13px;width:100%;outline:none;
+  font-family:inherit;font-size:18px;font-weight:700;color:var(--ink);background:rgba(6,8,26,.85);
+  border:1.8px solid rgba(190,198,255,.5);border-radius:13px;padding:10px 13px;width:100%;outline:none;
 }
-.code3{font-size:52px;font-weight:800;letter-spacing:.18em;text-align:center;color:#9E0C24;margin:2px 0}
-.status{white-space:pre-line;text-align:center;font-size:16.5px;font-weight:700;line-height:1.55;margin:6px 0}
+input::placeholder{color:var(--faint)}
+.code3{font-size:52px;font-weight:800;letter-spacing:.18em;text-align:center;color:var(--gold-soft);margin:2px 0;
+  text-shadow:0 0 22px rgba(255,201,60,.6)}
+.status{white-space:pre-line;text-align:center;font-size:16.5px;font-weight:700;line-height:1.55;margin:6px 0;color:var(--muted)}
 /* ===== あそびかたシート ===== */
 #helpOverlay{
-  position:fixed;inset:0;background:rgba(58,42,24,.55);z-index:20;
+  position:fixed;inset:0;background:rgba(3,4,16,.72);z-index:20;
   display:flex;align-items:flex-end;justify-content:center;
 }
 #helpSheet{
-  background:#FFF8EA;width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;
+  background:linear-gradient(180deg,#181640,#0C0E2C);color:var(--ink);
+  width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;
+  border-top:2px solid rgba(170,180,255,.5);
   border-radius:24px 24px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));
 }
-#helpSheet h2{font-size:22px;margin:0 0 10px;text-align:center}
-#helpSheet .step{display:flex;gap:11px;align-items:flex-start;margin-bottom:13px;font-size:16px;line-height:1.55;font-weight:600}
+#helpSheet h2{font-size:22px;margin:0 0 10px;text-align:center;color:#FFF9FF}
+#helpSheet .step{display:flex;gap:11px;align-items:flex-start;margin-bottom:13px;font-size:16px;line-height:1.55;font-weight:600;color:#E6E1FA}
 #helpSheet .step .n{
-  flex:none;width:29px;height:29px;border-radius:50%;background:#C8102E;color:#fff;
+  flex:none;width:29px;height:29px;border-radius:50%;background:linear-gradient(180deg,#E0113A,#9E0C24);color:#fff;
   font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:1px;
+  box-shadow:0 0 12px rgba(224,17,58,.5);
 }
-#helpSheet h3{font-size:17px;margin:16px 0 8px}
+#helpSheet h3{font-size:17px;margin:16px 0 8px;color:#FFD970}
 .fuse-table{width:100%;border-collapse:collapse;font-size:15px;font-weight:600}
-.fuse-table td{padding:4.5px 4px;border-bottom:1px solid #EAD9B8;vertical-align:middle}
+.fuse-table td{padding:4.5px 4px;border-bottom:1px solid rgba(150,160,255,.25);vertical-align:middle}
 .fuse-table .mats{white-space:nowrap}
-.fuse-table .pts{text-align:right;font-weight:800;font-size:17px;white-space:nowrap}
+.fuse-table .pts{text-align:right;font-weight:800;font-size:17px;white-space:nowrap;color:var(--gold-soft)}
 .mini-gem{display:inline-block;vertical-align:-7px}
 @media (max-width:430px), (max-height:700px){
   #resultPanel{bottom:2%;width:96%;padding:10px}
@@ -281,9 +379,9 @@ input[type=text],input[type=tel]{
 }
 #toast{
   position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  background:rgba(58,42,24,.94);color:#FFF8EA;font-size:15px;font-weight:700;
+  background:rgba(244,240,255,.97);color:#14102E;font-size:15px;font-weight:700;
   padding:10px 18px;border-radius:999px;z-index:40;opacity:0;pointer-events:none;
-  transition:opacity .2s;max-width:92vw;text-align:center;
+  transition:opacity .2s;max-width:92vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.5);
 }
 #toast.show{opacity:1}
 </style>
@@ -947,7 +1045,26 @@ const L = (() => {
 })();
 /*LOGIC_END*/
 
-/* ===== 宝石描画（design-spec A案: ファセット多角形・色+形・白縁/黒縁） ===== */
+/* ===== 宝石描画（宇宙テーマ: 写実ファセット・内部発光・完成宝石は音楽に合わせて回転） =====
+   回転周期の定数（音楽班の新曲でテンポが変わったら GEM_BPM だけ直す）:
+   対局BGM 60BPM・4/4・8小節32秒ループ（music/README）→ 1小節 4.000秒、4小節でゆっくり1回転 16.000秒。
+   きらめき・ハローは1小節周期。位相は再生中BGMの currentTime に合わせる（GemMotion）。
+   回転するのはファセット面だけ。持ち主の縁・点数バッジ・加点バッジ・元素記号・
+   スペキュラ（光源）は回転させないので盤面の読み取りとタップ判定を邪魔しない。 */
+const GEM_BPM = 60;                 /* 対局BGMのテンポ */
+const GEM_BEATS_PER_BAR = 4;        /* 4/4拍子 */
+const GEM_BARS_PER_REV = 4;         /* 4小節でゆっくり1回転（音楽班推奨のゆっくり側） */
+const GEM_BAR_PERIOD_S = 60 / GEM_BPM * GEM_BEATS_PER_BAR;   /* 4.000秒 */
+const GEM_ROT_PERIOD_S = GEM_BAR_PERIOD_S * GEM_BARS_PER_REV; /* 16.000秒 */
+if (typeof document !== 'undefined' && document.documentElement) {
+  document.documentElement.style.setProperty('--gem-rot-period', GEM_ROT_PERIOD_S.toFixed(3) + 's');
+  document.documentElement.style.setProperty('--gem-bar-period', GEM_BAR_PERIOD_S.toFixed(3) + 's');
+}
+/* GemMotion（後段で定義）の sync を盤描画直後に呼ぶための受け口。
+   盤は innerHTML 再構築でアニメーションが作り直されるため、描画のたびに
+   位相をBGMへ合わせ直さないと角度が跳ぶ。定義前（ゲート初期描画）はnullで素通りし、
+   GemMotion初期化時の sync が拾う。 */
+let gemMotionSync = null;
 function shade(hex, f){
   const n = parseInt(hex.slice(1), 16);
   let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
@@ -955,6 +1072,12 @@ function shade(hex, f){
   else { r *= f; g *= f; b *= f; }
   const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,'0');
   return '#' + c(r) + c(g) + c(b);
+}
+function mixHex(a, b, t){
+  const na = parseInt(a.slice(1), 16), nb = parseInt(b.slice(1), 16);
+  const ch = s => Math.round(((na >> s) & 255) + (((nb >> s) & 255) - ((na >> s) & 255)) * t);
+  const c = v => Math.max(0, Math.min(255, v)).toString(16).padStart(2,'0');
+  return '#' + c(ch(16)) + c(ch(8)) + c(ch(0));
 }
 function polyPts(cx, cy, r, n, rot){
   const pts = [];
@@ -964,149 +1087,333 @@ function polyPts(cx, cy, r, n, rot){
   }
   return pts.join(' ');
 }
+/* 色ごとの質感: deep（影・深み）/ base / light（受光面）/ glow（内部発光の色） */
+const GEM_LOOK = {
+  Cr:          {deep:'#A83268', base:'#F78FB8', light:'#FFD9E8', glow:'247,143,184'},
+  Fe:          {deep:'#B97A08', base:'#FFC94D', light:'#FFF0BC', glow:'255,201,77'},
+  Ti:          {deep:'#2E7FB8', base:'#7FD4FF', light:'#DDF4FF', glow:'127,212,255'},
+  ruby:        {deep:'#5E0216', base:'#D90429', light:'#FF7A90', glow:'224,17,58'},
+  golden:      {deep:'#8A5200', base:'#F59E0B', light:'#FFE08A', glow:'245,158,11'},
+  white:       {deep:'#7E97B8', base:'#DCE9F7', light:'#FFFFFF', glow:'190,220,255'},
+  padparadscha:{deep:'#B83A1E', base:'#FF7E5F', light:'#FFC4A3', glow:'255,126,95'},
+  blue:        {deep:'#0A1E5E', base:'#2456D6', light:'#8AB4FF', glow:'80,130,255'},
+  purple:      {deep:'#3B0A63', base:'#8B2FC9', light:'#D3A6FF', glow:'155,80,230'},
+  pink:        {deep:'#8E0E4E', base:'#EC3E92', light:'#FFA8CE', glow:'236,62,146'},
+  orange:      {deep:'#9A3D00', base:'#F97316', light:'#FFBE8A', glow:'249,115,22'},
+  green:       {deep:'#065F46', base:'#10B981', light:'#8FF0CB', glow:'16,185,129'},
+  colorchange: {deep:'#083F4D', base:'#0E9594', light:'#7FE7DC', glow:'40,200,195',
+                alt:{deep:'#2E1065', base:'#6D28D9', light:'#C4B5FD'}},
+};
+function gemLook(gem){
+  const key = gem.lv === 1 ? gem.el : (gem.baseKind || gem.kind);
+  if (GEM_LOOK[key]) return GEM_LOOK[key];
+  const base = gem.color || '#B6AFD6';
+  return {deep:shade(base, 0.45), base, light:shade(base, 1.55), glow:'190,200,255'};
+}
+/* 光源は左上。面の向きで deep→base→light の3段グラデーション色を返す */
+function facetColor(look, angle, jitter){
+  const f = Math.max(0, Math.min(1,
+    (Math.cos(angle + Math.PI * 0.75) + 1) / 2 + (jitter || 0)));
+  const g = Math.pow(f, 1.25);
+  return g < 0.5 ? mixHex(look.deep, look.base, g * 2)
+                 : mixHex(look.base, look.light, (g - 0.5) * 2);
+}
+function sparklePath(cx, cy, r){
+  const q = r * 0.22;
+  return 'M' + cx.toFixed(1) + ' ' + (cy - r).toFixed(1) +
+    ' L' + (cx + q).toFixed(1) + ' ' + (cy - q).toFixed(1) +
+    ' L' + (cx + r).toFixed(1) + ' ' + cy.toFixed(1) +
+    ' L' + (cx + q).toFixed(1) + ' ' + (cy + q).toFixed(1) +
+    ' L' + cx.toFixed(1) + ' ' + (cy + r).toFixed(1) +
+    ' L' + (cx - q).toFixed(1) + ' ' + (cy + q).toFixed(1) +
+    ' L' + (cx - r).toFixed(1) + ' ' + cy.toFixed(1) +
+    ' L' + (cx - q).toFixed(1) + ' ' + (cy - q).toFixed(1) + ' Z';
+}
 let gemUid = 0;
-/* gem: {owner,lv,el|kind,color,color2,pts} を中心(cx,cy)半径rで描くSVG文字列 */
+/* gem: {owner,lv,el|kind,color,color2,pts} を中心(cx,cy)半径rで描くSVG文字列。
+   opts: {label:false, spin:false（回転・きらめきなし）, spark:false} */
 function gemSVG(gem, cx, cy, r, opts){
   opts = opts || {};
   const uid = ++gemUid;
-  const rim = gem.owner === 0 ? '#FAF8F3' : '#18161C';
-  const rimOpp = gem.owner === 0 ? '#18161C' : '#FAF8F3';
+  const look = gemLook(gem);
+  const rim = gem.owner === 0 ? '#FAF8F3' : '#100E18';
+  const rimOpp = gem.owner === 0 ? '#14102E' : '#FAF8F3';
+  const done = gem.lv >= 2;                       /* 完成宝石 */
+  const spin = done && opts.spin !== false;
   let s = '';
-  /* 影 */
-  s += '<ellipse cx="' + cx + '" cy="' + (cy + r*0.92) + '" rx="' + r*0.82 + '" ry="' + r*0.2 +
-       '" fill="rgba(58,42,24,.28)"/>';
-  /* 縁（持ち主）＋反対色の細縁取り */
-  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + r*0.13) + '" fill="none" stroke="' + rimOpp +
-       '" stroke-width="' + Math.max(1.1, r*0.045) + '" opacity=".75"/>';
-  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + r*0.07) + '" fill="' + rim + '"/>';
+  /* 内部発光ハロー（完成宝石のみ。1小節周期で呼吸） */
+  if (done) {
+    s += '<defs><radialGradient id="gh' + uid + '">' +
+      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.42)"/>' +
+      '<stop offset="55%" stop-color="rgba(' + look.glow + ',.16)"/>' +
+      '<stop offset="100%" stop-color="rgba(' + look.glow + ',0)"/></radialGradient></defs>';
+    s += '<circle class="gem-halo" cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.42).toFixed(1) +
+         '" fill="url(#gh' + uid + ')" style="pointer-events:none"/>';
+  }
+  /* 盤の光線から浮かせるための薄い影 */
+  s += '<circle cx="' + cx + '" cy="' + (cy + r * 0.1).toFixed(1) + '" r="' + (r * 1.04).toFixed(1) +
+       '" fill="rgba(0,0,10,.42)"/>';
+  /* 縁（持ち主）＋反対色の細縁取り。回転させない */
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.09).toFixed(1) + '" fill="' + rim +
+       '" stroke="' + rimOpp + '" stroke-width="' + Math.max(1.1, r * 0.045).toFixed(1) + '"/>';
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.0).toFixed(1) +
+       '" fill="none" stroke="rgba(0,0,20,.35)" stroke-width="' + Math.max(0.8, r * 0.03).toFixed(1) + '"/>';
+  /* ===== ここから回転する面（完成宝石のみ） ===== */
+  const rotOff = -(((Math.round(cx) + Math.round(cy)) % GEM_BARS_PER_REV) * GEM_BAR_PERIOD_S);
+  if (spin) s += '<g class="gem-rot" style="--rot-off:' + rotOff.toFixed(3) + 's">';
   if (gem.lv === 3) {
-    /* カボション＋6条星条 */
-    s += '<defs><radialGradient id="gg' + uid + '" cx="38%" cy="32%" r="80%">' +
-      '<stop offset="0%" stop-color="' + shade(gem.color, 1.55) + '"/>' +
-      '<stop offset="55%" stop-color="' + gem.color + '"/>' +
-      '<stop offset="100%" stop-color="' + shade(gem.color, 0.55) + '"/></radialGradient></defs>';
+    /* カボション（ドーム）＋スター光条。ドームの陰影は光源固定、光条だけ回る */
+    s += '<defs><radialGradient id="gg' + uid + '" cx="36%" cy="30%" r="82%">' +
+      '<stop offset="0%" stop-color="' + look.light + '"/>' +
+      '<stop offset="38%" stop-color="' + look.base + '"/>' +
+      '<stop offset="78%" stop-color="' + mixHex(look.base, look.deep, 0.72) + '"/>' +
+      '<stop offset="100%" stop-color="' + look.deep + '"/></radialGradient></defs>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gg' + uid + ')"/>';
+    /* 内部の深み（右下に沈む色） */
+    s += '<defs><radialGradient id="gd' + uid + '" cx="68%" cy="74%" r="62%">' +
+      '<stop offset="0%" stop-color="rgba(' + look.glow + ',.34)"/>' +
+      '<stop offset="100%" stop-color="rgba(' + look.glow + ',0)"/></radialGradient></defs>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gd' + uid + ')"/>';
+    /* 6条スター: 細い三角の光条（太い淡い層＋細い明るい層） */
     for (let i = 0; i < 6; i++) {
-      const a = -Math.PI/2 + i * Math.PI/3;
-      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r*0.94*Math.cos(a)).toFixed(1) +
-           '" y2="' + (cy + r*0.94*Math.sin(a)).toFixed(1) +
-           '" stroke="#FFFFFF" stroke-width="' + Math.max(1.6, r*0.075) +
-           '" stroke-linecap="round" opacity=".92" style="filter:drop-shadow(0 0 3px #fff)"/>';
+      const a = -Math.PI / 2 + i * Math.PI / 3;
+      const dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
+      const tip = [cx + r * 0.93 * dx, cy + r * 0.93 * dy];
+      for (const [w, op] of [[0.13, 0.30], [0.055, 0.88]]) {
+        const b1 = [cx + r * w * px, cy + r * w * py];
+        const b2 = [cx - r * w * px, cy - r * w * py];
+        s += '<polygon points="' + b1[0].toFixed(1) + ',' + b1[1].toFixed(1) + ' ' +
+             tip[0].toFixed(1) + ',' + tip[1].toFixed(1) + ' ' +
+             b2[0].toFixed(1) + ',' + b2[1].toFixed(1) +
+             '" fill="#FFFFFF" opacity="' + op + '"/>';
+      }
     }
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r*0.16 + '" fill="#FFFFFF" opacity=".95"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.15).toFixed(1) + '" fill="#FFFFFF" opacity=".95"/>';
   } else {
-    const n = gem.lv === 1 ? 8 : 16;
-    const tableR = r * (gem.lv === 1 ? 0.56 : 0.44);
-    const rot = -Math.PI/2;
+    /* ファセットカット。原石(Lv1)は不揃いな8面の粗い結晶、Lv2は12面ブリリアント */
+    const n = gem.lv === 1 ? 8 : 12;
+    const tableR = r * (gem.lv === 1 ? 0.52 : 0.46);
+    const seed = gem.lv === 1 ? ({Cr:0.4, Fe:1.7, Ti:2.9}[gem.el] || 0) : 0.9;
+    const rot = -Math.PI / 2 + seed * 0.14;
     const outer = [], table = [];
     for (let i = 0; i < n; i++) {
-      const a = rot + i * 2*Math.PI/n;
-      outer.push([cx + r*Math.cos(a), cy + r*Math.sin(a)]);
-      const a2 = rot + (i + 0.5) * 2*Math.PI/n;
-      table.push([cx + tableR*Math.cos(a2), cy + tableR*Math.sin(a2)]);
+      const a = rot + i * 2 * Math.PI / n;
+      const rr = gem.lv === 1 ? r * (0.94 + 0.07 * Math.sin(seed * 3 + i * 2.39)) : r;
+      outer.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]);
+      const a2 = rot + (i + 0.5) * 2 * Math.PI / n;
+      const tr = gem.lv === 1 ? tableR * (0.92 + 0.1 * Math.cos(seed * 2 + i * 1.71)) : tableR;
+      table.push([cx + tr * Math.cos(a2), cy + tr * Math.sin(a2)]);
     }
-    const base = gem.color, base2 = gem.color2;
-    /* ファセット面: 光源は左上 */
+    /* ガードル（外周の深い色） */
+    s += '<polygon points="' + outer.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') +
+         '" fill="' + look.deep + '"/>';
+    /* クラウン面: 面ごとに明暗＋わずかなばらつき（屈折感）。カラーチェンジは角度で色が移る */
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
-      const midA = rot + (i + 0.5) * 2*Math.PI/n;
-      const light = 0.82 + 0.42 * Math.max(0, Math.cos(midA + Math.PI*0.75));
-      const col = base2 && i % 2 ? shade(base2, light) : shade(base, light);
-      const pts = [outer[i], outer[j], table[i]].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-      s += '<polygon points="' + pts + '" fill="' + col + '" stroke="' + shade(base, 0.6) +
-           '" stroke-width=".6" stroke-opacity=".45"/>';
-      const pts2 = [outer[j], table[j], table[i]].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-      const col2 = base2 && i % 2 ? shade(base, light*0.8) : shade(base2 || base, light*0.8);
-      s += '<polygon points="' + pts2 + '" fill="' + col2 + '" stroke="' + shade(base, 0.6) +
-           '" stroke-width=".6" stroke-opacity=".45"/>';
+      const midA = rot + (i + 0.5) * 2 * Math.PI / n;
+      const jit = 0.05 * Math.sin(i * 12.9898 + seed);
+      let lk = look;
+      if (look.alt) {
+        const t = (Math.cos(midA - 2.4) + 1) / 2;
+        lk = {deep:mixHex(look.deep, look.alt.deep, t),
+              base:mixHex(look.base, look.alt.base, t),
+              light:mixHex(look.light, look.alt.light, t)};
+      }
+      const stroke = ' stroke="' + look.deep + '" stroke-width=".6" stroke-opacity=".4"';
+      const p1 = [outer[i], outer[j], table[i]]
+        .map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      s += '<polygon points="' + p1 + '" fill="' + facetColor(lk, midA, jit) + '"' + stroke + '/>';
+      const p2 = [outer[j], table[j], table[i]]
+        .map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      s += '<polygon points="' + p2 + '" fill="' +
+           facetColor(lk, midA + 0.5, jit - 0.14) + '"' + stroke + '/>';
     }
-    s += '<polygon points="' + polyPts(cx, cy, tableR, n, rot + Math.PI/n) + '" fill="' +
-         shade(base2 || base, 1.28) + '" stroke="' + shade(base, 0.65) + '" stroke-width=".7" stroke-opacity=".5"/>';
-    /* きらめき4芒星ひとつ */
-    const sx = cx - r*0.42, sy = cy - r*0.46, sr = r*0.3;
-    s += '<polygon points="' + sx + ',' + (sy-sr) + ' ' + (sx+sr*0.24) + ',' + (sy-sr*0.24) + ' ' +
-         (sx+sr) + ',' + sy + ' ' + (sx+sr*0.24) + ',' + (sy+sr*0.24) + ' ' + sx + ',' + (sy+sr) + ' ' +
-         (sx-sr*0.24) + ',' + (sy+sr*0.24) + ' ' + (sx-sr) + ',' + sy + ' ' + (sx-sr*0.24) + ',' + (sy-sr*0.24) +
-         '" fill="#FFFFFF" opacity=".88"/>';
+    /* テーブル（上面）は中心から扇形に割り、面ごとに明暗を変える */
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const midA = rot + (i + 1) * 2 * Math.PI / n;
+      let lk = look;
+      if (look.alt) {
+        const t = (Math.cos(midA - 2.4) + 1) / 2;
+        lk = {deep:mixHex(look.deep, look.alt.deep, t),
+              base:mixHex(look.base, look.alt.base, t),
+              light:mixHex(look.light, look.alt.light, t)};
+      }
+      const pts = cx + ',' + cy + ' ' +
+        table[i][0].toFixed(1) + ',' + table[i][1].toFixed(1) + ' ' +
+        table[j][0].toFixed(1) + ',' + table[j][1].toFixed(1);
+      const c = facetColor(lk, midA, 0.1 + 0.05 * Math.cos(i * 7.13 + seed));
+      s += '<polygon points="' + pts + '" fill="' + c +
+           '" stroke="rgba(255,255,255,.22)" stroke-width=".5"/>';
+    }
+    s += '<polygon points="' + table.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') +
+         '" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".8"/>';
+    if (gem.lv === 1) {
+      /* 原石の内包物（結晶の筋） */
+      for (let i = 0; i < 3; i++) {
+        const a = seed + i * 2.1;
+        s += '<line x1="' + (cx - r * 0.2 * Math.cos(a)).toFixed(1) +
+             '" y1="' + (cy - r * 0.2 * Math.sin(a)).toFixed(1) +
+             '" x2="' + (cx + r * 0.24 * Math.cos(a + 0.5)).toFixed(1) +
+             '" y2="' + (cy + r * 0.24 * Math.sin(a + 0.5)).toFixed(1) +
+             '" stroke="rgba(255,255,255,.22)" stroke-width="' + Math.max(0.6, r * 0.02).toFixed(1) +
+             '" stroke-linecap="round"/>';
+      }
+    }
+  }
+  if (spin) s += '</g>';
+  /* ===== ここから光源固定（回転しない）: 内部発光・リムライト・スペキュラ ===== */
+  s += '<defs><radialGradient id="gc' + uid + '" cx="38%" cy="32%" r="78%">' +
+    '<stop offset="0%" stop-color="rgba(255,255,255,.5)"/>' +
+    '<stop offset="34%" stop-color="rgba(' + look.glow + ',.30)"/>' +
+    '<stop offset="72%" stop-color="rgba(' + look.glow + ',0)"/>' +
+    '<stop offset="100%" stop-color="rgba(0,0,24,.30)"/></radialGradient></defs>';
+  s += '<circle class="gem-core" cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.99).toFixed(1) +
+       '" fill="url(#gc' + uid + ')" style="pointer-events:none"/>';
+  /* リムライト（左上の縁の光）と下側の照り返し */
+  const arc = (a0, a1, rr) => {
+    const x0 = cx + rr * Math.cos(a0), y0 = cy + rr * Math.sin(a0);
+    const x1 = cx + rr * Math.cos(a1), y1 = cy + rr * Math.sin(a1);
+    return 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + rr.toFixed(1) + ' ' + rr.toFixed(1) +
+      ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
+  };
+  s += '<path d="' + arc(-2.75, -1.55, r * 0.97) + '" fill="none" stroke="rgba(255,255,255,.75)"' +
+       ' stroke-width="' + Math.max(1.2, r * 0.055).toFixed(1) + '" stroke-linecap="round"/>';
+  s += '<path d="' + arc(0.65, 1.85, r * 0.97) + '" fill="none" stroke="rgba(' + look.glow + ',.55)"' +
+       ' stroke-width="' + Math.max(1, r * 0.045).toFixed(1) + '" stroke-linecap="round"/>';
+  /* スペキュラ（小さな4芒星） */
+  s += '<path d="' + sparklePath(cx - r * 0.4, cy - r * 0.44, r * 0.27) +
+       '" fill="#FFFFFF" opacity=".92" style="pointer-events:none"/>';
+  /* 完成宝石のきらめき（1小節周期・2点。バッジと重ならない位置） */
+  if (spin && opts.spark !== false) {
+    s += '<path class="gem-spark" d="' + sparklePath(cx + r * 0.98, cy - r * 0.88, r * 0.36) +
+         '" fill="#FFFFFF" style="--spark-off:0s"/>';
+    s += '<path class="gem-spark" d="' + sparklePath(cx - r * 1.04, cy + r * 0.52, r * 0.25) +
+         '" fill="#FFF3D6" style="--spark-off:' + (-GEM_BAR_PERIOD_S / 2).toFixed(3) + 's"/>';
   }
   /* 縁下の点マーカー（色に頼らない持ち主判別） */
-  s += '<circle cx="' + cx + '" cy="' + (cy + r + r*0.07) + '" r="' + Math.max(2.2, r*0.1) +
+  s += '<circle cx="' + cx + '" cy="' + (cy + r * 1.09).toFixed(1) + '" r="' + Math.max(2.2, r * 0.1).toFixed(1) +
        '" fill="' + rimOpp + '" stroke="' + rim + '" stroke-width="1"/>';
   if (opts.label !== false) {
     if (gem.lv === 1) {
-      s += '<text x="' + cx + '" y="' + (cy + r*0.2) + '" text-anchor="middle" font-size="' + r*0.52 +
-           '" font-weight="800" fill="rgba(58,42,24,.72)" style="pointer-events:none">' + gem.el + '</text>';
+      s += '<text x="' + cx + '" y="' + (cy + r * 0.2).toFixed(1) + '" text-anchor="middle" font-size="' +
+           (r * 0.52).toFixed(1) + '" font-weight="800" fill="rgba(20,12,40,.82)" ' +
+           'stroke="rgba(255,255,255,.4)" stroke-width="2.5" paint-order="stroke" ' +
+           'style="pointer-events:none">' + gem.el + '</text>';
     } else {
-      const bx = cx + r*0.74, by = cy + r*0.74, br = Math.max(10, r*0.4);
-      s += '<circle cx="' + bx + '" cy="' + by + '" r="' + br + '" fill="#3A2A18" stroke="#FFC93C" stroke-width="1.8"/>' +
-           '<text x="' + bx + '" y="' + (by + br*0.38) + '" text-anchor="middle" font-size="' + br*1.05 +
+      const bx = cx + r * 0.76, by = cy + r * 0.76, br = Math.max(10, r * 0.4);
+      s += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + (br + 2.5).toFixed(1) +
+           '" fill="none" stroke="rgba(255,201,60,.4)" stroke-width="1.6" style="pointer-events:none"/>' +
+           '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + br.toFixed(1) +
+           '" fill="#171233" stroke="#FFC93C" stroke-width="1.8"/>' +
+           '<text x="' + bx.toFixed(1) + '" y="' + (by + br * 0.38).toFixed(1) +
+           '" text-anchor="middle" font-size="' + (br * 1.05).toFixed(1) +
            '" font-weight="800" fill="#FFE9B8" style="pointer-events:none">' + gem.pts + '</text>';
     }
   }
   return s;
 }
-function miniGemSVG(gem, size){
+function miniGemSVG(gem, size, opts){
+  const o = Object.assign({spin:false, spark:false}, opts || {});
   return '<svg class="mini-gem" width="' + size + '" height="' + size + '" viewBox="0 0 60 60">' +
-    gemSVG(gem, 30, 30, 21) + '</svg>';
+    gemSVG(gem, 30, 30, 21, o) + '</svg>';
 }
 
-/* ===== 盤描画 ===== */
+/* ===== 盤描画（宇宙に浮かぶ光の線。静的背景はSVG内に焼き込み、filter不使用） ===== */
 const HOLE_XY = L.HOLES.map(([x,y]) => [60 + x*70, 60 + y*70]);
+/* 星屑の固定配置（決定的乱数。毎回同じ星空） */
+const BOARD_STARS = (() => {
+  let a = 20261226;
+  const rnd = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+  const cols = ['#FFFFFF', '#CDD7FF', '#FFE9B8', '#FFCDDC'];
+  return Array.from({length: 54}, () => ({
+    x: 14 + rnd() * 372, y: 14 + rnd() * 372,
+    r: 0.6 + rnd() * 1.15, o: 0.22 + rnd() * 0.6,
+    c: cols[Math.floor(rnd() * cols.length)],
+  }));
+})();
 function boardBaseSVG(){
-  let s = '<defs><linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0%" stop-color="#E6CCa2"/><stop offset="100%" stop-color="#D8B985"/></linearGradient></defs>';
-  s += '<rect x="6" y="6" width="388" height="388" rx="30" fill="url(#wood)" stroke="#B98F57" stroke-width="3"/>';
-  /* 木目 */
-  for (let i = 0; i < 7; i++) {
-    const y = 45 + i*52;
-    s += '<path d="M14 ' + y + ' C 120 ' + (y-9) + ', 270 ' + (y+9) + ', 386 ' + (y-4) +
-         '" fill="none" stroke="rgba(160,116,62,.20)" stroke-width="5"/>';
-  }
-  /* 接続線 */
+  let s = '<defs>' +
+    '<radialGradient id="holeGlow"><stop offset="0%" stop-color="rgba(140,160,255,.20)"/>' +
+    '<stop offset="70%" stop-color="rgba(140,160,255,.06)"/>' +
+    '<stop offset="100%" stop-color="rgba(140,160,255,0)"/></radialGradient>' +
+    '<radialGradient id="nebA"><stop offset="0%" stop-color="rgba(124,58,237,.30)"/>' +
+    '<stop offset="100%" stop-color="rgba(124,58,237,0)"/></radialGradient>' +
+    '<radialGradient id="nebB"><stop offset="0%" stop-color="rgba(14,149,148,.24)"/>' +
+    '<stop offset="100%" stop-color="rgba(14,149,148,0)"/></radialGradient>' +
+    '<radialGradient id="nebC"><stop offset="0%" stop-color="rgba(200,16,46,.22)"/>' +
+    '<stop offset="100%" stop-color="rgba(200,16,46,0)"/></radialGradient></defs>';
+  /* 宇宙に浮かぶ薄い盤面パネル */
+  s += '<rect x="6" y="6" width="388" height="388" rx="30" fill="rgba(8,10,32,.60)" ' +
+       'stroke="rgba(165,175,255,.40)" stroke-width="1.6"/>';
+  s += '<rect x="13" y="13" width="374" height="374" rx="24" fill="none" ' +
+       'stroke="rgba(165,175,255,.15)" stroke-width="1"/>';
+  /* 星雲（淡く） */
+  s += '<circle cx="86" cy="70" r="128" fill="url(#nebA)"/>';
+  s += '<circle cx="330" cy="116" r="118" fill="url(#nebB)"/>';
+  s += '<circle cx="216" cy="348" r="138" fill="url(#nebC)"/>';
+  /* 星屑 */
+  for (const st of BOARD_STARS)
+    s += '<circle cx="' + st.x.toFixed(1) + '" cy="' + st.y.toFixed(1) + '" r="' + st.r.toFixed(2) +
+         '" fill="' + st.c + '" opacity="' + st.o.toFixed(2) + '"/>';
+  for (const [sx, sy, sr] of [[52,318,7],[352,52,6],[318,352,8],[70,64,5]])
+    s += '<path d="' + sparklePath(sx, sy, sr) + '" fill="#FFFFFF" opacity=".5"/>';
+  /* 接続線（光る線: 太い淡い下地＋細い芯。三角形16個が読み取れる明るさ） */
   for (const [a,b] of L.EDGES)
     s += '<line x1="' + HOLE_XY[a][0] + '" y1="' + HOLE_XY[a][1] + '" x2="' + HOLE_XY[b][0] +
-         '" y2="' + HOLE_XY[b][1] + '" stroke="#6B4A26" stroke-width="3" opacity=".5" stroke-linecap="round"/>';
-  /* 穴（彫り込み: 内影＋下縁の光） */
-  for (const [x,y] of HOLE_XY) {
-    s += '<circle cx="' + x + '" cy="' + (y+2.5) + '" r="34" fill="rgba(255,244,214,.65)"/>';
-    s += '<circle cx="' + x + '" cy="' + y + '" r="34" fill="#C7A26B"/>';
-    s += '<circle cx="' + x + '" cy="' + y + '" r="34" fill="none" stroke="rgba(107,74,38,.55)" stroke-width="2"/>';
-    s += '<circle cx="' + x + '" cy="' + (y-3) + '" r="30" fill="none" stroke="rgba(90,60,28,.35)" stroke-width="5"/>';
-  }
+         '" y2="' + HOLE_XY[b][1] + '" stroke="rgba(110,130,255,.17)" stroke-width="5.5" stroke-linecap="round"/>';
+  for (const [a,b] of L.EDGES)
+    s += '<line x1="' + HOLE_XY[a][0] + '" y1="' + HOLE_XY[a][1] + '" x2="' + HOLE_XY[b][0] +
+         '" y2="' + HOLE_XY[b][1] + '" stroke="rgba(208,220,255,.74)" stroke-width="1.7" stroke-linecap="round"/>';
+  /* 穴（光の輪。中央は金の輪で核を示す） */
+  HOLE_XY.forEach(([x,y], h) => {
+    const center = h === 6;
+    s += '<circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#holeGlow)"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="31" fill="rgba(6,8,26,.42)" stroke="' +
+         (center ? 'rgba(255,201,60,.85)' : 'rgba(192,202,255,.55)') + '" stroke-width="1.7"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="25.5" fill="none" stroke="rgba(192,202,255,.22)" stroke-width="1"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="' +
+         (center ? 'rgba(255,217,112,.95)' : 'rgba(222,230,255,.8)') + '"/>';
+  });
   return s;
 }
 function bonusBadge(x,y,pts){
-  return '<g style="pointer-events:none"><circle cx="' + x + '" cy="' + y + '" r="13.5" ' +
-    'fill="#3A2A18" stroke="#FFC93C" stroke-width="2.2"/>' +
+  return '<g style="pointer-events:none">' +
+    '<circle cx="' + x + '" cy="' + y + '" r="16.5" fill="none" stroke="rgba(255,201,60,.4)" stroke-width="1.6"/>' +
+    '<circle cx="' + x + '" cy="' + y + '" r="13.5" fill="#171233" stroke="#FFC93C" stroke-width="2.2"/>' +
     '<text x="' + x + '" y="' + (y+4.5) + '" text-anchor="middle" font-size="12.5" ' +
     'font-weight="800" fill="#FFE9B8">+' + pts + '</text></g>';
 }
 /* view: {board, glowTris:[], candTris:[], bonusItems:[], hintHoles:bool, hidden:Set, popHole} */
 function renderBoard(svgEl, view){
   let s = boardBaseSVG();
-  /* 加点の形（同種接続・幻の大技）は宝石の下に金の線で */
+  /* 加点の形（同種接続・幻の大技）は宝石の下に金の光線で（filterなしの二重線） */
   for (const item of (view.bonusItems || [])) {
     if (item.type === 'pair' || item.type === 'line') {
       const pts = item.holes.map(h => HOLE_XY[h].join(',')).join(' ');
-      s += '<polyline points="' + pts + '" fill="none" stroke="#FFC93C" stroke-width="8" ' +
-           'stroke-linecap="round" stroke-linejoin="round" opacity=".82" ' +
-           'style="filter:drop-shadow(0 0 5px rgba(255,180,0,.9))"/>';
+      s += '<polyline points="' + pts + '" fill="none" stroke="rgba(255,180,0,.30)" stroke-width="11" ' +
+           'stroke-linecap="round" stroke-linejoin="round"/>';
+      s += '<polyline points="' + pts + '" fill="none" stroke="#FFC93C" stroke-width="4.5" ' +
+           'stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>';
     } else if (item.type === 'triangle') {
       const pts = item.holes.map(h => HOLE_XY[h].join(',')).join(' ');
-      s += '<polygon points="' + pts + '" fill="rgba(255,201,60,.14)" stroke="#FFC93C" ' +
-           'stroke-width="6" stroke-linejoin="round" opacity=".9" ' +
-           'style="filter:drop-shadow(0 0 5px rgba(255,180,0,.9))"/>';
+      s += '<polygon points="' + pts + '" fill="rgba(255,201,60,.13)" stroke="rgba(255,180,0,.32)" ' +
+           'stroke-width="10" stroke-linejoin="round"/>';
+      s += '<polygon points="' + pts + '" fill="none" stroke="#FFC93C" stroke-width="4" ' +
+           'stroke-linejoin="round" opacity=".95"/>';
     }
   }
   for (const tri of (view.glowTris || [])) {
     const pts = tri.map(h => HOLE_XY[h].join(',')).join(' ');
-    s += '<polygon points="' + pts + '" fill="rgba(255,201,60,.20)" stroke="#FFC93C" stroke-width="5" ' +
-         'stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(255,180,0,.95))"/>';
+    s += '<polygon points="' + pts + '" fill="rgba(255,201,60,.17)" stroke="rgba(255,180,0,.34)" ' +
+         'stroke-width="10" stroke-linejoin="round"/>';
+    s += '<polygon points="' + pts + '" fill="none" stroke="#FFD970" stroke-width="3.5" ' +
+         'stroke-linejoin="round"/>';
   }
   if (view.hintHoles) {
     view.board.forEach((g,h) => {
       if (!g) s += '<circle cx="' + HOLE_XY[h][0] + '" cy="' + HOLE_XY[h][1] + '" r="13" fill="none" ' +
-        'stroke="rgba(255,248,234,.9)" stroke-width="3" stroke-dasharray="5 5" opacity=".85"/>';
+        'stroke="#FFD970" stroke-width="3" stroke-dasharray="5 5" opacity=".95"/>';
     });
   }
   view.board.forEach((g,h) => {
@@ -1124,8 +1431,10 @@ function renderBoard(svgEl, view){
   for (const [hole, pts] of singleBonus) {
     const [x,y] = HOLE_XY[hole];
     singleBadgeXY.push([x - 27, y - 27]);
+    s += '<circle cx="' + x + '" cy="' + y + '" r="36" fill="none" stroke="rgba(255,180,0,.34)" ' +
+         'stroke-width="7" style="pointer-events:none"/>';
     s += '<circle cx="' + x + '" cy="' + y + '" r="36" fill="none" stroke="#FFC93C" ' +
-         'stroke-width="3.5" opacity=".95" style="pointer-events:none;filter:drop-shadow(0 0 5px rgba(255,180,0,.95))"/>';
+         'stroke-width="2.6" style="pointer-events:none"/>';
     s += bonusBadge(x - 27, y - 27, pts);
   }
   /* 形バッジは単独バッジ・宝石中心と重ならない候補位置を選ぶ */
@@ -1166,11 +1475,13 @@ function renderBoard(svgEl, view){
     const cy = tri.reduce((a,h) => a + HOLE_XY[h][1], 0) / 3;
     s += '<g class="cand-badge" data-cand="' + i + '">' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="transparent"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="22.5" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.6"/>' +
       '<circle class="cand-pulse" cx="' + cx + '" cy="' + cy + '" r="19" fill="#C8102E" stroke="#FFC93C" stroke-width="3"/>' +
       '<text x="' + cx + '" y="' + (cy+7) + '" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" ' +
       'style="pointer-events:none">' + (i+1) + '</text></g>';
   });
   svgEl.innerHTML = s;
+  if (gemMotionSync) gemMotionSync();   /* 作り直された宝石アニメの位相をBGMへ再同期 */
 }
 </script>
 
@@ -1561,7 +1872,52 @@ function syncSoundBtns(){
   $('seBtnMenu').classList.toggle('off', !s);
   $('bgmBtnGame').classList.toggle('off', !b);
   $('seBtnGame').classList.toggle('off', !s);
+  if (typeof GemMotion !== 'undefined') GemMotion.sync();
 }
+/* ===== 完成宝石の回転制御（BGM ON・表示中・reduced-motionでないときだけ回す。
+   位相は再生中BGMの currentTime に合わせ、拍・小節と同期させる。
+   animation-delay の書き換えは既存アニメの位相をずらして跳ばせるため使わず、
+   各アニメーションの currentTime を直接合わせる。盤再描画・BGM再開・復帰の
+   たびに sync が呼ばれ、さらに1小節ごとの再同期で長時間のドリフトも防ぐ） ===== */
+const GemMotion = (() => {
+  const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function setPhase(el, name, phaseS){
+    if (!el.getAnimations) return;
+    for (const a of el.getAnimations())
+      if (a.animationName === name) { try { a.currentTime = phaseS * 1000; } catch(e){} }
+  }
+  function sync(){
+    const on = AudioSys.bgmOn() && !document.hidden && !(mq && mq.matches);
+    document.body.classList.toggle('gems-spin', on);
+    if (!on) return;
+    const el = [$('bgmGame'), $('bgmTitle')].find(e => e && !e.paused);
+    if (!el || !isFinite(el.currentTime)) return;  /* BGM未再生（ゲート/終了後）は自由回転 */
+    const t = el.currentTime;
+    const mod = (v, p) => ((v % p) + p) % p;
+    document.querySelectorAll('.gem-rot').forEach(g => {
+      const off = parseFloat(g.style.getPropertyValue('--rot-off')) || 0;
+      setPhase(g, 'gem-spin', mod(t - off, GEM_ROT_PERIOD_S));
+    });
+    document.querySelectorAll('.gem-spark').forEach(g => {
+      const off = parseFloat(g.style.getPropertyValue('--spark-off')) || 0;
+      setPhase(g, 'gem-twinkle', mod(t - off, GEM_BAR_PERIOD_S));
+    });
+    document.querySelectorAll('.gem-halo').forEach(g =>
+      setPhase(g, 'gem-halo', mod(t, GEM_BAR_PERIOD_S)));
+    document.querySelectorAll('.gem-core').forEach(g =>
+      setPhase(g, 'gem-core', mod(t, GEM_BAR_PERIOD_S)));
+  }
+  gemMotionSync = sync;
+  document.addEventListener('visibilitychange', sync);
+  if (mq && mq.addEventListener) mq.addEventListener('change', sync);
+  for (const id of ['bgmGame', 'bgmTitle']) {
+    const el = $(id);
+    if (el) { el.addEventListener('playing', sync); el.addEventListener('pause', sync); }
+  }
+  setInterval(sync, GEM_BAR_PERIOD_S * 1000);   /* 1小節ごと: 音と絵のドリフト防止（軽量） */
+  sync();
+  return {sync};
+})();
 let toastTimer = null;
 function toast(text, ms){
   const t = $('toast'); t.textContent = text; t.classList.add('show');
@@ -1608,7 +1964,7 @@ function handPlayer(){
 function msg(t){ $('msg').textContent = t; }
 function handMinis(p, size){
   const hand = (state && state.hands && state.hands[p]) || [];
-  if (!hand.length) return '<span style="font-size:11px;color:#8A6A3B;font-weight:700">手持ちなし</span>';
+  if (!hand.length) return '<span style="font-size:11px;color:#8E88B8;font-weight:700">手持ちなし</span>';
   return hand.map(el => miniGemSVG(
     {owner:p, lv:1, el, pts:1, color:L.EL_COLOR[el]}, size || 22)).join('');
 }
@@ -1656,7 +2012,7 @@ function renderHand(){
       (!isHumanTurn() || busy || pendingChoice ? ' disabled' : '') + '>' +
       '<svg viewBox="0 0 60 60">' + gemSVG(gem, 30, 30, 21) + '</svg>' +
       '<span class="hname">' + el + ' ' + L.EL_NAME[el] + '</span></button>';
-  }).join('') || '<div style="flex:1;text-align:center;font-weight:700;color:#6B4A26;padding:14px">手持ちなし</div>';
+  }).join('') || '<div style="flex:1;text-align:center;font-weight:700;color:#B6AFD6;padding:14px">手持ちなし</div>';
   row.querySelectorAll('.handbtn').forEach(b => b.onclick = () => {
     const i = Number(b.dataset.idx);
     if (selIdx !== i) { selIdx = i; selEl = b.dataset.el; AudioSys.se('select', selEl); }
@@ -2968,12 +3324,13 @@ document.addEventListener('contextmenu', e => {
   const board = Array(13).fill(null);
   board[0] = lv1(0,'Cr'); board[1] = lv1(0,'Ti'); board[3] = lv1(0,'Fe');
   board[6] = {owner:1, lv:2, kind:'padparadscha', name:'パパラチア', pts:7, color:'#FF7E5F'};
-  board[7] = lv1(1,'Fe'); board[11] = lv1(1,'Cr'); board[12] = lv1(1,'Ti');
+  board[7] = lv1(1,'Fe'); board[11] = lv1(1,'Cr');
+  board[12] = {owner:1, lv:3, kind:'star', baseKind:'blue', name:'大結晶', pts:12, color:'#1D4FB8'};
   renderBoard($('gateBoard'), {board, glowTris:[[0,1,3]]});
   $('teaser').innerHTML =
     miniGemSVG(lv1(0,'Cr'), 30) + miniGemSVG(lv1(0,'Cr'), 30) + miniGemSVG(lv1(0,'Fe'), 30) +
     '<span>→</span>' +
-    miniGemSVG({owner:0, lv:2, kind:'padparadscha', pts:7, color:'#FF7E5F'}, 36) +
+    miniGemSVG({owner:0, lv:2, kind:'padparadscha', pts:7, color:'#FF7E5F'}, 36, {spin:true, spark:true}) +
     '<span>パパラチア 7点</span>';
   const order = ['Cr,Cr,Cr','Fe,Fe,Fe','Ti,Ti,Ti','Cr,Cr,Fe','Fe,Ti,Ti','Cr,Ti,Ti',
                  'Cr,Cr,Ti','Cr,Fe,Fe','Fe,Fe,Ti','Cr,Fe,Ti'];
